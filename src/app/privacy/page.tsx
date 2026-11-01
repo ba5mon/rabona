@@ -1,0 +1,71 @@
+import { LegalPage, Section } from "@/components/LegalPage";
+import { LEGAL, contactLine } from "@/lib/legal";
+
+export const metadata = { title: "Privacy Policy · RABONA" };
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy Policy" effective={LEGAL.effective}>
+      <p>
+        RABONA is a daily football trivia game operated by {LEGAL.name} (&quot;we&quot;, &quot;us&quot;), based in the United States.
+        This policy explains what we collect when you play, why, and the choices you have.
+      </p>
+
+      <Section title="What we collect">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li><b className="text-chalk">Game data:</b> your answers, scores, streaks and the dates you played.</li>
+          <li><b className="text-chalk">Profile:</b> the username, kit avatar and friend list you choose. Each player gets a random friend code.</li>
+          <li><b className="text-chalk">Guest identifier:</b> if you play without signing in, a random ID stored in a cookie so we can remember your progress.</li>
+          <li><b className="text-chalk">Google sign-in:</b> if you sign in with Google, we receive your Google account ID, name, email address and profile picture.</li>
+          <li><b className="text-chalk">Subscriptions:</b> payments for RABONA Unlimited are handled by Stripe. We never see or store your full card number. We keep your Stripe customer and subscription IDs, subscription status and renewal date.</li>
+          <li><b className="text-chalk">Technical data:</b> our hosting provider records standard server logs such as IP addresses and request times, for security and troubleshooting.</li>
+        </ul>
+      </Section>
+
+      <Section title="How we use it">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>To run the game: serve the daily questions, check answers, calculate rarity scores, keep streaks and stats.</li>
+          <li>To show leaderboards. Your username, avatar, scores and streak are visible to other players.</li>
+          <li>To provide RABONA Unlimited and manage your subscription.</li>
+          <li>To keep the game fair and secure, for example to prevent cheating and abuse.</li>
+        </ul>
+        <p>Your answers count, anonymously, toward the answer statistics other players see (how common or rare an answer was).</p>
+        <p>We don&apos;t sell your personal information and we don&apos;t use advertising trackers.</p>
+      </Section>
+
+      <Section title="Cookies and local storage">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li><code>rb_pid</code>: remembers your player profile (guest or signed in).</li>
+          <li>Sign-in session cookies: keep you signed in.</li>
+          <li>Your sound on/off preference, stored in your browser.</li>
+          <li>Stripe sets its own cookies on the payment form to process payments and prevent fraud.</li>
+        </ul>
+        <p>These are needed for the game to work. We don&apos;t use analytics or advertising cookies.</p>
+      </Section>
+
+      <Section title="Who we share it with">
+        <p>We only share data with the service providers that run RABONA: Google (sign-in), Stripe (payments) and our hosting provider. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+      </Section>
+
+      <Section title="How long we keep it">
+        <p>We keep your data while your profile or account exists. If you ask us to delete your account, we delete your profile, game history and sign-in link within 30 days. Stripe and we may keep payment records for as long as tax and accounting laws require.</p>
+      </Section>
+
+      <Section title="Your choices and rights">
+        <p>
+          You can change your username and avatar on your profile and cancel your subscription at any time.
+          To access, correct or delete your data, email {contactLine()}. Depending on where you live (for example California),
+          you may have additional rights. We&apos;ll honour them and won&apos;t treat you differently for using them.
+        </p>
+      </Section>
+
+      <Section title="Children">
+        <p>RABONA isn&apos;t directed at children under 13, and we don&apos;t knowingly collect their personal information. If you believe a child has given us data, contact us and we&apos;ll delete it.</p>
+      </Section>
+
+      <Section title="Changes and contact">
+        <p>We&apos;ll post any changes here and update the effective date. Questions: {contactLine()}.</p>
+      </Section>
+    </LegalPage>
+  );
+}

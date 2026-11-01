@@ -1,0 +1,259 @@
+// Client-safe shared types and constants. Nothing in here reveals answers.
+
+export type Category =
+  | "players"
+  | "clubs"
+  | "international"
+  | "competitions"
+  | "history"
+  | "awards"
+  | "managers"
+  | "stadiums"
+  | "transfers"
+  | "records";
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  players: "Players",
+  clubs: "Clubs",
+  international: "International",
+  competitions: "Competitions",
+  history: "History",
+  awards: "Awards",
+  managers: "Managers",
+  stadiums: "Stadiums",
+  transfers: "Transfers",
+  records: "Records",
+};
+
+export type RarityId = "common" | "unusual" | "rare" | "very_rare" | "legendary" | "one_in_a_million";
+
+export interface RarityTier {
+  id: RarityId;
+  label: string;
+  points: number;
+  emoji: string;
+  color: string; // CSS colour used for chips and glows
+  blurb: string;
+}
+
+export const RARITY_TIERS: RarityTier[] = [
+  { id: "common", label: "Common", points: 10, emoji: "⚪", color: "#cbd5d1", blurb: "20% or more of valid answers" },
+  { id: "unusual", label: "Unusual", points: 15, emoji: "🟢", color: "#4ade80", blurb: "8% to 20% of valid answers" },
+  { id: "rare", label: "Rare", points: 30, emoji: "🔵", color: "#38bdf8", blurb: "3% to 8% of valid answers" },
+  { id: "very_rare", label: "Very Rare", points: 60, emoji: "🟣", color: "#a78bfa", blurb: "1% to 3% of valid answers" },
+  { id: "legendary", label: "Legendary", points: 85, emoji: "🟠", color: "#fb923c", blurb: "Under 1%, but someone else found it too" },
+  { id: "one_in_a_million", label: "One in a Million", points: 100, emoji: "🌟", color: "#facc15", blurb: "Nobody else gave this answer" },
+];
+
+export const TIER_BY_ID = Object.fromEntries(RARITY_TIERS.map((t) => [t.id, t])) as Record<RarityId, RarityTier>;
+
+export const QUESTIONS_PER_DAY = 7;
+export const QUESTION_SECONDS = 25;
+export const MAX_SCORE = QUESTIONS_PER_DAY * 100;
+export const GAME_NAME = "RABONA";
+
+export interface Avatar {
+  color: number; // index into KIT_COLORS
+  pattern: "plain" | "stripes" | "hoops" | "sash" | "halves";
+  number: number;
+}
+
+export const KIT_COLORS: [string, string][] = [
+  ["#16a34a", "#ffffff"],
+  ["#dc2626", "#ffffff"],
+  ["#1d4ed8", "#ffffff"],
+  ["#111827", "#e5e7eb"],
+  ["#ffffff", "#111827"],
+  ["#facc15", "#111827"],
+  ["#7c3aed", "#facc15"],
+  ["#0ea5e9", "#0b1f3a"],
+  ["#ea580c", "#111827"],
+  ["#7f1d1d", "#38bdf8"],
+  ["#0f766e", "#fde68a"],
+  ["#db2777", "#111827"],
+];
+
+export const PATTERNS: Avatar["pattern"][] = ["plain", "stripes", "hoops", "sash", "halves"];
+
+export function encodeAvatar(a: Avatar): string {
+  return `${a.color}-${a.pattern}-${a.number}`;
+}
+
+export function decodeAvatar(s: string | undefined | null): Avatar {
+  const [c, p, n] = (s ?? "").split("-");
+  const color = Number(c);
+  const number = Number(n);
+  return {
+    color: Number.isInteger(color) && color >= 0 && color < KIT_COLORS.length ? color : 0,
+    pattern: (PATTERNS as string[]).includes(p) ? (p as Avatar["pattern"]) : "plain",
+    number: Number.isInteger(number) && number >= 1 && number <= 99 ? number : 10,
+  };
+}
+
+// ---- API payload types ----
+
+export interface DailyInfo {
+  date: string;
+  number: number;
+  resetAt: string;
+  status: "not_started" | "in_progress" | "completed";
+  answeredCount: number;
+  categories: Category[];
+  realPlayersToday: number;
+  player: PublicPlayer;
+  streak: number;
+  scoreSoFar: number; // live points from questions already answered today
+}
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  avatar: string;
+  friendCode: string;
+}
+
+export interface ServedQuestion {
+  index: number;
+  text: string;
+  category: Category;
+  difficulty: 1 | 2 | 3;
+  remainingMs: number;
+  durationMs: number;
+}
+
+export interface AnswerReveal {
+  index: number;
+  submitted: string;
+  correct: boolean;
+  timedOut: boolean;
+  matched: string | null;
+  rarity: RarityId | null;
+  points: number;
+  sameRealCount: number; // other real players with the same answer
+  realValidCount: number;
+  simulatedIncluded: boolean;
+  share: number; // fraction of the pool that gave this answer (0..1)
+  done: boolean;
+}
+
+export interface TopAnswer {
+  answer: string;
+  real: number;
+  simulated: number;
+  share: number;
+  rarity: RarityId;
+}
+
+export interface QuestionResult {
+  index: number;
+  text: string;
+  category: Category;
+  difficulty: 1 | 2 | 3;
+  submitted: string | null;
+  matched: string | null;
+  correct: boolean;
+  timedOut: boolean;
+  rarity: RarityId | null;
+  points: number;
+  realValidCount: number;
+  simulatedCount: number;
+  topAnswers: TopAnswer[];
+  validAnswerPool: number;
+}
+
+export interface ResultsPayload {
+  date: string;
+  number: number;
+  isToday: boolean;
+  played: boolean;
+  completed: boolean;
+  total: number;
+  questions: QuestionResult[];
+  stats: {
+    realPlayers: number;
+    averageScore: number | null;
+    highestScore: number | null;
+    rank: number | null;
+    simulatedBaseline: boolean;
+    simulatedPerQuestion: number;
+  };
+  streak: number;
+  personalBest: number | null;
+  player: PublicPlayer;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  playerId: string;
+  name: string;
+  avatar: string;
+  score: number;
+  games: number;
+  streak: number;
+  isYou: boolean;
+}
+
+export interface ProfilePayload {
+  player: PublicPlayer;
+  stats: {
+    gamesPlayed: number;
+    totalPoints: number;
+    averageScore: number | null;
+    bestScore: number | null;
+    bestDate: string | null;
+    currentStreak: number;
+    longestStreak: number;
+    correctRate: number | null;
+    rarityCounts: Record<RarityId | "wrong", number>;
+  };
+  history: { date: string; number: number; score: number }[];
+  friends: PublicPlayer[];
+  unlimited: { answered: number; correct: number; points: number; sets: number; bestSet: number } | null;
+}
+
+// ---- The pitch: points map to distance upfield (700 = top corner of the opposition goal) ----
+
+export const PITCH_ZONES: { from: number; name: string }[] = [
+  { from: 0, name: "Goal kick" },
+  { from: 37, name: "Own box" },
+  { from: 110, name: "Defensive third" },
+  { from: 233, name: "Own half" },
+  { from: 340, name: "Centre circle" },
+  { from: 361, name: "Opposition half" },
+  { from: 467, name: "Final third" },
+  { from: 520, name: "Shooting range" },
+  { from: 590, name: "In the box" },
+  { from: 663, name: "Six-yard box" },
+  { from: 700, name: "Top bins" },
+];
+
+export function zoneFor(points: number) {
+  return [...PITCH_ZONES].reverse().find((z) => points >= z.from)!.name;
+}
+
+/** Metres travelled up a 105 m pitch. */
+export const metresFor = (points: number) => Math.round((Math.min(points, MAX_SCORE) / MAX_SCORE) * 105);
+
+// ---- Accounts, billing, unlimited ----
+
+export const UNLIMITED_PRICE = "$5";
+
+export interface AccountInfo {
+  signedIn: boolean;
+  name: string | null;
+  email: string | null;
+  image: string | null;
+  provider: string | null;
+  subscription: { active: boolean; status: string; renewsAt: string | null; cancelAtPeriodEnd: boolean; test: boolean; paymentFailed: boolean } | null;
+  providers: { google: boolean; dev: boolean };
+  billing: { stripe: boolean; test: boolean };
+}
+
+export interface UnlimitedInfo {
+  subscribed: boolean;
+  signedIn: boolean;
+  setIndex: number;
+  setPoints: number;
+  stats: { answered: number; correct: number; points: number; sets: number; bestSet: number };
+  available: number;
+}

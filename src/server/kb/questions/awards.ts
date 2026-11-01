@@ -1,0 +1,80 @@
+import "server-only";
+import { q } from "../types";
+
+export const awards = [
+  q("aw-ballon-dor", "awards", 1, "Name a man who has won the Ballon d'Or (up to 2025).", [
+    "Lionel Messi", "Cristiano Ronaldo", "Zinedine Zidane", "Ronaldo", "Kaká", "Luka Modrić", "Ronaldinho",
+    "Karim Benzema", "Johan Cruyff", "Michel Platini", "Marco van Basten", "Rodri", "Ousmane Dembélé",
+    "Franz Beckenbauer", "Luís Figo", "Fabio Cannavaro", "Andriy Shevchenko", "Rivaldo", "George Best",
+    "Bobby Charlton", "Ruud Gullit", "Michael Owen", "Pavel Nedvěd", "Roberto Baggio", "George Weah",
+    "Alfredo Di Stéfano", "Gerd Müller", "Lothar Matthäus", "Eusébio", "Lev Yashin", "Kevin Keegan",
+    "Karl-Heinz Rummenigge|Rummenigge|Karl Heinz Rummenigge", "Paolo Rossi", "Hristo Stoichkov",
+    "Denis Law", "Stanley Matthews|Sir Stanley Matthews", "Matthias Sammer|Sammer", "Jean-Pierre Papin|Papin|JPP",
+    "Raymond Kopa|Kopa", "Omar Sívori|Sivori|Omar Sivori", "Gianni Rivera|Rivera", "Igor Belanov|Belanov",
+    "Oleg Blokhin|Blokhin", "Allan Simonsen|Simonsen", "Josef Masopust|Masopust", "Flórián Albert|Florian Albert",
+    "Luis Suárez Miramontes|Luis Suarez|Luis Suárez|Suarez Miramontes",
+  ]),
+  q("aw-fifa-best", "awards", 2, "Name a man who won FIFA World Player of the Year or The Best FIFA Men's Player (1991–2024).", [
+    "Lionel Messi", "Cristiano Ronaldo", "Ronaldo", "Zinedine Zidane", "Ronaldinho", "Kaká", "Luka Modrić",
+    "Robert Lewandowski", "Vinícius Júnior", "Rivaldo", "Luís Figo", "Fabio Cannavaro", "Romário",
+    "Roberto Baggio", "George Weah", "Marco van Basten", "Lothar Matthäus",
+  ]),
+  q("aw-wc-golden-ball", "awards", 2, "Name a player who won the World Cup Golden Ball / best player award (1930–2022, including FIFA's retrospective picks).", [
+    "Lionel Messi", "Diego Maradona", "Zinedine Zidane", "Ronaldo", "Luka Modrić", "Pelé", "Johan Cruyff",
+    "Paolo Rossi", "Oliver Kahn|Kahn", "Diego Forlán|Forlan|Diego Forlan", "Romário", "Salvatore Schillaci",
+    "Mario Kempes", "Garrincha", "Bobby Charlton", "Ferenc Puskás", "Giuseppe Meazza|Meazza",
+    "Didi|Waldyr Pereira", "Leônidas|Leonidas|Leônidas da Silva|Leonidas da Silva", "Zizinho",
+    "José Nasazzi|Nasazzi|Jose Nasazzi",
+  ]),
+  q("aw-wc-top-scorer", "awards", 2, "Name a player who finished as (joint) top scorer at a World Cup (1930–2022).", [
+    "Kylian Mbappé", "Harry Kane", "Miroslav Klose", "Ronaldo", "James Rodríguez", "Thomas Müller",
+    "Gary Lineker", "Just Fontaine|Fontaine", "Gerd Müller", "Eusébio", "Mario Kempes", "Paolo Rossi",
+    "Davor Šuker", "Hristo Stoichkov", "Salvatore Schillaci", "David Villa", "Wesley Sneijder|Sneijder",
+    "Diego Forlán|Forlan|Diego Forlan", "Garrincha", "Vavá|Vava", "Oleg Salenko|Salenko",
+    "Sándor Kocsis|Kocsis|Sandor Kocsis", "Leônidas|Leonidas|Leônidas da Silva", "Ademir|Ademir de Menezes",
+    "Grzegorz Lato|Lato", "Guillermo Stábile|Stabile|Guillermo Stabile", "Oldřich Nejedlý|Nejedly|Oldrich Nejedly",
+    "Flórián Albert|Florian Albert", "Valentin Ivanov", "Dražan Jerković|Jerkovic|Drazan Jerkovic",
+    "Leonel Sánchez|Leonel Sanchez",
+  ]),
+  q("aw-pl-golden-boot", "awards", 1, "Name a player who won (or shared) the Premier League Golden Boot (1992–93 to 2024–25).", [
+    "Mohamed Salah", "Thierry Henry", "Harry Kane", "Alan Shearer", "Erling Haaland", "Cristiano Ronaldo",
+    "Didier Drogba", "Robin van Persie", "Luis Suárez", "Sergio Agüero", "Jamie Vardy", "Son Heung-min",
+    "Ruud van Nistelrooy", "Michael Owen", "Sadio Mané", "Pierre-Emerick Aubameyang", "Andy Cole",
+    "Teddy Sheringham", "Jimmy Floyd Hasselbaink", "Nicolas Anelka", "Carlos Tevez|Tevez", "Dimitar Berbatov|Berbatov",
+    "Kevin Phillips|Super Kev", "Dwight Yorke|Yorke", "Chris Sutton|Sutton", "Dion Dublin|Dublin",
+  ]),
+  q("aw-golden-shoe", "awards", 3, "Name a winner of the European Golden Shoe (Europe's top league scorer).", [
+    "Lionel Messi", "Cristiano Ronaldo", "Robert Lewandowski", "Luis Suárez", "Erling Haaland", "Harry Kane",
+    "Kylian Mbappé", "Thierry Henry", "Ronaldo", "Francesco Totti", "Ciro Immobile|Immobile",
+    "Diego Forlán|Forlan|Diego Forlan", "Luca Toni|Toni", "Eusébio", "Gerd Müller", "Marco van Basten",
+    "Hugo Sánchez|Hugo Sanchez", "Hristo Stoichkov", "Ian Rush|Rush", "Ally McCoist|McCoist",
+    "Henrik Larsson|Larsson", "Kevin Phillips|Super Kev", "Mário Jardel|Jardel|Mario Jardel", "Roy Makaay|Makaay",
+    "Fernando Gomes", "Hans Krankl|Krankl",
+  ]),
+  q("aw-golden-boy", "awards", 2, "Name a winner of the Golden Boy award for Europe's best young player (2003–2024).", [
+    "Lionel Messi", "Kylian Mbappé", "Erling Haaland", "Lamine Yamal", "Jude Bellingham", "Wayne Rooney",
+    "Paul Pogba", "Pedri", "Gavi", "Sergio Agüero", "Cesc Fàbregas", "Mario Götze", "Raheem Sterling|Sterling",
+    "João Félix|Joao Felix|Felix", "Matthijs de Ligt|De Ligt", "Isco", "Mario Balotelli|Balotelli",
+    "Anthony Martial|Martial", "Renato Sanches|Sanches", "Alexandre Pato|Pato", "Rafael van der Vaart|Van der Vaart",
+    "Anderson|Anderson Oliveira",
+  ]),
+  q("aw-pfa-poty", "awards", 2, "Name a winner of the PFA Players' Player of the Year (1993–2025).", [
+    "Cristiano Ronaldo", "Thierry Henry", "Mohamed Salah", "Kevin De Bruyne", "Steven Gerrard", "Wayne Rooney",
+    "Gareth Bale", "Luis Suárez", "Virgil van Dijk", "Erling Haaland", "Eric Cantona", "Alan Shearer",
+    "Eden Hazard|Hazard", "N'Golo Kanté", "Riyad Mahrez", "Robin van Persie", "Ryan Giggs|Giggs",
+    "John Terry|Terry", "Roy Keane|Keane", "Dennis Bergkamp", "Phil Foden", "Rúben Dias", "Ruud van Nistelrooy",
+    "Teddy Sheringham", "David Ginola|Ginola", "Les Ferdinand|Sir Les", "Paul McGrath|McGrath",
+  ]),
+  q("aw-caf-poty", "awards", 3, "Name a winner of the CAF African Footballer of the Year (up to 2024).", [
+    "Mohamed Salah", "Samuel Eto'o", "Didier Drogba", "Sadio Mané", "Yaya Touré", "George Weah", "Riyad Mahrez",
+    "Pierre-Emerick Aubameyang", "Victor Osimhen|Osimhen", "Nwankwo Kanu|Kanu", "Emmanuel Adebayor|Adebayor",
+    "Ademola Lookman|Lookman", "Roger Milla|Milla", "Abedi Pelé|Abedi Pele|Abedi Ayew", "El Hadji Diouf|Diouf",
+    "Frédéric Kanouté|Kanoute|Frederic Kanoute", "Rashidi Yekini|Yekini", "Patrick Mboma|Mboma",
+    "Mustapha Hadji|Hadji", "Rabah Madjer|Madjer", "Thomas N'Kono|NKono|N'Kono", "Lakhdar Belloumi|Belloumi",
+    "Badou Zaki|Zaki", "Salif Keïta|Salif Keita", "Ahmed Faras|Faras",
+  ]),
+  q("aw-ballon-dor-english-club", "awards", 3, "Name a player who won the Ballon d'Or while playing for an English club.", [
+    "Cristiano Ronaldo", "Rodri", "Michael Owen", "George Best", "Bobby Charlton", "Denis Law",
+    "Stanley Matthews|Sir Stanley Matthews",
+  ]),
+];

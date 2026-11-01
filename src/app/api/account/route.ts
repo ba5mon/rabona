@@ -1,0 +1,25 @@
+import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
+import type { AccountInfo } from "@/lib/shared";
+import { isActive, STRIPE_ENABLED, TEST_BILLING } from "@/server/billing";
+import { handle } from "@/server/http";
+import { read } from "@/server/store";
+
+export const dynamic = "force-dynamic";
+export const GET = () =>
+  handle(async (): Promise<AccountInfo> => {
+    const session = await auth();
+    const p = session?.playerId ? await read((db) => db.players[session.playerId!]) : undefined;
+    const s = p?.subscription;
+    return {
+      signedIn: !!p?.account,
+      name: p?.account?.name ?? null,
+      email: p?.account?.email ?? null,
+      image: p?.account?.image ?? null,
+      provider: p?.account?.provider ?? null,
+      subscription: s
+        ? { active: isActive(s), status: s.status, renewsAt: s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toISOString() : null, cancelAtPeriodEnd: s.cancelAtPeriodEnd, test: s.test, paymentFailed: !!s.paymentFailedAt }
+        : null,
+      providers: { google: GOOGLE_ENABLED, dev: DEV_LOGIN_ENABLED },
+      billing: { stripe: STRIPE_ENABLED, test: TEST_BILLING },
+    };
+  });
