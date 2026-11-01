@@ -83,7 +83,7 @@ function Results() {
   if (error) {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
-        <p className="display text-3xl font-black uppercase">{error.status === 403 ? "Not so fast" : "No report"}</p>
+        <p className="pixel text-base uppercase leading-relaxed text-danger">{error.status === 403 ? "Not so fast" : "No report"}</p>
         <p className="mt-2 text-muted">{error.message}</p>
         <div className="mt-6 flex justify-center gap-3">
           {error.status === 403 ? <Link className="btn-primary" href="/play">Play today's seven</Link> : <button className="btn-primary" onClick={reload}>Retry</button>}
@@ -110,13 +110,13 @@ function Results() {
         <div className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, var(--pitch) ${pct * 100}%, rgba(255,255,255,.06) ${pct * 100}%)` }} />
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-muted">Match report · Matchday #{r.number}</p>
+            <p className="pixel text-[10px] uppercase text-cyan">Match report · Matchday #{r.number}</p>
             {r.played ? (
-              <p className="scoreboard mt-2 text-7xl font-bold leading-none sm:text-8xl anim-pop">
+              <p className="scoreboard mt-2 text-8xl leading-none text-gold anim-pop sm:text-9xl">
                 {r.total}<span className="text-3xl text-dim">/{MAX_SCORE}</span>
               </p>
             ) : (
-              <p className="display mt-2 text-4xl font-black uppercase">You didn't play this one</p>
+              <p className="pixel mt-2 text-lg uppercase leading-relaxed">You didn't play this one</p>
             )}
             {r.played && <div className="mt-4"><RarityStrip items={r.questions.map((q) => q.rarity ?? "wrong")} size={22} /></div>}
           </div>

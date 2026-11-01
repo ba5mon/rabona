@@ -21,18 +21,18 @@ export function RarityReel({ result, duration }: { result: RarityId; duration: n
   }, [targetIndex, duration]);
 
   return (
-    <div className="reel relative mx-auto overflow-hidden rounded-2xl border border-line-strong bg-black/40" style={{ height: ROW, width: "min(100%, 22rem)" }}>
+    <div className="reel relative mx-auto overflow-hidden border-4 border-edge bg-[#0b0822]" style={{ height: ROW, width: "min(100%, 22rem)" }}>
       <div style={{
         transform: `translateY(${go ? -targetIndex * ROW : 0}px)`,
         transition: `transform ${duration}ms cubic-bezier(0.25, 1, 0.5, 1)`,
       }}>
         {rows.map((t, i) => (
-          <div key={i} className="display grid place-items-center text-3xl font-black uppercase" style={{ height: ROW, color: t.color }}>
+          <div key={i} className="pixel grid place-items-center text-sm uppercase" style={{ height: ROW, color: t.color }}>
             {t.label}
           </div>
         ))}
       </div>
-      <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,9,7,.85), transparent 30%, transparent 70%, rgba(5,9,7,.85))" }} />
+      <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(11,8,34,.9), transparent 30%, transparent 70%, rgba(11,8,34,.9))" }} />
     </div>
   );
 }

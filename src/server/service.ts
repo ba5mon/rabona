@@ -157,6 +157,7 @@ export async function dailyInfo(playerId: string): Promise<DailyInfo> {
       player: pub(player),
       streak: streaks(completedDates(db, playerId)).current,
       scoreSoFar: play ? totalFor(play, poolPlays(db.plays[date]), new Map()) : 0,
+      goalsSoFar: play ? play.answers.filter((a) => a?.key).length : 0,
     };
   });
 }

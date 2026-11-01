@@ -31,6 +31,18 @@ export async function signedInPlayerId(): Promise<string> {
   return session.playerId;
 }
 
+/**
+ * The site's public address for links we hand to Google/Stripe. Uses AUTH_URL when set (production);
+ * otherwise the address the browser used, including behind a proxy or tunnel (X-Forwarded-*).
+ */
+export function publicOrigin(req: Request): string {
+  if (process.env.AUTH_URL) return new URL(process.env.AUTH_URL).origin;
+  const h = req.headers;
+  const host = (h.get("x-forwarded-host") ?? h.get("host"))?.split(",")[0].trim();
+  const proto = (h.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "")).split(",")[0].trim();
+  return host ? `${proto}://${host}` : new URL(req.url).origin;
+}
+
 export async function handle<T>(fn: () => Promise<T>) {
   try {
     return NextResponse.json(await fn(), { headers: { "Cache-Control": "no-store" } });

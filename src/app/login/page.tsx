@@ -49,7 +49,7 @@ function Login() {
     <div className="mx-auto max-w-md">
       <div className="card p-7 text-center anim-rise">
         <div className="flex justify-center"><LogoMark size={52} /></div>
-        <h1 className="display mt-4 text-4xl font-black uppercase leading-none">Join the squad</h1>
+        <h1 className="pixel mt-4 text-lg uppercase leading-relaxed">Join the squad</h1>
         <p className="mt-3 text-muted">
           Sign in to keep your streak and stats on every device, appear under your name on the tables, and unlock RABONA Unlimited.
         </p>

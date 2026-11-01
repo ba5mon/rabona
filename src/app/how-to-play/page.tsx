@@ -15,7 +15,7 @@ export default function HowToPlay() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="display text-5xl font-black uppercase leading-none sm:text-6xl">How to play</h1>
+        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">How to play</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">RABONA rewards football knowledge that goes deeper than everybody else's. The obvious answer is fine; the forgotten one wins.</p>
       </header>
 
@@ -23,14 +23,14 @@ export default function HowToPlay() {
         {STEPS.map((s) => (
           <div key={s.n} className="card p-6">
             <p className="scoreboard text-sm text-pitch">{s.n}</p>
-            <h2 className="display mt-1 text-2xl font-extrabold uppercase">{s.t}</h2>
+            <h2 className="pixel mt-1 text-xs uppercase leading-relaxed text-gold">{s.t}</h2>
             <p className="mt-2 text-muted">{s.d}</p>
           </div>
         ))}
       </section>
 
       <section className="card p-6">
-        <h2 className="display text-3xl font-extrabold uppercase">Rarity tiers</h2>
+        <h2 className="pixel text-sm uppercase leading-relaxed text-gold">Rarity tiers</h2>
         <p className="mt-2 text-muted">
           Rarity is your answer's share of all valid answers to that question on that day. It comes from real answer
           frequencies and is never assigned at random.
@@ -56,7 +56,7 @@ export default function HowToPlay() {
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="card p-6">
-          <h2 className="display text-2xl font-extrabold uppercase">Answer checking</h2>
+          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Answer checking</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
             <li>Answers are checked on the server against a curated football database. They're never in your browser.</li>
             <li>Accents, capitals, punctuation and small typos are forgiven: <i>Modric</i> = <i>Luka Modrić</i>.</li>
@@ -66,7 +66,7 @@ export default function HowToPlay() {
           </ul>
         </div>
         <div className="card p-6">
-          <h2 className="display text-2xl font-extrabold uppercase">Live scores & the demo crowd</h2>
+          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Live scores & the demo crowd</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
             <li>Rarity is live through the day: if more fans give your answer later, it can become less rare. Scores settle at the reset.</li>
             <li>While a matchday has fewer than 100 real players, the pool also includes a <b className="text-gold">simulated baseline</b> of 400 answers per question, drawn from each question's popularity curve, so scoring is meaningful from the first player.</li>
@@ -77,7 +77,7 @@ export default function HowToPlay() {
       </section>
 
       <section className="card p-6">
-        <h2 className="display text-2xl font-extrabold uppercase">Accounts & Unlimited</h2>
+        <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Accounts & Unlimited</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
           <li>The daily matchday is free and needs no account. Sign in with Google to keep your streak and stats on every device.</li>
           <li><b className="text-gold">RABONA Unlimited</b> ($5/month) unlocks endless sets of seven, by topic or mixed.</li>

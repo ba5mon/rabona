@@ -44,9 +44,10 @@ export const sfx = {
     const t = c.currentTime;
     const o = c.createOscillator();
     const g = c.createGain();
-    o.frequency.setValueAtTime(170, t);
-    o.frequency.exponentialRampToValueAtTime(45, t + 0.16);
-    g.gain.setValueAtTime(0.5 + strength * 0.4, t);
+    o.type = "square";
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(55, t + 0.12);
+    g.gain.setValueAtTime(0.12 + strength * 0.08, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     o.connect(g).connect(c.destination);
     o.start(t);
@@ -139,6 +140,49 @@ export const sfx = {
     o.connect(g).connect(c.destination);
     o.start(t);
     o.stop(t + 0.04);
+  },
+
+  /** Chiptune goal jingle: longer and higher the better the finish (level 0..1). */
+  goal(level: number) {
+    const c = ready();
+    if (!c) return;
+    const t0 = c.currentTime;
+    const scale = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+    const notes = 3 + Math.round(level * 4);
+    for (let i = 0; i < notes; i++) {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "square";
+      o.frequency.value = scale[Math.min(i, scale.length - 1)];
+      const t = t0 + i * 0.085;
+      const len = i === notes - 1 ? 0.35 : 0.08;
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + len + 0.02);
+    }
+    this.roar(level);
+  },
+
+  /** Descending "wah-wah" when the keeper saves it. */
+  save() {
+    const c = ready();
+    if (!c) return;
+    const t0 = c.currentTime;
+    [392, 370, 349, 262].forEach((f, i) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "square";
+      const t = t0 + i * 0.16;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.linearRampToValueAtTime(f * 0.94, t + 0.15);
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + (i === 3 ? 0.5 : 0.15));
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.55);
+    });
   },
 
   /** Schedule clicks at the given offsets (seconds) — used for the rarity reel. */

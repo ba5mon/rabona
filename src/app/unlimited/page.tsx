@@ -88,7 +88,7 @@ function Unlimited() {
       <section className="card relative overflow-hidden p-7 text-center sm:p-10">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pitch via-gold to-pitch" />
         <p className="chip !border-gold/40 !text-gold">RABONA Unlimited</p>
-        <h1 className="display mt-4 text-5xl font-black uppercase leading-[0.9] sm:text-6xl">One a day<br />not enough?</h1>
+        <h1 className="pixel mt-4 text-xl uppercase leading-relaxed sm:text-2xl">One a day<br />not enough?</h1>
         <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
           Unlimited, unranked football trivia whenever you want. The daily matchday stays free for everyone.
         </p>
@@ -132,7 +132,7 @@ function Unlimited() {
         {PERKS.map(([icon, title, body]) => (
           <div key={title} className="card p-5">
             <p className="text-2xl">{icon}</p>
-            <p className="display mt-2 text-xl font-extrabold uppercase">{title}</p>
+            <p className="pixel mt-2 text-[11px] uppercase leading-relaxed">{title}</p>
             <p className="mt-1 text-sm text-muted">{body}</p>
           </div>
         ))}

@@ -34,6 +34,7 @@ export interface UnlimitedState {
   current: { qid: string; servedAt: number; answered: boolean } | null;
   setIndex: number; // 0..6 within the current set of seven
   setPoints: number;
+  setGoals?: number;
   seen: string[];
   answered: number;
   correct: number;

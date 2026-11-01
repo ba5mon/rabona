@@ -1,10 +1,23 @@
-/** RABONA mark: an "R" whose leg hooks behind like the trick itself, with the ball at its tip. */
+const BALL = [
+  "..WWWW..",
+  ".WWBBWW.",
+  "WWBBBBWW",
+  "WBBWWBBW",
+  "WWWWWWWW",
+  "WBWWWWBW",
+  ".WBWWBW.",
+  "..WWWW..",
+];
+
+/** Pixel football. */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <rect width="64" height="64" rx="16" fill="#0b1510" stroke="rgba(47,224,118,.35)" />
-      <path d="M20 48V16h13a9 9 0 0 1 2 17.8L44 48" fill="none" stroke="#2fe076" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="47" cy="22" r="5" fill="#f2f7f4" />
+    <svg width={size} height={size} viewBox="-1 -1 10 10" shapeRendering="crispEdges" aria-hidden>
+      {BALL.flatMap((row, y) =>
+        [...row].map((c, x) =>
+          c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "W" ? "#fff6e3" : "#07051a"} />,
+        ),
+      )}
     </svg>
   );
 }
@@ -12,8 +25,8 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <LogoMark size={compact ? 28 : 34} />
-      <span className="display text-[1.55rem] font-black leading-none tracking-[0.08em]">
+      <LogoMark size={compact ? 26 : 32} />
+      <span className="pixel leading-none text-pitch" style={{ fontSize: compact ? 17 : 22, textShadow: "3px 3px 0 #07051a, 5px 5px 0 #2f9e2a" }}>
         RABONA
       </span>
     </span>

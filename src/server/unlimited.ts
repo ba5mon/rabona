@@ -54,6 +54,7 @@ export async function unlimitedInfo(playerId: string): Promise<UnlimitedInfo> {
       signedIn: !!p.account,
       setIndex: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setIndex,
       setPoints: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setPoints,
+      setGoals: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setGoals ?? 0,
       stats: { answered: u.answered, correct: u.correct, points: u.points, sets: u.sets, bestSet: u.bestSet },
       available: COMPILED.size - blocked.size,
     };
@@ -80,6 +81,7 @@ export async function unlimitedNext(playerId: string, category: Category | null)
     if (u.setIndex >= QUESTIONS_PER_DAY) {
       u.setIndex = 0;
       u.setPoints = 0;
+      u.setGoals = 0;
     }
 
     let candidates = [...COMPILED.values()].filter((q) => !blocked.has(q.id) && (!category || q.category === category));
@@ -137,7 +139,10 @@ export async function unlimitedAnswer(playerId: string, rawInput: string): Promi
       s = scoreAnswer(pl, match.key);
     }
     u.answered++;
-    if (match) u.correct++;
+    if (match) {
+      u.correct++;
+      u.setGoals = (u.setGoals ?? 0) + 1;
+    }
     u.points += s?.points ?? 0;
     advance(u, s?.points ?? 0);
     return {

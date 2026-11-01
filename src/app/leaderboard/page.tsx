@@ -22,21 +22,21 @@ export default function LeaderboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-5xl font-black uppercase leading-none">League tables</h1>
+          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">High scores</h1>
           <p className="mt-2 text-muted">Real players only, ranked by rarity points. {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="flex rounded-full border border-line-strong p-1" role="tablist">
+          <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
             {PERIODS.map((p) => (
               <button key={p.id} role="tab" aria-selected={period === p.id} onClick={() => setPeriod(p.id)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${period === p.id ? "bg-pitch text-bg" : "text-muted hover:text-chalk"}`}>
+                className={`pixel px-3 py-2 text-[9px] uppercase ${period === p.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
                 {p.label}
               </button>
             ))}
           </div>
           <button onClick={() => setFriends((f) => !f)} aria-pressed={friends}
-            className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${friends ? "border-pitch bg-pitch/10 text-pitch" : "border-line-strong text-muted hover:text-chalk"}`}>
-            👥 Friends
+            className={`pixel border-4 border-edge px-3 py-2 text-[9px] uppercase ${friends ? "bg-cyan text-edge" : "bg-[#0b0822] text-muted hover:text-chalk"}`}>
+            Friends
           </button>
         </div>
       </div>
@@ -49,7 +49,7 @@ export default function LeaderboardPage() {
         {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}>Retry</button></p>}
         {data && data.rows.length === 0 && (
           <div className="p-10 text-center">
-            <p className="display text-2xl font-extrabold uppercase">Empty table</p>
+            <p className="pixel text-xs uppercase leading-relaxed text-gold">Empty table</p>
             <p className="mt-1 text-muted">{friends ? "Add friends from your profile with their friend code." : "No completed games in this period yet."}</p>
             <Link href={friends ? "/profile" : "/play"} className="btn-primary mt-5">{friends ? "Add friends" : "Play now"}</Link>
           </div>
@@ -58,7 +58,9 @@ export default function LeaderboardPage() {
           {data?.rows.map((r) => (
             <li key={r.playerId}
               className={`grid grid-cols-[3rem_1fr_4.5rem_4.5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
-              <span className={`scoreboard text-lg font-bold ${r.rank <= 3 ? "text-gold" : "text-muted"}`}>{r.rank}</span>
+              <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : "text-dim"}`}>
+                {r.rank}{r.rank % 10 === 1 && r.rank !== 11 ? "ST" : r.rank % 10 === 2 && r.rank !== 12 ? "ND" : r.rank % 10 === 3 && r.rank !== 13 ? "RD" : "TH"}
+              </span>
               <span className="flex min-w-0 items-center gap-3">
                 <KitAvatar avatar={r.avatar} size={34} />
                 <span className="min-w-0">
@@ -68,7 +70,7 @@ export default function LeaderboardPage() {
               </span>
               <span className="scoreboard text-right text-muted">{r.games}</span>
               <span className="scoreboard text-right">{r.streak > 0 ? `${r.streak}🔥` : "–"}</span>
-              <span className="scoreboard hidden text-right text-lg font-bold sm:block">{r.score}</span>
+              <span className="scoreboard hidden text-right text-3xl leading-none text-gold sm:block">{String(r.score).padStart(3, "0")}</span>
             </li>
           ))}
         </ol>

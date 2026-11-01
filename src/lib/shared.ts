@@ -37,12 +37,12 @@ export interface RarityTier {
 }
 
 export const RARITY_TIERS: RarityTier[] = [
-  { id: "common", label: "Common", points: 10, emoji: "⚪", color: "#cbd5d1", blurb: "20% or more of valid answers" },
-  { id: "unusual", label: "Unusual", points: 15, emoji: "🟢", color: "#4ade80", blurb: "8% to 20% of valid answers" },
-  { id: "rare", label: "Rare", points: 30, emoji: "🔵", color: "#38bdf8", blurb: "3% to 8% of valid answers" },
-  { id: "very_rare", label: "Very Rare", points: 60, emoji: "🟣", color: "#a78bfa", blurb: "1% to 3% of valid answers" },
-  { id: "legendary", label: "Legendary", points: 85, emoji: "🟠", color: "#fb923c", blurb: "Under 1%, but someone else found it too" },
-  { id: "one_in_a_million", label: "One in a Million", points: 100, emoji: "🌟", color: "#facc15", blurb: "Nobody else gave this answer" },
+  { id: "common", label: "Common", points: 10, emoji: "⚪", color: "#d9d4ff", blurb: "20% or more of valid answers" },
+  { id: "unusual", label: "Unusual", points: 15, emoji: "🟢", color: "#7cf03d", blurb: "8% to 20% of valid answers" },
+  { id: "rare", label: "Rare", points: 30, emoji: "🔵", color: "#3ee6ff", blurb: "3% to 8% of valid answers" },
+  { id: "very_rare", label: "Very Rare", points: 60, emoji: "🟣", color: "#c77dff", blurb: "1% to 3% of valid answers" },
+  { id: "legendary", label: "Legendary", points: 85, emoji: "🟠", color: "#ff9f1c", blurb: "Under 1%, but someone else found it too" },
+  { id: "one_in_a_million", label: "One in a Million", points: 100, emoji: "🌟", color: "#ffd23f", blurb: "Nobody else gave this answer" },
 ];
 
 export const TIER_BY_ID = Object.fromEntries(RARITY_TIERS.map((t) => [t.id, t])) as Record<RarityId, RarityTier>;
@@ -103,6 +103,7 @@ export interface DailyInfo {
   player: PublicPlayer;
   streak: number;
   scoreSoFar: number; // live points from questions already answered today
+  goalsSoFar: number; // correct answers so far today
 }
 
 export interface PublicPlayer {
@@ -254,6 +255,7 @@ export interface UnlimitedInfo {
   signedIn: boolean;
   setIndex: number;
   setPoints: number;
+  setGoals: number;
   stats: { answered: number; correct: number; points: number; sets: number; bestSet: number };
   available: number;
 }

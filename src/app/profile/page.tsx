@@ -41,7 +41,7 @@ function AccountPanel() {
     return (
       <section className="card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
-          <p className="display text-2xl font-extrabold uppercase">Playing as a guest</p>
+          <p className="pixel text-xs uppercase leading-relaxed text-gold">Playing as a guest</p>
           <p className="text-sm text-muted">Sign in with Google to keep your streak on every device and unlock Unlimited. Today's progress comes with you.</p>
         </div>
         <Link href="/login?callbackUrl=/profile" className="btn-primary">Sign in</Link>
@@ -153,7 +153,7 @@ export default function ProfilePage() {
           </div>
           <div className="flex-1 space-y-3">
             <label className="block">
-              <span className="text-xs font-bold uppercase tracking-[.18em] text-muted">Username</span>
+              <span className="pixel text-[9px] uppercase text-cyan">Player name</span>
               <input className="input-pitch mt-1 !py-2.5 !text-lg" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
             </label>
             <p className="text-sm text-muted">Friend code: <span className="scoreboard rounded-md bg-white/5 px-2 py-0.5 text-chalk">{data.player.friendCode}</span> <span className="text-dim">· share it so friends can add you</span></p>
