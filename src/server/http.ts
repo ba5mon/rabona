@@ -32,6 +32,19 @@ export async function signedInPlayerId(): Promise<string> {
 }
 
 /**
+ * Admin-only actions (question review). Admins are the signed-in accounts whose email is listed in
+ * ADMIN_EMAILS (comma-separated). In local development with no list set, any signed-in player is admin.
+ */
+export async function requireAdmin(): Promise<{ playerId: string; email: string }> {
+  const id = await signedInPlayerId();
+  const email = (await read((db) => db.players[id]?.account?.email)) ?? "";
+  const list = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const devOpen = !list.length && process.env.NODE_ENV !== "production";
+  if (!devOpen && !list.includes(email.toLowerCase())) throw new GameError(403, "Admins only.");
+  return { playerId: id, email: email || id };
+}
+
+/**
  * The site's public address for links we hand to Google/Paddle. Uses AUTH_URL when set (production);
  * otherwise the address the browser used, including behind a proxy or tunnel (X-Forwarded-*).
  */

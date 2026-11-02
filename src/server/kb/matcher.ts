@@ -48,7 +48,7 @@ function surnameKeys(canonicalKey: string): string[] {
   return out;
 }
 
-function compile(def: QuestionDef): CompiledQuestion {
+export function compile(def: QuestionDef): CompiledQuestion {
   const lookup = new Map<string, KeyHit[]>();
   const add = (k: string, hit: KeyHit) => {
     if (!k) return;

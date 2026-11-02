@@ -28,6 +28,7 @@ export interface Subscription {
   subscriptionId: string | null;
   test: boolean; // local no-charge test subscription
   paymentFailedAt?: number | null; // last failed renewal, cleared when an invoice is paid
+  plan?: "monthly" | "yearly"; // which RABONA Unlimited plan
 }
 
 /** Unlimited mode lives entirely outside `plays`, so it can never reach the leaderboards. */
@@ -94,6 +95,25 @@ export interface PaddleSubscriptionRec {
   updatedAt: number; // Paddle's updated_at; older deliveries are ignored
 }
 
+/**
+ * A question built automatically from Wikidata. Nothing reaches players until an admin approves it;
+ * a later refresh that changes the answers waits as `pendingUpdate` until approved too.
+ */
+export interface GeneratedQuestionRec {
+  id: string; // stable per template + parameters, e.g. "wd-both-Q7156-Q8682"
+  template: string;
+  params: string[]; // Wikidata ids the template was run with
+  category: string; // a Category
+  difficulty: 1 | 2 | 3;
+  text: string;
+  answers: string[]; // "Canonical|alias|alias", most popular first
+  status: "pending" | "approved" | "rejected";
+  fetchedAt: number;
+  reviewedAt: number | null;
+  reviewedBy: string | null;
+  pendingUpdate: { answers: string[]; added: string[]; removed: string[]; fetchedAt: number } | null;
+}
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
@@ -104,6 +124,7 @@ interface DB {
   paddleCustomers: Record<string, PaddleCustomerRec>;
   paddleSubscriptions: Record<string, PaddleSubscriptionRec>;
   paddleEvents: string[]; // recent processed event ids (deliveries are at-least-once)
+  generatedQuestions: Record<string, GeneratedQuestionRec>;
 }
 
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
@@ -142,7 +163,7 @@ async function ensureTable() {
 
 const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
-  paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [],
+  paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -173,6 +194,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.paddleCustomers ??= {};
   g.__rabonaDb.paddleSubscriptions ??= {};
   g.__rabonaDb.paddleEvents ??= [];
+  g.__rabonaDb.generatedQuestions ??= {};
   return g.__rabonaDb;
 }
 

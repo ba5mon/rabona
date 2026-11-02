@@ -1,6 +1,6 @@
 import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
 import type { AccountInfo } from "@/lib/shared";
-import { isActive, PADDLE_ENABLED, TEST_BILLING } from "@/server/billing";
+import { isActive, PADDLE_ENABLED, TEST_BILLING, YEARLY_ENABLED } from "@/server/billing";
 import { handle } from "@/server/http";
 import { read } from "@/server/store";
 
@@ -17,9 +17,9 @@ export const GET = () =>
       image: p?.account?.image ?? null,
       provider: p?.account?.provider ?? null,
       subscription: s
-        ? { active: isActive(s), status: s.status, renewsAt: s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toISOString() : null, cancelAtPeriodEnd: s.cancelAtPeriodEnd, test: s.test, paymentFailed: !!s.paymentFailedAt }
+        ? { active: isActive(s), status: s.status, renewsAt: s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toISOString() : null, cancelAtPeriodEnd: s.cancelAtPeriodEnd, test: s.test, paymentFailed: !!s.paymentFailedAt, plan: s.plan ?? "monthly" }
         : null,
       providers: { google: GOOGLE_ENABLED, dev: DEV_LOGIN_ENABLED },
-      billing: { paddle: PADDLE_ENABLED, test: TEST_BILLING },
+      billing: { paddle: PADDLE_ENABLED, test: TEST_BILLING, yearly: YEARLY_ENABLED || TEST_BILLING },
     };
   });

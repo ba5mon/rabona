@@ -5,6 +5,7 @@ import {
 import { requireSubscriber, isActive } from "./billing";
 import { SCHEDULE_AHEAD, loadChallenges, questionsFor } from "./challenges";
 import { addDays, dateKey } from "./daily";
+import { syncGenerated } from "./kb/generated";
 import { COMPILED, matchAnswer } from "./kb/matcher";
 import { SIMULATED_SIZE, SIMULATED_UNTIL, SIMULATION_ENABLED, scoreAnswer, simulatedCounts, type Pool } from "./scoring";
 import { GameError, ensurePlayer } from "./service";
@@ -121,6 +122,7 @@ function advance(u: UnlimitedState, points: number) {
 
 export async function unlimitedAnswer(playerId: string, rawInput: string): Promise<AnswerReveal> {
   await requireSubscriber(playerId);
+  await syncGenerated(); // the open question may be a generated one (e.g. after a restart)
   const raw = String(rawInput ?? "").slice(0, 80).trim();
   return mutate((db) => {
     const u = db.players[playerId].unlimited;

@@ -9,6 +9,7 @@ import {
   type SubscriptionNotification,
   type TransactionNotification,
 } from "@paddle/paddle-node-sdk";
+import type { Plan } from "@/lib/shared";
 import { GameError } from "./service";
 import { isActive } from "./access";
 import { mutate, read, type PaddleSubscriptionRec, type Subscription } from "./store";
@@ -22,7 +23,10 @@ export { isActive };
  * onto the transaction and the subscription.
  */
 const API_KEY = process.env.PADDLE_API_KEY ?? "";
-const PRICE_ID = process.env.PADDLE_PRICE_ID ?? "";
+const PRICE_ID = process.env.PADDLE_PRICE_ID ?? ""; // $5 / month
+const PRICE_ID_YEARLY = process.env.PADDLE_PRICE_ID_YEARLY ?? ""; // $45 / year
+/** Yearly is offered only once its price is configured. */
+export const YEARLY_ENABLED = !!PRICE_ID_YEARLY;
 export const PADDLE_ENABLED = !!(API_KEY && PRICE_ID);
 /** Sandbox keys contain "_sdbx_"; PADDLE_ENVIRONMENT overrides. */
 const ENVIRONMENT =
@@ -88,6 +92,7 @@ function toPlayerSubscription(m: PaddleSubscriptionRec): Subscription {
     subscriptionId: m.subscriptionId,
     test: false,
     paymentFailedAt: m.paymentFailedAt,
+    plan: PRICE_ID_YEARLY && m.priceId === PRICE_ID_YEARLY ? "yearly" : "monthly",
   };
 }
 
@@ -144,24 +149,27 @@ export type CheckoutStart =
   | { url: string }
   | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } };
 
-export async function createCheckout(playerId: string, origin: string): Promise<CheckoutStart> {
+export async function createCheckout(playerId: string, origin: string, plan: Plan): Promise<CheckoutStart> {
   const player = await read((db) => db.players[playerId]);
   if (!player?.account) throw new GameError(401, "Sign in first so your subscription is tied to your account.");
+  // One subscription per player: an active one (monthly or yearly) never opens a second checkout.
   if (isActive(player.subscription)) return { url: `${origin}/unlimited` };
 
   if (TEST_BILLING) {
     await mutate((db) => {
       const p = db.players[playerId];
       if (p) p.subscription = {
-        status: "active", currentPeriodEnd: Date.now() + 30 * 86_400_000, cancelAtPeriodEnd: false,
-        customerId: null, subscriptionId: null, test: true, paymentFailedAt: null,
+        status: "active", currentPeriodEnd: Date.now() + (plan === "yearly" ? 365 : 30) * 86_400_000, cancelAtPeriodEnd: false,
+        customerId: null, subscriptionId: null, test: true, paymentFailedAt: null, plan,
       };
     });
     return { url: `${origin}/unlimited?checkout=success` };
   }
   if (!PADDLE_ENABLED) throw new GameError(503, "Payments aren't configured yet.");
-  // Paddle.js opens the checkout in the browser with these values.
-  return { paddle: { priceId: PRICE_ID, email: player.account.email, customData: { playerId } } };
+  if (plan === "yearly" && !YEARLY_ENABLED) throw new GameError(503, "The yearly plan isn't available yet.");
+  // Paddle.js opens the checkout in the browser with these values. Quantity is always 1; set each price's
+  // quantity limits to 1–1 in Paddle so the checkout doesn't offer a quantity selector.
+  return { paddle: { priceId: plan === "yearly" ? PRICE_ID_YEARLY : PRICE_ID, email: player.account.email, customData: { playerId } } };
 }
 
 const sleep = (n: number) => new Promise((r) => setTimeout(r, n));

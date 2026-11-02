@@ -26,14 +26,14 @@ privacy policy and terms URL.
 Locally, a **Local test sign-in** (name only) is available for testing; it is compiled out of
 production builds (`NODE_ENV=production`) and can be hidden with `RABONA_DEV_LOGIN=off`.
 
-## RABONA Unlimited ($5/month, Paddle)
+## RABONA Unlimited ($5/month or $45/year, Paddle)
 
 `src/server/billing.ts`: Paddle Billing as merchant of record (Paddle collects sales tax/VAT worldwide).
 Checkout opens in Paddle.js (`src/components/PaddleCheckout.tsx`, overlay); the server supplies the price
 and the player id (`custom_data.playerId`), confirms the transaction on completion, and keeps the
 subscription in sync from signed webhooks (`/api/billing/webhook`). "Manage billing" opens Paddle's
-customer portal. Configure `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` and
-`PADDLE_WEBHOOK_SECRET` (see `.env.example`). Without Paddle keys in development, subscribing grants a
+customer portal. Configure `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `PADDLE_PRICE_ID_YEARLY`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`
+and `PADDLE_WEBHOOK_SECRET` (see `.env.example`). Without Paddle keys in development, subscribing grants a
 labelled no-charge test subscription.
 
 ## How it works
@@ -86,3 +86,13 @@ correct. Then run `npm run check:kb`.
    or replace the service functions with Postgres RPCs. Optionally link anonymous players to
    Supabase Auth via `players.auth_user_id`.
 4. Schedule a 00:00 UTC job that writes settled scores to `daily_scores`.
+
+## Question harvesting (Wikidata)
+
+`src/server/harvest/` builds new "Name a…" questions from Wikidata (CC0): players who played for two
+clubs, award winners, competition champions and club head coaches. Answer lists come ordered by fame
+(Wikipedia language editions) with aliases for matching; lists with too few or too many answers are
+skipped. Nothing goes live automatically: new questions and changed answers wait at `/admin/questions`
+for an admin (`ADMIN_EMAILS`) to approve, edit or reject. Approved questions join the daily rotation and
+Unlimited. A weekly GitHub Action (`.github/workflows/harvest-questions.yml`) calls `/api/cron/harvest`
+with `CRON_SECRET`; the admin page also has a "Fetch new questions now" button.

@@ -6,7 +6,7 @@ import { GameRunner } from "@/components/game/GameRunner";
 import { openPaddleCheckout } from "@/components/PaddleCheckout";
 import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
-import { UNLIMITED_PRICE, type UnlimitedInfo } from "@/lib/shared";
+import { PLANS, type Plan, type UnlimitedInfo } from "@/lib/shared";
 
 export default function UnlimitedPage() {
   return (
@@ -31,7 +31,11 @@ function Unlimited() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [picked, setPicked] = useState<Plan | null>(null);
   const checkout = sp.get("checkout");
+  const yearlyOn = !!account.data?.billing.yearly;
+  // Yearly is pre-selected when it's offered (it's the better deal); the player can switch.
+  const plan: Plan = picked ?? (yearlyOn ? "yearly" : "monthly");
 
   async function subscribe() {
     setBusy(true);
@@ -39,7 +43,7 @@ function Unlimited() {
     try {
       const res = await api<{ url: string } | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } }>(
         "/api/billing/checkout",
-        { method: "POST" },
+        { method: "POST", json: { plan } },
       );
       if ("url" in res) {
         window.location.href = res.url; // already subscribed, or local test subscription
@@ -87,9 +91,27 @@ function Unlimited() {
         <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
           Unlimited, unranked football trivia whenever you want. The daily matchday stays free for everyone.
         </p>
-        <p className="mt-6"><span className="scoreboard text-6xl font-bold">{UNLIMITED_PRICE}</span><span className="text-muted"> / month</span></p>
-        <p className="text-xs text-dim">
-          Renews monthly until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
+        <div className={`mx-auto mt-7 grid gap-3 ${yearlyOn ? "max-w-md grid-cols-2" : "max-w-[14rem] grid-cols-1"}`} role="radiogroup" aria-label="Choose a plan">
+          {(yearlyOn ? (["monthly", "yearly"] as const) : (["monthly"] as const)).map((id) => {
+            const p = PLANS[id];
+            const on = plan === id;
+            return (
+              <button key={id} role="radio" aria-checked={on} onClick={() => setPicked(id)}
+                className={`relative border-4 px-3 pb-3 pt-5 text-center ${on ? "border-pitch bg-pitch/10" : "border-edge bg-[#0b0822] hover:border-line-strong"}`}>
+                {p.save && (
+                  <span className="pixel absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap border-2 border-edge bg-gold px-1.5 py-1 text-[8px] text-edge">
+                    Save {p.save}
+                  </span>
+                )}
+                <span className={`pixel block text-[9px] uppercase ${on ? "text-pitch" : "text-muted"}`}>{id === "yearly" ? "Yearly" : "Monthly"}</span>
+                <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{p.price}</span><span className="text-muted"> /{p.per}</span></span>
+                <span className="mt-1 block text-xs text-dim">{id === "yearly" ? `${p.perMonth}/month, billed yearly` : "billed monthly"}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-xs text-dim">
+          Renews every {PLANS[plan].per} until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
         </p>
 
         <div className="mt-7">
@@ -103,7 +125,7 @@ function Unlimited() {
           ) : (
             <>
               <button className="btn-primary text-lg" onClick={subscribe} disabled={busy}>
-                {confirming ? "Activating your subscription…" : busy ? "Opening secure checkout…" : `Subscribe for ${UNLIMITED_PRICE}/month →`}
+                {confirming ? "Activating your subscription…" : busy ? "Opening secure checkout…" : `Subscribe for ${PLANS[plan].price}/${PLANS[plan].per} →`}
               </button>
               {a.billing.paddle && <p className="mt-2 text-xs text-dim">Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile.</p>}
               {a.billing.test && (

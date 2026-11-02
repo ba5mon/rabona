@@ -1,0 +1,176 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { api, useApi } from "@/lib/api";
+import { CATEGORY_LABELS, type Category } from "@/lib/shared";
+
+interface GenQ {
+  id: string;
+  template: string;
+  category: Category;
+  difficulty: 1 | 2 | 3;
+  text: string;
+  answers: string[];
+  status: "pending" | "approved" | "rejected";
+  fetchedAt: number;
+  reviewedBy: string | null;
+  pendingUpdate: { answers: string[]; added: string[]; removed: string[] } | null;
+}
+interface Report { created: string[]; updated: string[]; unchanged: number; skipped: { id: string; reason: string }[]; failed: { id: string; error: string }[] }
+
+const TABS = [
+  { id: "review", label: "Needs review" },
+  { id: "approved", label: "Approved" },
+  { id: "rejected", label: "Rejected" },
+] as const;
+
+export default function AdminQuestionsPage() {
+  const list = useApi<{ questions: GenQ[] }>("/api/admin/questions");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("review");
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<Report | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  if (list.error) {
+    return (
+      <div className="card mx-auto max-w-lg p-8 text-center">
+        <p className="pixel text-sm uppercase text-danger">{list.error.status === 403 ? "Admins only" : "Sign in first"}</p>
+        <p className="mt-2 text-muted">{list.error.message}</p>
+        <Link href="/login?callbackUrl=/admin/questions" className="btn-primary mt-5">Sign in</Link>
+      </div>
+    );
+  }
+  const qs = list.data?.questions ?? [];
+  const needs = qs.filter((q) => q.status === "pending" || (q.status === "approved" && q.pendingUpdate));
+  const shown = tab === "review" ? needs : qs.filter((q) => q.status === tab);
+
+  async function harvest() {
+    setBusy(true);
+    setErr(null);
+    setReport(null);
+    try {
+      setReport(await api<Report>("/api/admin/harvest", { method: "POST" }));
+      list.reload();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Question review</h1>
+          <p className="mt-1 text-muted">Questions built from Wikidata. Nothing reaches players until you approve it.</p>
+        </div>
+        <button className="btn-primary" onClick={harvest} disabled={busy}>{busy ? "Fetching from Wikidata…" : "Fetch new questions now"}</button>
+      </div>
+      {busy && <p className="text-sm text-dim">This takes up to a minute: Wikidata is queried slowly to respect its limits.</p>}
+      {err && <p className="text-danger">{err}</p>}
+      {report && (
+        <p className="card p-4 text-sm text-muted">
+          {report.created.length} new to review · {report.updated.length} with changed answers · {report.unchanged} unchanged ·{" "}
+          {report.skipped.length} skipped (too few or too many answers){report.failed.length ? ` · ${report.failed.length} failed: ${report.failed.map((f) => f.error).join("; ")}` : ""}
+        </p>
+      )}
+
+      <div className="flex border-4 border-edge bg-[#0b0822] w-fit" role="tablist">
+        {TABS.map((t) => {
+          const n = t.id === "review" ? needs.length : qs.filter((q) => q.status === t.id).length;
+          return (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              className={`pixel px-3 py-2 text-[9px] uppercase ${tab === t.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
+              {t.label} ({n})
+            </button>
+          );
+        })}
+      </div>
+
+      {list.loading && !list.data && <div className="card h-40 animate-pulse" />}
+      {shown.length === 0 && list.data && (
+        <p className="card p-6 text-center text-muted">{tab === "review" ? "Nothing to review. Fetch new questions to get more." : "None yet."}</p>
+      )}
+      <div className="space-y-4">
+        {shown.map((q) => <QuestionCard key={q.id} q={q} onDone={list.reload} />)}
+      </div>
+    </div>
+  );
+}
+
+function QuestionCard({ q, onDone }: { q: GenQ; onDone: () => void }) {
+  const [text, setText] = useState(q.text);
+  const [difficulty, setDifficulty] = useState(q.difficulty);
+  const [all, setAll] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const names = q.answers.map((a) => a.split("|"));
+
+  async function act(action: string) {
+    setBusy(true);
+    setErr(null);
+    try {
+      await api(`/api/admin/questions/${encodeURIComponent(q.id)}`, { method: "POST", json: { action, text, difficulty } });
+      onDone();
+    } catch (e) {
+      setErr((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="card p-5">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-dim">
+        <span className="chip">{CATEGORY_LABELS[q.category] ?? q.category}</span>
+        <span className="chip">{q.template}</span>
+        <span className="scoreboard">{q.answers.length} answers</span>
+        <span className="ml-auto scoreboard">{q.id}</span>
+      </div>
+      <input className="input-pitch mt-3 !text-lg" value={text} onChange={(e) => setText(e.target.value)} aria-label="Question text" />
+      <div className="mt-3 flex items-center gap-2 text-sm text-muted">
+        Difficulty
+        {([1, 2, 3] as const).map((d) => (
+          <button key={d} onClick={() => setDifficulty(d)} className={`pixel border-2 border-edge px-2 py-1 text-[9px] ${difficulty === d ? "bg-gold text-edge" : "bg-[#0b0822]"}`}>{d}</button>
+        ))}
+        <span className="text-dim">1 = easy (many answers), 3 = hard</span>
+      </div>
+
+      {q.pendingUpdate && (
+        <div className="mt-4 border-4 border-edge bg-[#0b0822] p-3 text-sm">
+          <p className="pixel text-[9px] uppercase text-cyan">Wikidata changed since approval</p>
+          {q.pendingUpdate.added.length > 0 && <p className="mt-2 text-pitch">+ {q.pendingUpdate.added.join(", ")}</p>}
+          {q.pendingUpdate.removed.length > 0 && <p className="mt-1 text-danger">− {q.pendingUpdate.removed.join(", ")}</p>}
+        </div>
+      )}
+
+      <p className="mt-4 text-sm leading-relaxed text-muted">
+        <span className="text-dim">Accepted answers, most famous first: </span>
+        {(all ? names : names.slice(0, 25)).map(([name, ...aliases], i) => (
+          <span key={i}>
+            {i > 0 && " · "}
+            <span className="text-chalk">{name}</span>
+            {all && aliases.length > 0 && <span className="text-dim"> ({aliases.join(", ")})</span>}
+          </span>
+        ))}
+        {names.length > 25 && !all && <span className="text-dim"> … +{names.length - 25} more</span>}
+        <button className="ml-2 underline hover:text-chalk" onClick={() => setAll((v) => !v)}>{all ? "Show less" : "Show all with aliases"}</button>
+      </p>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {q.status === "pending" && <>
+          <button className="btn-primary !py-2" disabled={busy} onClick={() => act("approve")}>Approve</button>
+          <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("reject")}>Reject</button>
+        </>}
+        {q.status === "approved" && q.pendingUpdate && <>
+          <button className="btn-primary !py-2" disabled={busy} onClick={() => act("approve-update")}>Apply new answers</button>
+          <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("reject-update")}>Ignore update</button>
+        </>}
+        {q.status === "approved" && !q.pendingUpdate && <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("approve")}>Save text and difficulty</button>}
+        {q.status === "rejected" && <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("approve")}>Approve anyway</button>}
+      </div>
+      {q.reviewedBy && <p className="mt-2 text-xs text-dim">Last reviewed by {q.reviewedBy}</p>}
+      {err && <p className="mt-2 text-sm text-danger">{err}</p>}
+    </article>
+  );
+}

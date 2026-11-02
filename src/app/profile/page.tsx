@@ -5,7 +5,7 @@ import { KitAvatar } from "@/components/KitAvatar";
 import { signOut } from "next-auth/react";
 import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
-import { KIT_COLORS, MAX_SCORE, PATTERNS, RARITY_TIERS, UNLIMITED_PRICE, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
+import { KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
@@ -70,7 +70,7 @@ function AccountPanel() {
         {sub?.active ? (
           <>
             <p className="mt-1 font-semibold text-gold">Active{sub.test ? " (test, no charge)" : ""}</p>
-            <p className="text-sm text-muted">{sub.cancelAtPeriodEnd ? `Ends ${renews}` : `Renews ${renews}`} · {UNLIMITED_PRICE}/month</p>
+            <p className="text-sm text-muted">{sub.cancelAtPeriodEnd ? `Ends ${renews}` : `Renews ${renews}`} · {PLANS[sub.plan].price}/{PLANS[sub.plan].per}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/unlimited" className="btn-primary !py-2 text-sm">Play Unlimited</Link>
               <button className="btn-ghost !py-2 text-sm" onClick={manage} disabled={busy}>{sub.test ? "Cancel test subscription" : "Manage billing"}</button>
@@ -78,7 +78,7 @@ function AccountPanel() {
           </>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">{sub ? `Subscription ${sub.status}.` : "Not subscribed."} Endless unranked sets for {UNLIMITED_PRICE}/month.</p>
+            <p className="mt-1 text-sm text-muted">{sub ? `Subscription ${sub.status}.` : "Not subscribed."} Endless unranked sets for {PLANS.monthly.price}/month or {PLANS.yearly.price}/year.</p>
             <Link href="/unlimited" className="btn-primary mt-3 !py-2 text-sm">See Unlimited</Link>
           </>
         )}

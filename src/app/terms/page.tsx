@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/LegalPage";
 import { LEGAL, contactLine } from "@/lib/legal";
-import { UNLIMITED_PRICE } from "@/lib/shared";
+import { PLANS } from "@/lib/shared";
 
 export const metadata = { title: "Terms of Service · RABONA" };
 
@@ -38,11 +38,12 @@ export default function TermsPage() {
         <p>We may change usernames, remove scores, or suspend accounts that break these rules.</p>
       </Section>
 
-      <Section title={`RABONA Unlimited (${UNLIMITED_PRICE}/month)`}>
+      <Section title="RABONA Unlimited">
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>RABONA Unlimited costs {UNLIMITED_PRICE} USD per month, plus any sales tax or VAT that applies where you live. You may be shown the price in your local currency, and your bank may charge conversion fees.</li>
+          <li>RABONA Unlimited costs {PLANS.monthly.price} USD per month, or {PLANS.yearly.price} USD per year (the same access, {PLANS.yearly.save} less than twelve monthly payments), plus any sales tax or VAT that applies where you live. You may be shown the price in your local currency, and your bank may charge conversion fees.</li>
+          <li>Each account can hold one Unlimited subscription at a time.</li>
           <li><b className="text-chalk">Our order process is conducted by our online reseller Paddle.com.</b> Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns, and its <a href="https://www.paddle.com/legal/checkout-buyer-terms" className="underline" target="_blank" rel="noreferrer">buyer terms</a> also apply to your purchase.</li>
-          <li><b className="text-chalk">It renews automatically every month</b> until you cancel. You authorise Paddle to charge your payment method each month.</li>
+          <li><b className="text-chalk">It renews automatically at the end of each billing period</b> (every month or every year, depending on your plan) until you cancel. You authorise Paddle to charge your payment method each period.</li>
           <li>You can cancel at any time from your <Link href="/profile" className="underline">profile</Link> (Manage billing). You keep access until the end of the period you&apos;ve paid for.</li>
           <li>You can get a full refund of any payment within 14 days of that payment. See the <Link href="/refunds" className="underline">Refund Policy</Link> for how.</li>
           <li>If a renewal payment fails, Unlimited is paused until the payment method is updated.</li>

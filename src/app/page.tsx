@@ -4,7 +4,7 @@ import { ResetCountdown } from "@/components/Countdown";
 import { ArcadeScene } from "@/components/game/ArcadeScene";
 import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
-import { CATEGORY_LABELS, RARITY_TIERS, UNLIMITED_PRICE, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
+import { CATEGORY_LABELS, PLANS, RARITY_TIERS, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 
 function yesterday(date: string) {
@@ -159,7 +159,7 @@ export default function Home() {
           {board.loading && <p className="mt-4 text-muted">Loading…</p>}
           <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
             {d && <Link href={`/results?date=${yesterday(d.date)}`} className="btn-ghost !text-[9px]">◄ Yesterday's answers</Link>}
-            <Link href="/unlimited" className="btn-ghost !text-[9px] !text-gold">∞ Unlimited {UNLIMITED_PRICE}/mo</Link>
+            <Link href="/unlimited" className="btn-ghost !text-[9px] !text-gold">∞ Unlimited from {PLANS.yearly.perMonth}/mo</Link>
           </div>
         </div>
       </section>

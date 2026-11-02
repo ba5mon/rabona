@@ -1,0 +1,28 @@
+# Weekly: ask the live site to fetch new trivia questions from Wikidata and re-check approved ones.
+# New questions and changed answers wait in /admin/questions for review; nothing goes live on its own.
+# Setup (GitHub → Settings → Secrets and variables → Actions):
+#   secret   CRON_SECRET  – same value as CRON_SECRET in Render
+#   variable RABONA_URL   – the live site, e.g. https://yourdomain.com (no trailing slash)
+name: Harvest questions
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Trigger harvest
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          RABONA_URL: ${{ vars.RABONA_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$RABONA_URL" ]; then
+            echo "Set the CRON_SECRET secret and RABONA_URL variable first."; exit 1
+          fi
+          # A sleeping free instance can take a minute to wake; the harvest itself takes a few minutes.
+          curl -fsS --retry 2 --retry-delay 30 --max-time 600 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" "$RABONA_URL/api/cron/harvest"

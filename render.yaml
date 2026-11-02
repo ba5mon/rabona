@@ -31,10 +31,17 @@ services:
         sync: false
       - key: PADDLE_PRICE_ID
         sync: false
+      - key: PADDLE_PRICE_ID_YEARLY
+        sync: false
       - key: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
         sync: false
       - key: PADDLE_WEBHOOK_SECRET
         sync: false
+      # Question review page and the weekly Wikidata harvest
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
       # Legal pages
       - key: NEXT_PUBLIC_LEGAL_NAME
         sync: false

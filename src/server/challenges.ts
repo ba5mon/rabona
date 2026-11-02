@@ -1,6 +1,7 @@
 import "server-only";
 import { QUESTIONS_PER_DAY } from "@/lib/shared";
 import { addDays, challengeNumber, dateKey, rng, rotationFor } from "./daily";
+import { syncGenerated } from "./kb/generated";
 import { COMPILED, type CompiledQuestion } from "./kb/matcher";
 import { mutate, type ChallengeRec } from "./store";
 
@@ -51,6 +52,7 @@ function generate(challenges: Challenges, date: string): string[] {
 
 /** Load (creating if needed) the challenges for these dates so questionsFor() can read them. */
 export async function loadChallenges(dates: string[]): Promise<void> {
+  await syncGenerated(); // approved Wikidata questions must be in the bank before scheduling or scoring
   const today = dateKey();
   const horizon = addDays(today, SCHEDULE_AHEAD - 1);
   const want = new Set(dates);

@@ -239,7 +239,12 @@ export const metresFor = (points: number) => Math.round((Math.min(points, MAX_SC
 
 // ---- Accounts, billing, unlimited ----
 
-export const UNLIMITED_PRICE = "$5";
+/** The two RABONA Unlimited plans. Yearly = $45 vs $60 for twelve months: 25% off. */
+export type Plan = "monthly" | "yearly";
+export const PLANS: Record<Plan, { price: string; per: string; short: string; perMonth: string; save: string | null }> = {
+  monthly: { price: "$5", per: "month", short: "/mo", perMonth: "$5", save: null },
+  yearly: { price: "$45", per: "year", short: "/yr", perMonth: "$3.75", save: "25%" },
+};
 
 export interface AccountInfo {
   signedIn: boolean;
@@ -247,9 +252,9 @@ export interface AccountInfo {
   email: string | null;
   image: string | null;
   provider: string | null;
-  subscription: { active: boolean; status: string; renewsAt: string | null; cancelAtPeriodEnd: boolean; test: boolean; paymentFailed: boolean } | null;
+  subscription: { active: boolean; status: string; renewsAt: string | null; cancelAtPeriodEnd: boolean; test: boolean; paymentFailed: boolean; plan: Plan } | null;
   providers: { google: boolean; dev: boolean };
-  billing: { paddle: boolean; test: boolean };
+  billing: { paddle: boolean; test: boolean; yearly: boolean };
 }
 
 export interface UnlimitedInfo {
