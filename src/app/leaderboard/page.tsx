@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
 import type { LeaderboardRow } from "@/lib/shared";
+import { VipBadge } from "@/components/VipBadge";
 
 const PERIODS = [
   { id: "daily", label: "Daily" },
@@ -64,8 +65,12 @@ export default function LeaderboardPage() {
               <span className="flex min-w-0 items-center gap-3">
                 <KitAvatar avatar={r.avatar} size={34} />
                 <span className="min-w-0">
-                  <span className={`block truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
-                  <span className="scoreboard block text-xs text-muted sm:hidden">{r.score} pts</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+                    {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
+                  </span>
+                  {/* Phones: the badge sits under the name so it doesn't squeeze it. */}
+                  <span className="scoreboard flex items-center gap-1.5 text-xs text-muted sm:hidden"><span className="whitespace-nowrap">{r.score} pts</span>{r.vip && <VipBadge />}</span>
                 </span>
               </span>
               <span className="scoreboard text-right text-muted">{r.games}</span>

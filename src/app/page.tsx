@@ -5,6 +5,7 @@ import { ArcadeScene } from "@/components/game/ArcadeScene";
 import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
 import { CATEGORY_LABELS, RARITY_TIERS, UNLIMITED_PRICE, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
+import { VipBadge } from "@/components/VipBadge";
 
 function yesterday(date: string) {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -80,10 +81,11 @@ export default function Home() {
               {d ? new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "…"}
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="border-4 border-edge bg-[#0b0822] px-3 py-2">
+          {/* Phones: the countdown gets a full-width row so "00:00:00" fits; wider screens: three across. */}
+          <div className="grid w-full grid-cols-2 gap-2 text-center sm:w-auto sm:grid-cols-3">
+            <div className="col-span-2 flex min-w-0 flex-col items-center justify-center border-4 border-edge bg-[#0b0822] px-3 py-2 sm:col-span-1">
               <p className="pixel text-[8px] uppercase text-dim">Next in</p>
-              {d ? <ResetCountdown resetAt={d.resetAt} className="text-3xl text-gold" /> : <span className="scoreboard text-3xl text-gold">--:--:--</span>}
+              {d ? <ResetCountdown resetAt={d.resetAt} className="block whitespace-nowrap text-3xl leading-tight text-gold" /> : <span className="scoreboard block whitespace-nowrap text-3xl leading-tight text-gold">--:--:--</span>}
             </div>
             <div className="border-4 border-edge bg-[#0b0822] px-3 py-2">
               <p className="pixel text-[8px] uppercase text-dim">Players</p>
@@ -146,7 +148,10 @@ export default function Home() {
               <li key={r.playerId} className={`flex items-center gap-3 px-2 py-1.5 ${r.isYou ? "bg-card-2" : ""}`}>
                 <span className={`pixel w-10 text-[10px] ${i === 0 ? "text-gold" : i === 1 ? "text-chalk" : i === 2 ? "text-[#ff9f1c]" : "text-dim"}`}>{PLACE[i]}</span>
                 <KitAvatar avatar={r.avatar} size={28} />
-                <span className={`flex-1 truncate text-lg ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <span className={`truncate text-lg ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+                  {r.vip && <VipBadge />}
+                </span>
                 <span className="scoreboard text-3xl text-gold">{String(r.score).padStart(3, "0")}</span>
               </li>
             ))}

@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   description: "Seven football questions a day. Everyone gets the same ones. Only the rarest correct answers win.",
 };
 
-export const viewport: Viewport = { themeColor: "#120e2e", width: "device-width", initialScale: 1 };
+// viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).
+export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

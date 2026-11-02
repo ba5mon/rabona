@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
 import { KIT_COLORS, MAX_SCORE, PATTERNS, RARITY_TIERS, UNLIMITED_PRICE, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
+import { VipBadge } from "@/components/VipBadge";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
@@ -153,7 +154,7 @@ export default function ProfilePage() {
           </div>
           <div className="flex-1 space-y-3">
             <label className="block">
-              <span className="pixel text-[9px] uppercase text-cyan">Player name</span>
+              <span className="flex items-center gap-2"><span className="pixel text-[9px] uppercase text-cyan">Player name</span>{data.player.vip && <VipBadge />}</span>
               <input className="input-pitch mt-1 !py-2.5 !text-lg" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
             </label>
             <p className="text-sm text-muted">Friend code: <span className="scoreboard rounded-md bg-white/5 px-2 py-0.5 text-chalk">{data.player.friendCode}</span> <span className="text-dim">· share it so friends can add you</span></p>
@@ -269,7 +270,7 @@ export default function ProfilePage() {
           {data.friends.map((f) => (
             <li key={f.id} className="flex items-center gap-3 py-2">
               <KitAvatar avatar={f.avatar} size={30} />
-              <span className="flex-1 font-semibold">{f.name}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate font-semibold">{f.name}</span>{f.vip && <VipBadge />}</span>
               <button className="text-xs text-muted hover:text-danger" onClick={() => removeFriend(f.id)}>Remove</button>
             </li>
           ))}

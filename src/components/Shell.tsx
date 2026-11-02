@@ -3,10 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
+import { VipBadge } from "@/components/VipBadge";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
-  ball: [".##.###..", "#..#...#.", "#.###..##", ".#####..#", "#..#..#.#", "#..##.#.#", "##..###.#", ".#.....#.", "..#####.."],
+  // Calendar page with today ringed: two binder rings, a header bar, a marked day.
+  calendar: [".#.....#.", "#########", "#########", "#.......#", "#.#.###.#", "#...#.#.#", "#.#.###.#", "#.......#", "#########"],
   infinity: [".........", ".........", ".##...##.", "#..#.#..#", "#...#...#", "#..#.#..#", ".##...##.", ".........", "........."],
   trophy: ["#########", "#.#####.#", "#.#####.#", ".#.###.#.", "...###...", "....#....", "....#....", "..#####..", "..#####.."],
   shirt: [".##...##.", "####.####", "#########", "##.###.##", "..#####..", "..#####..", "..#####..", "..#####..", "........."],
@@ -14,7 +16,7 @@ const ICONS: Record<string, string[]> = {
 };
 
 const NAV = [
-  { href: "/", label: "Today", icon: "ball" },
+  { href: "/", label: "Today", icon: "calendar" },
   { href: "/unlimited", label: "Unlimited", icon: "infinity" },
   { href: "/leaderboard", label: "Scores", icon: "trophy" },
   { href: "/profile", label: "Player", icon: "shirt" },
@@ -48,7 +50,7 @@ function AccountChip() {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={data.image} alt="" className="size-full object-cover [image-rendering:pixelated]" referrerPolicy="no-referrer" />
       ) : initial}
-      {data.subscription?.active && <span className="absolute -bottom-1.5 -right-1.5 size-3 border-2 border-edge bg-gold" title="Unlimited" />}
+      {data.subscription?.active && <VipBadge className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 !px-0.5 !text-[6px]" />}
     </Link>
   );
 }
@@ -59,7 +61,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b-4 border-edge bg-[#0d0a24]/95 shadow-[0_2px_0_#2f9e2a]">
+      {/* Solid (not translucent) and padded into the iPhone status-bar area, so content never shows through above it. */}
+      <header className="sticky top-0 z-30 border-b-4 border-edge bg-[#0d0a24] shadow-[0_2px_0_#2f9e2a]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <Link href="/" aria-label="RABONA home"><Logo compact /></Link>
           {!inGame && (

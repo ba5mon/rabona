@@ -111,6 +111,7 @@ export interface PublicPlayer {
   name: string;
   avatar: string;
   friendCode: string;
+  vip: boolean; // active RABONA Unlimited subscriber
 }
 
 export interface ServedQuestion {
@@ -192,6 +193,7 @@ export interface LeaderboardRow {
   games: number;
   streak: number;
   isYou: boolean;
+  vip: boolean; // active RABONA Unlimited subscriber
 }
 
 export interface ProfilePayload {

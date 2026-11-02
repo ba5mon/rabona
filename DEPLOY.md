@@ -66,7 +66,8 @@ use it in `AUTH_URL` and the Google/Paddle URLs below.)
 - **Developer tools → Notifications → New destination**: URL `https://YOUR_DOMAIN/api/billing/webhook`,
   events `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`,
   `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.trialing`,
-  `transaction.completed`, `transaction.payment_failed`. Put its secret key in `PADDLE_WEBHOOK_SECRET`.
+  `customer.created`, `customer.updated`, `transaction.completed`, `transaction.payment_failed`.
+  Put its secret key in `PADDLE_WEBHOOK_SECRET`. This destination is permanent infrastructure: don't delete it.
 - **Checkout → Checkout settings**: set the default payment link to `https://YOUR_DOMAIN/unlimited`.
 - **Live only**: add your domain under **Checkout → Website approval**; Paddle reviews the site (pricing,
   terms, privacy, refund policy) before live checkouts work.

@@ -8,6 +8,7 @@ import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
 import { buildPool, scoreAnswer, SIMULATED_SIZE, topAnswers, type Pool } from "./scoring";
+import { isActive } from "./access";
 import { mutate, read, type PlayerRec, type PlayRec } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
@@ -53,7 +54,7 @@ export async function ensurePlayer(id: string): Promise<PlayerRec> {
   });
 }
 
-const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode });
+const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode, vip: isActive(p.subscription) });
 
 // ---------------- Scoring helpers ----------------
 
@@ -331,7 +332,7 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
         const rank = i > 0 && arr[i - 1][1].score === v.score ? -1 : i + 1;
         return {
           rank, playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
-          streak: streaks(completedDates(db, id), today).current, isYou: id === playerId,
+          streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: isActive(p.subscription),
         };
       });
     // Shared ranks for ties.

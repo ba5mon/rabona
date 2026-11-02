@@ -1,87 +1,144 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "crypto";
+import {
+  Environment,
+  EventName,
+  Paddle,
+  type CustomerNotification,
+  type EventEntity,
+  type Subscription as PaddleSubscription,
+  type SubscriptionNotification,
+  type TransactionNotification,
+} from "@paddle/paddle-node-sdk";
 import { GameError } from "./service";
-import { mutate, read, type Subscription } from "./store";
+import { isActive } from "./access";
+import { mutate, read, type PaddleSubscriptionRec, type Subscription } from "./store";
+
+export { isActive };
 
 /**
  * Payments through Paddle Billing (merchant of record). Checkout runs in Paddle.js on the client; the
- * server tells it which price to sell, confirms the result, and keeps subscriptions in sync from webhooks.
- * The player is identified by `custom_data.playerId`, which Paddle copies from the checkout onto the
- * transaction and the subscription.
+ * server tells it which price to sell, and mirrors Paddle's customers and subscriptions from signed
+ * webhooks. The player is identified by `custom_data.playerId`, which Paddle copies from the checkout
+ * onto the transaction and the subscription.
  */
 const API_KEY = process.env.PADDLE_API_KEY ?? "";
 const PRICE_ID = process.env.PADDLE_PRICE_ID ?? "";
 export const PADDLE_ENABLED = !!(API_KEY && PRICE_ID);
 /** Sandbox keys contain "_sdbx_"; PADDLE_ENVIRONMENT overrides. */
-const SANDBOX = (process.env.PADDLE_ENVIRONMENT ?? (API_KEY.includes("_sdbx_") ? "sandbox" : "production")) === "sandbox";
-const API = SANDBOX ? "https://sandbox-api.paddle.com" : "https://api.paddle.com";
+const ENVIRONMENT =
+  (process.env.PADDLE_ENVIRONMENT ?? (API_KEY.includes("_sdbx_") ? "sandbox" : "production")) === "sandbox"
+    ? Environment.sandbox
+    : Environment.production;
 /** Without Paddle keys, local development grants a clearly-labelled, no-charge test subscription. */
 export const TEST_BILLING = !PADDLE_ENABLED && process.env.NODE_ENV !== "production";
-/** Webhooks older than this are rejected (replay protection). Generous enough for a sleeping free host. */
-const WEBHOOK_TOLERANCE_S = 300;
+/** How many processed event ids to remember for de-duplication. */
+const EVENT_MEMORY = 500;
 
-async function paddle<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+type G = { __rabonaPaddle?: Paddle };
+const g = globalThis as G;
+/** The SDK client. Webhook verification only needs the signing secret, so it works without an API key too. */
+function paddle(): Paddle {
+  g.__rabonaPaddle ??= new Paddle(API_KEY || "unset", { environment: ENVIRONMENT });
+  return g.__rabonaPaddle;
+}
+function requireApi() {
   if (!API_KEY) throw new GameError(503, "Payments aren't configured yet.");
-  const res = await fetch(`${API}${path}`, {
-    method: init?.method ?? "GET",
-    headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
-    body: init?.body ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-  });
-  const json = (await res.json().catch(() => null)) as { data?: T; error?: { detail?: string; code?: string } } | null;
-  if (!res.ok || !json?.data) {
-    console.error(`[rabona] Paddle ${path} failed:`, res.status, json?.error?.code, json?.error?.detail);
-    throw new GameError(502, "The payment provider didn't respond as expected. Please try again.");
-  }
-  return json.data;
+  return paddle();
 }
 
-interface PaddleSubscription {
-  id: string;
-  status: string; // active, trialing, past_due, paused, canceled
-  customer_id: string;
-  custom_data: { playerId?: string } | null;
-  current_billing_period: { starts_at: string; ends_at: string } | null;
-  scheduled_change: { action: string; effective_at: string } | null;
-  canceled_at: string | null;
-}
-interface PaddleTransaction {
-  id: string;
-  status: string;
-  subscription_id: string | null;
-  customer_id: string | null;
-  custom_data: { playerId?: string } | null;
-}
-
-export function isActive(s: Subscription | undefined): boolean {
-  return !!s && (s.status === "active" || s.status === "trialing") && s.currentPeriodEnd > Date.now();
-}
+// ---------- access ----------
 
 export async function requireSubscriber(playerId: string) {
   const sub = await read((db) => db.players[playerId]?.subscription);
   if (!isActive(sub)) throw new GameError(402, "Unlimited mode needs an active RABONA Unlimited subscription.");
 }
 
-function toSubscription(sub: PaddleSubscription): Subscription {
-  const end = sub.current_billing_period?.ends_at ?? sub.canceled_at ?? null;
+// ---------- mirroring ----------
+
+const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : null);
+
+type SubLike = SubscriptionNotification | PaddleSubscription;
+function mirrorOf(sub: SubLike, prev: PaddleSubscriptionRec | undefined): PaddleSubscriptionRec {
+  const item = sub.items[0];
+  const playerId = (sub.customData as { playerId?: unknown } | null)?.playerId;
   return {
-    status: sub.status,
-    currentPeriodEnd: end ? Date.parse(end) : 0,
-    cancelAtPeriodEnd: sub.scheduled_change?.action === "cancel",
-    customerId: sub.customer_id,
     subscriptionId: sub.id,
-    test: false,
+    customerId: sub.customerId,
+    playerId: typeof playerId === "string" ? playerId : prev?.playerId ?? null,
+    status: sub.status,
+    priceId: item?.price?.id ?? prev?.priceId ?? "",
+    productId: item?.price?.productId ?? prev?.productId ?? "",
+    currentPeriodEnd: ms(sub.currentBillingPeriod?.endsAt),
+    scheduledChangeAction: sub.scheduledChange?.action ?? null,
+    scheduledChangeAt: ms(sub.scheduledChange?.effectiveAt),
+    canceledAt: ms(sub.canceledAt),
+    paymentFailedAt: prev?.paymentFailedAt ?? null,
+    createdAt: ms(sub.createdAt) ?? Date.now(),
+    updatedAt: ms(sub.updatedAt) ?? Date.now(),
   };
 }
 
-async function save(playerId: string, s: Subscription) {
-  await mutate((db) => {
-    const p = db.players[playerId];
-    if (!p) return;
-    // Keep the failed-payment flag unless this update sets or clears it.
-    p.subscription = { ...s, paymentFailedAt: s.paymentFailedAt !== undefined ? s.paymentFailedAt : p.subscription?.paymentFailedAt ?? null };
+/** The player-facing view the rest of the app reads (account chip, paywall, profile). */
+function toPlayerSubscription(m: PaddleSubscriptionRec): Subscription {
+  return {
+    status: m.status,
+    currentPeriodEnd: m.currentPeriodEnd ?? m.canceledAt ?? 0,
+    cancelAtPeriodEnd: m.scheduledChangeAction === "cancel",
+    customerId: m.customerId,
+    subscriptionId: m.subscriptionId,
+    test: false,
+    paymentFailedAt: m.paymentFailedAt,
+  };
+}
+
+/**
+ * Upsert a subscription by its Paddle id. Idempotent, and safe against out-of-order delivery: a version
+ * older than the one stored (by Paddle's updated_at) is ignored. Returns false when it was stale.
+ */
+export async function upsertSubscription(sub: SubLike): Promise<boolean> {
+  return mutate((db) => {
+    const prev = db.paddleSubscriptions[sub.id];
+    const next = mirrorOf(sub, prev);
+    if (prev && next.updatedAt < prev.updatedAt) return false;
+    db.paddleSubscriptions[sub.id] = next;
+    const customer = db.paddleCustomers[next.customerId];
+    if (customer && next.playerId && !customer.playerId) customer.playerId = next.playerId;
+    const player = next.playerId ? db.players[next.playerId] : undefined;
+    if (player) player.subscription = toPlayerSubscription(next);
+    return true;
   });
 }
+
+async function upsertCustomer(c: CustomerNotification): Promise<boolean> {
+  return mutate((db) => {
+    const prev = db.paddleCustomers[c.id];
+    const updatedAt = ms(c.updatedAt) ?? Date.now();
+    if (prev && updatedAt < prev.updatedAt) return false;
+    // Link to a player already known through one of this customer's subscriptions.
+    const linked = Object.values(db.paddleSubscriptions).find((s) => s.customerId === c.id && s.playerId)?.playerId ?? null;
+    db.paddleCustomers[c.id] = {
+      customerId: c.id,
+      email: c.email,
+      playerId: prev?.playerId ?? linked,
+      createdAt: prev?.createdAt ?? ms(c.createdAt) ?? Date.now(),
+      updatedAt,
+    };
+    return true;
+  });
+}
+
+/** Renewal paid (clear the warning) or failed (show "update your card"). Only touches an existing mirror. */
+async function markPayment(subscriptionId: string, failed: boolean) {
+  await mutate((db) => {
+    const m = db.paddleSubscriptions[subscriptionId];
+    if (!m) return; // subscription.created hasn't landed yet; it carries the state
+    m.paymentFailedAt = failed ? Date.now() : null;
+    const player = m.playerId ? db.players[m.playerId] : undefined;
+    if (player) player.subscription = toPlayerSubscription(m);
+  });
+}
+
+// ---------- checkout ----------
 
 export type CheckoutStart =
   | { url: string }
@@ -93,9 +150,12 @@ export async function createCheckout(playerId: string, origin: string): Promise<
   if (isActive(player.subscription)) return { url: `${origin}/unlimited` };
 
   if (TEST_BILLING) {
-    await save(playerId, {
-      status: "active", currentPeriodEnd: Date.now() + 30 * 86_400_000, cancelAtPeriodEnd: false,
-      customerId: null, subscriptionId: null, test: true,
+    await mutate((db) => {
+      const p = db.players[playerId];
+      if (p) p.subscription = {
+        status: "active", currentPeriodEnd: Date.now() + 30 * 86_400_000, cancelAtPeriodEnd: false,
+        customerId: null, subscriptionId: null, test: true, paymentFailedAt: null,
+      };
     });
     return { url: `${origin}/unlimited?checkout=success` };
   }
@@ -104,17 +164,19 @@ export async function createCheckout(playerId: string, origin: string): Promise<
   return { paddle: { priceId: PRICE_ID, email: player.account.email, customData: { playerId } } };
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (n: number) => new Promise((r) => setTimeout(r, n));
 
 /** Called when Paddle.js reports a completed checkout, so access is instant even before the webhook lands. */
 export async function syncCheckout(playerId: string, transactionId: string) {
   if (!PADDLE_ENABLED) return;
+  const api = requireApi();
   // The subscription is attached to the transaction moments after payment; wait briefly for it.
   for (let i = 0; i < 6; i++) {
-    const txn = await paddle<PaddleTransaction>(`/transactions/${encodeURIComponent(transactionId)}`);
-    if (txn.custom_data?.playerId !== playerId) throw new GameError(403, "That checkout belongs to another player.");
-    if (txn.subscription_id) {
-      await save(playerId, toSubscription(await paddle<PaddleSubscription>(`/subscriptions/${txn.subscription_id}`)));
+    const txn = await api.transactions.get(transactionId).catch(() => null);
+    if (!txn) throw new GameError(404, "Checkout not found.");
+    if ((txn.customData as { playerId?: unknown } | null)?.playerId !== playerId) throw new GameError(403, "That checkout belongs to another player.");
+    if (txn.subscriptionId) {
+      await upsertSubscription(await api.subscriptions.get(txn.subscriptionId));
       return;
     }
     await sleep(1000);
@@ -122,73 +184,83 @@ export async function syncCheckout(playerId: string, transactionId: string) {
   // Not attached yet: the subscription.created webhook will grant access shortly.
 }
 
+// ---------- customer portal ----------
+
+/**
+ * Mint a Paddle customer portal session for the signed-in player (update card, invoices, cancel). The
+ * customer id is resolved server-side from the player's own subscription, never taken from the client.
+ */
 export async function createPortal(playerId: string, origin: string): Promise<{ url: string }> {
-  const sub = await read((db) => db.players[playerId]?.subscription);
-  if (!sub) throw new GameError(404, "No subscription found.");
-  if (sub.test) {
+  const { sub, mirror } = await read((db) => {
+    const sub = db.players[playerId]?.subscription;
+    const mirror = Object.values(db.paddleSubscriptions)
+      .filter((s) => s.playerId === playerId)
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    return { sub, mirror };
+  });
+  if (sub?.test) {
     // Test subscriptions: "manage" simply cancels, so the paywall can be exercised again.
-    await save(playerId, { ...sub, status: "canceled", currentPeriodEnd: Date.now() });
+    await mutate((db) => {
+      const p = db.players[playerId];
+      if (p?.subscription) p.subscription = { ...p.subscription, status: "canceled", currentPeriodEnd: Date.now() };
+    });
     return { url: `${origin}/unlimited?checkout=cancelled` };
   }
-  if (!sub.customerId) throw new GameError(404, "No billing account found.");
-  // Paddle's hosted customer portal: update the card, see invoices, cancel. Links are short-lived.
-  const portal = await paddle<{ urls: { general: { overview: string } } }>(`/customers/${sub.customerId}/portal-sessions`, {
-    method: "POST",
-    body: sub.subscriptionId ? { subscription_ids: [sub.subscriptionId] } : {},
-  });
-  return { url: portal.urls.general.overview };
+  const customerId = mirror?.customerId ?? sub?.customerId;
+  const subscriptionId = mirror?.subscriptionId ?? sub?.subscriptionId;
+  if (!customerId) throw new GameError(404, "No billing account found.");
+  const session = await requireApi().customerPortalSessions.create(customerId, subscriptionId ? [subscriptionId] : []);
+  return { url: session.urls.general.overview };
 }
 
-/** Paddle-Signature: "ts=<unix>;h1=<hex hmac>" over `${ts}:${rawBody}` with the destination's secret. */
-export function verifySignature(body: string, header: string | null, secret: string, now = Date.now()): boolean {
-  if (!header) return false;
-  const parts = header.split(";").map((p) => p.split("=") as [string, string]);
-  const ts = parts.find(([k]) => k === "ts")?.[1];
-  const sigs = parts.filter(([k]) => k === "h1").map(([, v]) => v);
-  if (!ts || !sigs.length || !/^\d+$/.test(ts)) return false;
-  if (Math.abs(now / 1000 - Number(ts)) > WEBHOOK_TOLERANCE_S) return false;
-  const expected = Buffer.from(createHmac("sha256", secret).update(`${ts}:${body}`).digest("hex"));
-  // Several h1 values appear while a secret is being rotated; any match is valid.
-  return sigs.some((s) => {
-    const got = Buffer.from(s);
-    return got.length === expected.length && timingSafeEqual(got, expected);
-  });
-}
+// ---------- webhooks ----------
 
-export async function handleWebhook(body: string, signature: string | null) {
+/**
+ * Verify, de-duplicate and route one Paddle delivery. `rawBody` must be the exact request text (verification
+ * signs the raw bytes). A failed verification throws a 400 so Paddle doesn't treat it as delivered.
+ */
+export async function handleWebhook(rawBody: string, signature: string | null) {
   const secret = process.env.PADDLE_WEBHOOK_SECRET;
   if (!secret) throw new GameError(400, "Webhook not configured.");
-  if (!verifySignature(body, signature, secret)) throw new GameError(400, "Invalid webhook signature.");
-  const event = JSON.parse(body) as { event_type: string; data: PaddleSubscription & PaddleTransaction };
-
-  switch (event.event_type) {
-    case "subscription.created":
-    case "subscription.activated":
-    case "subscription.updated":
-    case "subscription.trialing":
-    case "subscription.past_due":
-    case "subscription.paused":
-    case "subscription.resumed":
-    case "subscription.canceled": {
-      const sub = event.data as PaddleSubscription;
-      const playerId = sub.custom_data?.playerId;
-      if (playerId) await save(playerId, toSubscription(sub));
-      break;
-    }
-    // Monthly renewals that succeed (clear the warning) or fail (show "update your card").
-    case "transaction.completed":
-    case "transaction.payment_failed": {
-      const txn = event.data as PaddleTransaction;
-      if (!txn.subscription_id) break; // not a subscription payment
-      const sub = await paddle<PaddleSubscription>(`/subscriptions/${txn.subscription_id}`);
-      const playerId = sub.custom_data?.playerId ?? txn.custom_data?.playerId;
-      if (!playerId) break; // not a RABONA Unlimited subscription
-      await save(playerId, {
-        ...toSubscription(sub),
-        paymentFailedAt: event.event_type === "transaction.payment_failed" ? Date.now() : null,
-      });
-      break;
-    }
+  if (!signature) throw new GameError(400, "Missing Paddle-Signature header.");
+  let event: EventEntity;
+  try {
+    event = await paddle().webhooks.unmarshal(rawBody, secret, signature);
+  } catch {
+    throw new GameError(400, "Invalid webhook signature.");
   }
+
+  const seen = await read((db) => db.paddleEvents.includes(event.eventId));
+  if (seen) return { received: true, duplicate: true };
+
+  switch (event.eventType) {
+    case EventName.SubscriptionCreated:
+    case EventName.SubscriptionUpdated:
+    case EventName.SubscriptionCanceled:
+    case EventName.SubscriptionActivated:
+    case EventName.SubscriptionTrialing:
+    case EventName.SubscriptionPastDue:
+    case EventName.SubscriptionPaused:
+    case EventName.SubscriptionResumed:
+      await upsertSubscription(event.data as SubscriptionNotification);
+      break;
+    case EventName.CustomerCreated:
+    case EventName.CustomerUpdated:
+      await upsertCustomer(event.data as CustomerNotification);
+      break;
+    case EventName.TransactionCompleted:
+    case EventName.TransactionPaymentFailed: {
+      const txn = event.data as TransactionNotification;
+      if (txn.subscriptionId) await markPayment(txn.subscriptionId, event.eventType === EventName.TransactionPaymentFailed);
+      break;
+    }
+    default:
+      break; // other event types are acknowledged and ignored
+  }
+
+  await mutate((db) => {
+    db.paddleEvents.push(event.eventId);
+    if (db.paddleEvents.length > EVENT_MEMORY) db.paddleEvents.splice(0, db.paddleEvents.length - EVENT_MEMORY);
+  });
   return { received: true };
 }

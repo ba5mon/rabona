@@ -68,6 +68,32 @@ export interface ChallengeRec {
   generator?: number; // which scheduling algorithm produced it
 }
 
+/** Mirror of a Paddle customer, upserted from verified webhooks (keyed by Paddle's ctm_ id). */
+export interface PaddleCustomerRec {
+  customerId: string;
+  email: string;
+  playerId: string | null; // linked once a subscription with custom_data.playerId arrives
+  createdAt: number;
+  updatedAt: number; // Paddle's updated_at; older deliveries are ignored
+}
+
+/** Mirror of a Paddle subscription (keyed by Paddle's sub_ id). */
+export interface PaddleSubscriptionRec {
+  subscriptionId: string;
+  customerId: string;
+  playerId: string | null; // from custom_data.playerId set at checkout
+  status: string; // active, trialing, past_due, paused, canceled
+  priceId: string;
+  productId: string;
+  currentPeriodEnd: number | null;
+  scheduledChangeAction: string | null; // cancel, pause, resume
+  scheduledChangeAt: number | null;
+  canceledAt: number | null;
+  paymentFailedAt: number | null;
+  createdAt: number;
+  updatedAt: number; // Paddle's updated_at; older deliveries are ignored
+}
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
@@ -75,6 +101,9 @@ interface DB {
   accounts: Record<string, string>; // "provider:providerAccountId" -> playerId
   challenges: Record<string, ChallengeRec>; // UTC date -> the seven questions every player gets
   unlimitedAnswers: Record<string, Record<string, number>>; // questionId -> answer key -> count
+  paddleCustomers: Record<string, PaddleCustomerRec>;
+  paddleSubscriptions: Record<string, PaddleSubscriptionRec>;
+  paddleEvents: string[]; // recent processed event ids (deliveries are at-least-once)
 }
 
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
@@ -111,7 +140,10 @@ async function ensureTable() {
   await g.__rabonaTable;
 }
 
-const emptyDb = (): DB => ({ version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {} });
+const emptyDb = (): DB => ({
+  version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
+  paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [],
+});
 
 async function readFileDb(): Promise<DB | null> {
   try {
@@ -138,6 +170,9 @@ async function load(): Promise<DB> {
   g.__rabonaDb.accounts ??= {};
   g.__rabonaDb.unlimitedAnswers ??= {};
   g.__rabonaDb.challenges ??= {};
+  g.__rabonaDb.paddleCustomers ??= {};
+  g.__rabonaDb.paddleSubscriptions ??= {};
+  g.__rabonaDb.paddleEvents ??= [];
   return g.__rabonaDb;
 }
 
