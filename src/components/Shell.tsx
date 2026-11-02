@@ -83,7 +83,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <footer className="mx-auto -mt-20 w-full max-w-5xl px-4 pb-28 text-sm text-dim md:mt-0 md:pb-8">
           RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·{" "}
           <Link href="/privacy" className="underline hover:text-muted">Privacy</Link> ·{" "}
-          <Link href="/terms" className="underline hover:text-muted">Terms</Link>
+          <Link href="/terms" className="underline hover:text-muted">Terms</Link> ·{" "}
+          <Link href="/refunds" className="underline hover:text-muted">Refunds</Link>
         </footer>
       )}
       {!inGame && (

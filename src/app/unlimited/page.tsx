@@ -89,7 +89,7 @@ function Unlimited() {
         </p>
         <p className="mt-6"><span className="scoreboard text-6xl font-bold">{UNLIMITED_PRICE}</span><span className="text-muted"> / month</span></p>
         <p className="text-xs text-dim">
-          Renews monthly until cancelled. Cancel any time. Billed in USD. See the <Link href="/terms" className="underline">Terms</Link>.
+          Renews monthly until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
         </p>
 
         <div className="mt-7">

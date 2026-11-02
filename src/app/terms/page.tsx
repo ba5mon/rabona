@@ -44,7 +44,7 @@ export default function TermsPage() {
           <li><b className="text-chalk">Our order process is conducted by our online reseller Paddle.com.</b> Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns, and its <a href="https://www.paddle.com/legal/checkout-buyer-terms" className="underline" target="_blank" rel="noreferrer">buyer terms</a> also apply to your purchase.</li>
           <li><b className="text-chalk">It renews automatically every month</b> until you cancel. You authorise Paddle to charge your payment method each month.</li>
           <li>You can cancel at any time from your <Link href="/profile" className="underline">profile</Link> (Manage billing). You keep access until the end of the period you&apos;ve paid for.</li>
-          <li>Payments aren&apos;t refundable for partial months, except where the law requires otherwise. If something went wrong, contact us and we&apos;ll look into it.</li>
+          <li>You can get a full refund of any payment within 14 days of that payment. See the <Link href="/refunds" className="underline">Refund Policy</Link> for how.</li>
           <li>If a renewal payment fails, Unlimited is paused until the payment method is updated.</li>
           <li>We may change the price with at least 30 days&apos; notice. The new price applies from your next renewal, and you can cancel before then.</li>
           <li>Unlimited is unranked practice: it doesn&apos;t affect leaderboards, streaks or daily stats.</li>

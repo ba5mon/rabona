@@ -1,22 +1,25 @@
-const BALL = [
-  "..WWWW..",
-  ".WWBBWW.",
-  "WWBBBBWW",
-  "WBBWWBBW",
-  "WWWWWWWW",
-  "WBWWWWBW",
-  ".WBWWBW.",
-  "..WWWW..",
+/** Club crest: a pitch-green shield with a pixel "R". Also drawn as src/app/icon.svg and apple-icon.png. */
+export const CREST = [
+  "GGGGGGGGGGGG",
+  "GKKKKKKKKKKG",
+  "GKKWWWWWKKKG",
+  "GKKWWKKWWKKG",
+  "GKKWWKKWWKKG",
+  "GKKWWWWWKKKG",
+  "GKKWWKWWKKKG",
+  "GKKWWKKWWKKG",
+  ".GKWWKKWWKG.",
+  "..GKKKKKKG..",
+  "...GKKKKG...",
+  "....GGGG....",
 ];
+export const CREST_COLORS: Record<string, string> = { G: "#7cf03d", K: "#07051a", W: "#fff6e3" };
 
-/** Pixel football. */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="-1 -1 10 10" shapeRendering="crispEdges" aria-hidden>
-      {BALL.flatMap((row, y) =>
-        [...row].map((c, x) =>
-          c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "W" ? "#fff6e3" : "#07051a"} />,
-        ),
+    <svg width={size} height={size} viewBox="-0.5 -0.5 13 13" shapeRendering="crispEdges" aria-hidden>
+      {CREST.flatMap((row, y) =>
+        [...row].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={CREST_COLORS[c]} />)),
       )}
     </svg>
   );
