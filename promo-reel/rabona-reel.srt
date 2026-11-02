@@ -1,0 +1,31 @@
+1
+00:00:00,300 --> 00:00:03,550
+Name a player who scored in a World Cup final.
+
+2
+00:00:03,620 --> 00:00:06,850
+Messi? Everyone said Messi. Ten points.
+
+3
+00:00:06,920 --> 00:00:09,980
+Geoff Hurst? Now that's rare. Thirty.
+
+4
+00:00:10,100 --> 00:00:12,150
+Vavá?!
+
+5
+00:00:12,200 --> 00:00:15,200
+Nobody said Vavá! One in a million!
+
+6
+00:00:15,300 --> 00:00:20,250
+This is Rabona. The daily football quiz where the rarest right answer wins.
+
+7
+00:00:20,350 --> 00:00:23,550
+Seven questions. Same for everyone. Every day.
+
+8
+00:00:23,650 --> 00:00:28,600
+Name the one nobody else will.

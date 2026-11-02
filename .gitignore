@@ -41,3 +41,11 @@ yarn-error.log*
 next-env.d.ts
 .data/
 !.env.example
+
+# promo reel render intermediates
+/promo-reel/out/
+/promo-reel/stills/
+/promo-reel/voice/*.wav
+/promo-reel/*.jpg
+!/promo-reel/poster.jpg
+/promo-reel/voice/takeB*
