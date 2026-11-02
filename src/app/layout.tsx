@@ -1,11 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
+import localFont from "next/font/local";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify" });
 const pressStart = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-press-start" });
 const vt323 = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323" });
+// Digits only (U+0030–0039) in Press Start 2P, listed before Pixelify Sans: Pixelify's 2/5 read like Z/S
+// ("25" looked like "28"). Scaled so the digits sit at the height of the surrounding text. Press Start 2P, OFL.
+const digits = localFont({
+  src: "../fonts/press-start-2p-latin.woff2",
+  variable: "--font-digits",
+  display: "swap",
+  fallback: [],
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "unicode-range", value: "U+0030-0039" },
+    { prop: "size-adjust", value: "72%" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: "RABONA · The rare-answer football quiz",
@@ -17,7 +31,7 @@ export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width"
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable}`}>
+    <html lang="en" className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable}`}>
       <body>
         <div className="stadium-bg" aria-hidden />
         <Shell>{children}</Shell>

@@ -24,7 +24,8 @@ export async function shareImage(r: ResultsPayload): Promise<Blob> {
   const g = c.getContext("2d")!;
   await document.fonts?.ready;
   const display = getComputedStyle(document.body).getPropertyValue("--font-press-start") || "monospace";
-  const mono = getComputedStyle(document.body).getPropertyValue("--font-vt323") || "monospace";
+  // Numbers use the same pixel font as the site (Press Start 2P), sized down: its glyphs are twice as wide.
+  const mono = display;
 
   // Arcade background: indigo night, pixel stars, striped pitch along the bottom, scanlines.
   g.fillStyle = "#120e2e"; g.fillRect(0, 0, W, H);
@@ -39,11 +40,11 @@ export async function shareImage(r: ResultsPayload): Promise<Blob> {
   g.fillStyle = "#3ee6ff"; g.font = `22px ${display}`;
   g.fillText(`MATCHDAY #${r.number}  ${r.date}`, 80, 186);
 
-  g.fillStyle = "#ffd23f"; g.font = `300px ${mono}`;
-  g.fillText(String(r.total).padStart(3, "0"), 72, 430);
+  g.fillStyle = "#ffd23f"; g.font = `170px ${mono}`;
+  g.fillText(String(r.total).padStart(3, "0"), 72, 420);
   const tw = g.measureText(String(r.total).padStart(3, "0")).width;
-  g.fillStyle = "#8279c4"; g.font = `96px ${mono}`;
-  g.fillText(`/${MAX_SCORE}`, 88 + tw, 430);
+  g.fillStyle = "#8279c4"; g.font = `52px ${mono}`;
+  g.fillText(`/${MAX_SCORE}`, 96 + tw, 420);
 
   r.questions.forEach((q, i) => {
     const y = 500 + i * 92;
@@ -52,10 +53,10 @@ export async function shareImage(r: ResultsPayload): Promise<Blob> {
     g.fillStyle = "#07051a"; g.fillRect(80, y, W - 160, 76);
     g.fillStyle = "#211a50"; g.fillRect(86, y + 6, W - 172, 64);
     g.fillStyle = color; g.fillRect(86, y + 6, 18, 64);
-    g.fillStyle = "#8279c4"; g.font = `44px ${mono}`; g.fillText(`Q${i + 1}`, 122, y + 52);
+    g.fillStyle = "#8279c4"; g.font = `26px ${mono}`; g.fillText(`Q${i + 1}`, 122, y + 50);
     g.fillStyle = color; g.font = `22px ${display}`; g.fillText((t?.label ?? (q.timedOut ? "Time up" : "Saved")).toUpperCase(), 200, y + 50);
-    g.fillStyle = "#fff6e3"; g.font = `56px ${mono}`; g.textAlign = "right";
-    g.fillText(`+${q.points}`, W - 112, y + 56); g.textAlign = "left";
+    g.fillStyle = "#fff6e3"; g.font = `32px ${mono}`; g.textAlign = "right";
+    g.fillText(`+${q.points}`, W - 112, y + 54); g.textAlign = "left";
   });
 
   const goals = r.questions.filter((q) => q.correct).length;

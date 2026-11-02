@@ -37,8 +37,8 @@
   --color-gold: var(--gold);
   --color-cyan: var(--cyan);
   --color-pink: var(--pink);
-  --font-display: var(--font-pixelify);
-  --font-sans: var(--font-pixelify);
+  --font-display: var(--font-digits), var(--font-pixelify);
+  --font-sans: var(--font-digits), var(--font-pixelify);
   --font-mono: var(--font-vt323);
 }
 
@@ -47,7 +47,7 @@ html { background: #0d0a24; color-scheme: dark; }
 body {
   background: var(--bg);
   color: var(--chalk);
-  font-family: var(--font-pixelify), system-ui, sans-serif;
+  font-family: var(--font-digits), var(--font-pixelify), system-ui, sans-serif;
   font-size: 17px;
   min-height: 100dvh;
   position: relative;
@@ -91,9 +91,23 @@ body::after {
 }
 .card-solid { background: var(--card); }
 
-.display { font-family: var(--font-pixelify), system-ui, sans-serif; letter-spacing: 0.01em; }
+.display { font-family: var(--font-digits), var(--font-pixelify), system-ui, sans-serif; letter-spacing: 0.01em; }
 .pixel { font-family: var(--font-press-start), monospace; letter-spacing: 0; line-height: 1.5; }
-.scoreboard { font-family: var(--font-vt323), monospace; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+/* Numbers (scores, countdown, points, ranks) in Press Start 2P: bold, unambiguous pixel digits. Its glyphs
+   are about twice as wide as a normal font's, so the text-size steps are scaled to 0.6 inside .scoreboard to
+   keep numbers about the width the layout was designed for. */
+.scoreboard {
+  font-family: var(--font-press-start), monospace; font-variant-numeric: tabular-nums; letter-spacing: 0;
+  --text-xs: calc(0.75rem * 0.6); --text-sm: calc(0.875rem * 0.6); --text-base: calc(1rem * 0.6);
+  --text-lg: calc(1.125rem * 0.6); --text-xl: calc(1.25rem * 0.6); --text-2xl: calc(1.5rem * 0.6);
+  --text-3xl: calc(1.875rem * 0.6); --text-4xl: calc(2.25rem * 0.6); --text-5xl: calc(3rem * 0.6);
+  --text-6xl: calc(3.75rem * 0.6); --text-7xl: calc(4.5rem * 0.6); --text-8xl: calc(6rem * 0.6); --text-9xl: calc(8rem * 0.6);
+}
+/* Numbers without their own text-size class (dates, codes inside a sentence) would inherit the paragraph size
+   and look oversized in this wide font. A smaller default in the base layer, which any text-* class overrides. */
+@layer base {
+  .scoreboard { font-size: 0.72em; }
+}
 
 .btn-primary, .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
