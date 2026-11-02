@@ -8,7 +8,7 @@ const STEPS = [
   { n: "01", t: "Same seven for everyone", d: "Every day at 00:00 UTC a new matchday drops: seven football questions, identical for every player in every time zone." },
   { n: "02", t: "25 seconds, one shot", d: "Each question has many correct answers. Type one. The clock starts when the question appears and whatever you've typed is submitted at the whistle." },
   { n: "03", t: "Correct is not enough", d: "Wrong answers score 0. Correct answers score by rarity: the fewer people who gave the same answer, the more it's worth." },
-  { n: "04", t: "Climb the tables", d: "Points add up to a daily score out of 700, plus weekly and all-time tables. Keep a daily streak going." },
+  { n: "04", t: "Climb the tables", d: "Points add up to a daily score out of 700, plus weekly, monthly and all-time tables. Keep a daily streak going." },
 ];
 
 export default function HowToPlay() {

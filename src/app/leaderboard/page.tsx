@@ -9,6 +9,7 @@ import { VipBadge } from "@/components/VipBadge";
 const PERIODS = [
   { id: "daily", label: "Daily" },
   { id: "weekly", label: "Weekly" },
+  { id: "monthly", label: "Monthly" },
   { id: "alltime", label: "All-time" },
 ] as const;
 
@@ -80,7 +81,7 @@ export default function LeaderboardPage() {
           ))}
         </ol>
       </div>
-      <p className="text-xs text-dim">Weekly tables run Monday to Sunday (UTC). Today's points are live until the reset.</p>
+      <p className="text-xs text-dim">Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's points are live until the reset.</p>
     </div>
   );
 }

@@ -298,7 +298,13 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
 
 // ---------------- Leaderboards ----------------
 
-export type Period = "daily" | "weekly" | "alltime";
+export type Period = "daily" | "weekly" | "monthly" | "alltime";
+
+/** The calendar month so far (UTC): the 1st through today. */
+function monthDates(today: string): string[] {
+  const day = Number(today.slice(8, 10));
+  return Array.from({ length: day }, (_, i) => addDays(today, -(day - 1) + i));
+}
 
 function weekDates(today: string): string[] {
   const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
@@ -310,7 +316,11 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
   const today = dateKey();
   await loadChallenges(await read((db) => Object.keys(db.plays)));
   return read((db) => {
-    const dates = period === "daily" ? [today] : period === "weekly" ? weekDates(today) : Object.keys(db.plays).sort();
+    const dates =
+      period === "daily" ? [today]
+      : period === "weekly" ? weekDates(today)
+      : period === "monthly" ? monthDates(today)
+      : Object.keys(db.plays).sort();
     const cache: PoolCache = new Map();
     const agg = new Map<string, { score: number; games: number }>();
     for (const d of dates) {
@@ -337,7 +347,11 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
       });
     // Shared ranks for ties.
     for (let i = 0; i < rows.length; i++) if (rows[i].rank === -1) rows[i].rank = rows[i - 1].rank;
-    const range = period === "daily" ? today : period === "weekly" ? `${dates[0]} → ${today}` : "All time";
+    const range =
+      period === "daily" ? today
+      : period === "weekly" ? `${dates[0]} → ${today}`
+      : period === "monthly" ? new Date(`${today}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+      : "All time";
     return { rows, range };
   });
 }
