@@ -19,18 +19,32 @@ import { mutate, read, type UnlimitedState } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
 const GRACE_MS = 2500;
-// Never serve any scheduled daily question (today + the days already scheduled ahead), so practice
-// can't spoil a ranked matchday.
-const PROTECTED_DAYS = SCHEDULE_AHEAD;
+/**
+ * Daily questions stay out of Unlimited, so practice can't spoil a matchday or replay one:
+ * the days already scheduled ahead (today included) are always blocked, plus the most recent past
+ * days, up to 30, as long as at least MIN_FREE_SHARE of the bank stays available for Unlimited.
+ * With a small bank that's about a week; it grows to the full month as more questions are approved.
+ */
+const RECENT_DAYS_MAX = 30;
+const MIN_FREE_SHARE = 0.4;
 
 const fresh = (): UnlimitedState => ({
   current: null, setIndex: 0, setPoints: 0, seen: [], answered: 0, correct: 0, points: 0, sets: 0, bestSet: 0,
 });
 
 async function protectedIds(): Promise<Set<string>> {
-  const days = Array.from({ length: PROTECTED_DAYS }, (_, i) => addDays(dateKey(), i));
-  await loadChallenges(days);
-  return new Set(days.flatMap((d) => questionsFor(d)).map((q) => q.id));
+  const today = dateKey();
+  const upcoming = Array.from({ length: SCHEDULE_AHEAD }, (_, i) => addDays(today, i));
+  const past = Array.from({ length: RECENT_DAYS_MAX }, (_, i) => addDays(today, -(i + 1)));
+  await loadChallenges([...upcoming, ...past]);
+  const blocked = new Set(upcoming.flatMap((d) => questionsFor(d)).map((q) => q.id));
+  const cap = Math.floor(COMPILED.size * (1 - MIN_FREE_SHARE));
+  for (const d of past) {
+    const ids = questionsFor(d).map((q) => q.id).filter((id) => !blocked.has(id));
+    if (blocked.size + ids.length > cap) break;
+    ids.forEach((id) => blocked.add(id));
+  }
+  return blocked;
 }
 
 function pool(qid: string, counts: Record<string, number> | undefined): Pool {

@@ -216,9 +216,27 @@ export async function createPortal(playerId: string, origin: string): Promise<{ 
   }
   const customerId = mirror?.customerId ?? sub?.customerId;
   const subscriptionId = mirror?.subscriptionId ?? sub?.subscriptionId;
-  if (!customerId) throw new GameError(404, "No billing account found.");
-  const session = await requireApi().customerPortalSessions.create(customerId, subscriptionId ? [subscriptionId] : []);
-  return { url: session.urls.general.overview };
+  if (!customerId) throw new GameError(404, "There's no Paddle billing account on this profile yet. If you subscribed, contact us and we'll link it.");
+  const api = requireApi();
+  try {
+    const session = await api.customerPortalSessions.create(customerId, subscriptionId ? [subscriptionId] : []);
+    return { url: session.urls.general.overview };
+  } catch (e) {
+    const err = e as { code?: string; detail?: string; message?: string };
+    console.error("[rabona] Paddle portal session failed:", err.code, err.detail ?? err.message);
+    // Fallback: the subscription's own Paddle-hosted links (update card, or cancel), which need only read access.
+    if (subscriptionId) {
+      try {
+        const live = await api.subscriptions.get(subscriptionId);
+        const url = live.managementUrls?.updatePaymentMethod ?? live.managementUrls?.cancel;
+        if (url) return { url };
+      } catch (e2) {
+        const err2 = e2 as { code?: string; detail?: string; message?: string };
+        console.error("[rabona] Paddle subscription lookup failed:", err2.code, err2.detail ?? err2.message);
+      }
+    }
+    throw new GameError(502, `Couldn't open the billing page${err.code ? ` (Paddle: ${err.code})` : ""}. Please try again, or contact us.`);
+  }
 }
 
 // ---------- webhooks ----------
