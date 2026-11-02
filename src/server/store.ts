@@ -1,9 +1,10 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
+import postgres from "postgres";
 
 /**
- * Local persistence for the prototype: a single JSON file on the server.
+ * Persistence for the prototype: a single JSON document, in a file or in one Postgres row.
  * The Store interface mirrors supabase/schema.sql so it can be swapped for a Supabase adapter.
  */
 
@@ -79,24 +80,55 @@ interface DB {
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
 const FILE = DATA_FILE;
 
-/** True when data lives on an explicitly configured path (e.g. a Railway volume), not inside the app folder. */
-export const PERSISTENT_STORAGE = !!process.env.RABONA_DATA_FILE;
+/**
+ * With DATABASE_URL set (e.g. a free Neon Postgres), the same document is kept in one jsonb row instead of
+ * the file. The app holds it in memory and writes it back after every mutation, so run a single instance.
+ */
+const DATABASE_URL = process.env.DATABASE_URL || "";
+export const STORAGE: "postgres" | "file" = DATABASE_URL ? "postgres" : "file";
+
+/** True when data survives a redeploy: a database, or a file on an explicitly configured volume path. */
+export const PERSISTENT_STORAGE = STORAGE === "postgres" || !!process.env.RABONA_DATA_FILE;
 if (process.env.NODE_ENV === "production" && !PERSISTENT_STORAGE) {
   console.warn(
-    "[rabona] RABONA_DATA_FILE is not set. Data is being written inside the app folder and will be LOST on the next deploy. " +
-      "Attach a volume and set RABONA_DATA_FILE (e.g. /data/rabona.json).",
+    "[rabona] Neither DATABASE_URL nor RABONA_DATA_FILE is set. Data is being written inside the app folder and will be LOST " +
+      "on the next deploy. Set DATABASE_URL to a Postgres database, or attach a disk and set RABONA_DATA_FILE.",
   );
 }
 
-type G = { __rabonaDb?: DB; __rabonaQueue?: Promise<unknown> };
+type Sql = postgres.Sql;
+type G = { __rabonaDb?: DB; __rabonaQueue?: Promise<unknown>; __rabonaSql?: Sql; __rabonaTable?: Promise<unknown> };
 const g = globalThis as G;
+
+function sql(): Sql {
+  g.__rabonaSql ??= postgres(DATABASE_URL, { max: 3, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
+  return g.__rabonaSql;
+}
+async function ensureTable() {
+  g.__rabonaTable ??= sql()`create table if not exists rabona_state (id int primary key, data jsonb not null, updated_at timestamptz not null default now())`;
+  await g.__rabonaTable;
+}
+
+const emptyDb = (): DB => ({ version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {} });
+
+async function readFileDb(): Promise<DB | null> {
+  try {
+    return JSON.parse(await fs.readFile(FILE, "utf8")) as DB;
+  } catch {
+    return null;
+  }
+}
 
 async function load(): Promise<DB> {
   if (!g.__rabonaDb) {
-    try {
-      g.__rabonaDb = JSON.parse(await fs.readFile(FILE, "utf8")) as DB;
-    } catch {
-      g.__rabonaDb = { version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {} };
+    if (STORAGE === "postgres") {
+      await ensureTable();
+      const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
+      const stored = rows[0]?.data;
+      // First start on an empty database: carry over an existing data file if there is one.
+      g.__rabonaDb = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? (await readFileDb()) ?? emptyDb();
+    } else {
+      g.__rabonaDb = (await readFileDb()) ?? emptyDb();
     }
   }
   // Fill collections added in later versions (also for a server whose data was loaded before an upgrade).
@@ -107,6 +139,12 @@ async function load(): Promise<DB> {
 }
 
 async function persist(db: DB) {
+  if (STORAGE === "postgres") {
+    const s = sql();
+    await s`insert into rabona_state (id, data, updated_at) values (1, ${s.json(db as unknown as postgres.JSONValue)}, now())
+      on conflict (id) do update set data = excluded.data, updated_at = excluded.updated_at`;
+    return;
+  }
   await fs.mkdir(path.dirname(FILE), { recursive: true });
   const tmp = `${FILE}.${process.pid}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(db));
@@ -129,4 +167,21 @@ export function mutate<T>(fn: (db: DB) => T | Promise<T>): Promise<T> {
 export async function read<T>(fn: (db: DB) => T): Promise<T> {
   await (g.__rabonaQueue ?? Promise.resolve());
   return fn(await load());
+}
+
+/** For the health check: can we reach the configured storage and write to it? */
+export async function storageWritable(): Promise<boolean> {
+  try {
+    if (STORAGE === "postgres") {
+      await ensureTable();
+      await sql()`select 1`;
+    } else {
+      await fs.mkdir(path.dirname(FILE), { recursive: true });
+      await fs.access(path.dirname(FILE), fs.constants.W_OK);
+    }
+    return true;
+  } catch (e) {
+    console.error("[rabona] storage check failed:", (e as Error).message);
+    return false;
+  }
 }

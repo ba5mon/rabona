@@ -32,7 +32,8 @@ git push -u origin main
 
 | Variable | Value |
 |----------|-------|
-| `RABONA_DATA_FILE` | `/data/rabona.json` |
+| `DATABASE_URL` | a Postgres connection string, e.g. a free [Neon](https://neon.tech) database (needed on hosts without a persistent disk, such as Render's free plan) |
+| `RABONA_DATA_FILE` | `/data/rabona.json`, only when you use a persistent volume instead of a database |
 | `AUTH_SECRET` | a **new** secret: `openssl rand -base64 32` (don't reuse the local one) |
 | `AUTH_URL` | `https://YOUR_DOMAIN` |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | your Google OAuth client. Create a new secret in Google Cloud; the current one was shared in chat |
@@ -71,11 +72,12 @@ use it in `AUTH_URL` and the Google/Stripe URLs below.)
 
 ## 6. Check the deployment
 
-- `https://YOUR_DOMAIN/api/health` returns `{"ok":true,"persistentStorage":true}`. If `persistentStorage`
-  is `false`, `RABONA_DATA_FILE` isn't set and data will be lost on the next deploy (the logs also warn).
+- `https://YOUR_DOMAIN/api/health` returns `{"ok":true,"storage":"postgres","persistentStorage":true}`
+  (or `"storage":"file"` with a volume). If `persistentStorage` is `false`, neither `DATABASE_URL` nor
+  `RABONA_DATA_FILE` is set and data will be lost on the next deploy (the logs also warn).
 - Play a daily game, sign in with Google, open the profile.
 - Subscribe with test card `4242 4242 4242 4242`; check Unlimited unlocks and the webhook shows 200s in Stripe.
-- Redeploy once and confirm your game and subscription are still there (proves the volume works).
+- Redeploy once and confirm your game and subscription are still there (proves the storage works).
 
 ## 7. Going live with payments
 

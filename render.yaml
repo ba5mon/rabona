@@ -1,25 +1,24 @@
 # Render Blueprint: Dashboard → New → Blueprint → pick this repo.
-# One Node web service with a persistent disk for the JSON data file. Values marked `sync: false`
+# One Node web service (free plan) whose data lives in a Postgres database (e.g. Neon's free tier) via
+# DATABASE_URL. Free services have no persistent disk. Values marked `sync: false`
 # are entered in the Render dashboard when the Blueprint is created (never committed here).
 services:
   - type: web
     name: rabona
     runtime: node
     region: frankfurt
+    plan: free
     branch: main
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeployTrigger: commit
-    disk:
-      name: rabona-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: RABONA_DATA_FILE
-        value: /data/rabona.json
+      # Postgres connection string (Neon → Connect → connection string, includes sslmode=require)
+      - key: DATABASE_URL
+        sync: false
       - key: AUTH_SECRET
         generateValue: true
       # Google sign-in (Google Cloud → Credentials → OAuth client)
