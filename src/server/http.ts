@@ -32,7 +32,7 @@ export async function signedInPlayerId(): Promise<string> {
 }
 
 /**
- * The site's public address for links we hand to Google/Stripe. Uses AUTH_URL when set (production);
+ * The site's public address for links we hand to Google/Paddle. Uses AUTH_URL when set (production);
  * otherwise the address the browser used, including behind a proxy or tunnel (X-Forwarded-*).
  */
 export function publicOrigin(req: Request): string {

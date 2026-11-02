@@ -1,18 +1,56 @@
 import "server-only";
-import Stripe from "stripe";
+import { createHmac, timingSafeEqual } from "crypto";
 import { GameError } from "./service";
 import { mutate, read, type Subscription } from "./store";
 
-export const PRICE_CENTS = 500;
-export const STRIPE_ENABLED = !!process.env.STRIPE_SECRET_KEY;
-/** Without Stripe keys, local development grants a clearly-labelled, no-charge test subscription. */
-export const TEST_BILLING = !STRIPE_ENABLED && process.env.NODE_ENV !== "production";
+/**
+ * Payments through Paddle Billing (merchant of record). Checkout runs in Paddle.js on the client; the
+ * server tells it which price to sell, confirms the result, and keeps subscriptions in sync from webhooks.
+ * The player is identified by `custom_data.playerId`, which Paddle copies from the checkout onto the
+ * transaction and the subscription.
+ */
+const API_KEY = process.env.PADDLE_API_KEY ?? "";
+const PRICE_ID = process.env.PADDLE_PRICE_ID ?? "";
+export const PADDLE_ENABLED = !!(API_KEY && PRICE_ID);
+/** Sandbox keys contain "_sdbx_"; PADDLE_ENVIRONMENT overrides. */
+const SANDBOX = (process.env.PADDLE_ENVIRONMENT ?? (API_KEY.includes("_sdbx_") ? "sandbox" : "production")) === "sandbox";
+const API = SANDBOX ? "https://sandbox-api.paddle.com" : "https://api.paddle.com";
+/** Without Paddle keys, local development grants a clearly-labelled, no-charge test subscription. */
+export const TEST_BILLING = !PADDLE_ENABLED && process.env.NODE_ENV !== "production";
+/** Webhooks older than this are rejected (replay protection). Generous enough for a sleeping free host. */
+const WEBHOOK_TOLERANCE_S = 300;
 
-let client: Stripe | null = null;
-function stripe(): Stripe {
-  if (!process.env.STRIPE_SECRET_KEY) throw new GameError(503, "Payments aren't configured yet.");
-  client ??= new Stripe(process.env.STRIPE_SECRET_KEY);
-  return client;
+async function paddle<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  if (!API_KEY) throw new GameError(503, "Payments aren't configured yet.");
+  const res = await fetch(`${API}${path}`, {
+    method: init?.method ?? "GET",
+    headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => null)) as { data?: T; error?: { detail?: string; code?: string } } | null;
+  if (!res.ok || !json?.data) {
+    console.error(`[rabona] Paddle ${path} failed:`, res.status, json?.error?.code, json?.error?.detail);
+    throw new GameError(502, "The payment provider didn't respond as expected. Please try again.");
+  }
+  return json.data;
+}
+
+interface PaddleSubscription {
+  id: string;
+  status: string; // active, trialing, past_due, paused, canceled
+  customer_id: string;
+  custom_data: { playerId?: string } | null;
+  current_billing_period: { starts_at: string; ends_at: string } | null;
+  scheduled_change: { action: string; effective_at: string } | null;
+  canceled_at: string | null;
+}
+interface PaddleTransaction {
+  id: string;
+  status: string;
+  subscription_id: string | null;
+  customer_id: string | null;
+  custom_data: { playerId?: string } | null;
 }
 
 export function isActive(s: Subscription | undefined): boolean {
@@ -24,15 +62,13 @@ export async function requireSubscriber(playerId: string) {
   if (!isActive(sub)) throw new GameError(402, "Unlimited mode needs an active RABONA Unlimited subscription.");
 }
 
-function toSubscription(sub: Stripe.Subscription): Subscription {
-  // Newer API versions moved current_period_end onto the subscription items.
-  const raw = sub as unknown as { current_period_end?: number };
-  const end = raw.current_period_end ?? sub.items.data[0]?.current_period_end ?? 0;
+function toSubscription(sub: PaddleSubscription): Subscription {
+  const end = sub.current_billing_period?.ends_at ?? sub.canceled_at ?? null;
   return {
     status: sub.status,
-    currentPeriodEnd: end * 1000,
-    cancelAtPeriodEnd: sub.cancel_at_period_end,
-    customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
+    currentPeriodEnd: end ? Date.parse(end) : 0,
+    cancelAtPeriodEnd: sub.scheduled_change?.action === "cancel",
+    customerId: sub.customer_id,
     subscriptionId: sub.id,
     test: false,
   };
@@ -47,7 +83,11 @@ async function save(playerId: string, s: Subscription) {
   });
 }
 
-export async function createCheckout(playerId: string, origin: string): Promise<{ url: string } | { client_secret: string }> {
+export type CheckoutStart =
+  | { url: string }
+  | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } };
+
+export async function createCheckout(playerId: string, origin: string): Promise<CheckoutStart> {
   const player = await read((db) => db.players[playerId]);
   if (!player?.account) throw new GameError(401, "Sign in first so your subscription is tied to your account.");
   if (isActive(player.subscription)) return { url: `${origin}/unlimited` };
@@ -59,46 +99,27 @@ export async function createCheckout(playerId: string, origin: string): Promise<
     });
     return { url: `${origin}/unlimited?checkout=success` };
   }
-
-  const session = await stripe().checkout.sessions.create({
-    mode: "subscription",
-    line_items: [
-      process.env.STRIPE_PRICE_ID
-        ? { price: process.env.STRIPE_PRICE_ID, quantity: 1 }
-        : {
-            quantity: 1,
-            price_data: {
-              currency: "usd", unit_amount: PRICE_CENTS, recurring: { interval: "month" },
-              product_data: { name: "RABONA Unlimited", description: "Unlimited unranked football trivia" },
-            },
-          },
-    ],
-    // Configured in Stripe Checkout Studio (embedded form).
-    ui_mode: "form",
-    billing_address_collection: "auto",
-    phone_number_collection: { enabled: false },
-    automatic_tax: { enabled: false },
-    payment_method_collection: "always",
-    submit_type: "auto",
-    integration_identifier: "custom_embedded_web_0001",
-    return_url: `${origin}/unlimited?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    // Ties the payment to the player so the webhook and success page can grant access.
-    customer: player.subscription?.customerId ?? undefined,
-    customer_email: player.subscription?.customerId ? undefined : player.account.email ?? undefined,
-    client_reference_id: playerId,
-    metadata: { playerId },
-    subscription_data: { metadata: { playerId } },
-  });
-  if (!session.client_secret) throw new GameError(502, "Stripe didn't return a checkout session.");
-  return { client_secret: session.client_secret };
+  if (!PADDLE_ENABLED) throw new GameError(503, "Payments aren't configured yet.");
+  // Paddle.js opens the checkout in the browser with these values.
+  return { paddle: { priceId: PRICE_ID, email: player.account.email, customData: { playerId } } };
 }
 
-/** Called on the success redirect so access is instant even before the webhook lands. */
-export async function syncCheckout(playerId: string, sessionId: string) {
-  if (!STRIPE_ENABLED) return;
-  const s = await stripe().checkout.sessions.retrieve(sessionId, { expand: ["subscription"] });
-  if (s.client_reference_id !== playerId) throw new GameError(403, "That checkout belongs to another player.");
-  if (s.subscription && typeof s.subscription !== "string") await save(playerId, toSubscription(s.subscription));
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Called when Paddle.js reports a completed checkout, so access is instant even before the webhook lands. */
+export async function syncCheckout(playerId: string, transactionId: string) {
+  if (!PADDLE_ENABLED) return;
+  // The subscription is attached to the transaction moments after payment; wait briefly for it.
+  for (let i = 0; i < 6; i++) {
+    const txn = await paddle<PaddleTransaction>(`/transactions/${encodeURIComponent(transactionId)}`);
+    if (txn.custom_data?.playerId !== playerId) throw new GameError(403, "That checkout belongs to another player.");
+    if (txn.subscription_id) {
+      await save(playerId, toSubscription(await paddle<PaddleSubscription>(`/subscriptions/${txn.subscription_id}`)));
+      return;
+    }
+    await sleep(1000);
+  }
+  // Not attached yet: the subscription.created webhook will grant access shortly.
 }
 
 export async function createPortal(playerId: string, origin: string): Promise<{ url: string }> {
@@ -110,49 +131,61 @@ export async function createPortal(playerId: string, origin: string): Promise<{ 
     return { url: `${origin}/unlimited?checkout=cancelled` };
   }
   if (!sub.customerId) throw new GameError(404, "No billing account found.");
-  const portal = await stripe().billingPortal.sessions.create({ customer: sub.customerId, return_url: `${origin}/profile` });
-  return { url: portal.url };
+  // Paddle's hosted customer portal: update the card, see invoices, cancel. Links are short-lived.
+  const portal = await paddle<{ urls: { general: { overview: string } } }>(`/customers/${sub.customerId}/portal-sessions`, {
+    method: "POST",
+    body: sub.subscriptionId ? { subscription_ids: [sub.subscriptionId] } : {},
+  });
+  return { url: portal.urls.general.overview };
+}
+
+/** Paddle-Signature: "ts=<unix>;h1=<hex hmac>" over `${ts}:${rawBody}` with the destination's secret. */
+export function verifySignature(body: string, header: string | null, secret: string, now = Date.now()): boolean {
+  if (!header) return false;
+  const parts = header.split(";").map((p) => p.split("=") as [string, string]);
+  const ts = parts.find(([k]) => k === "ts")?.[1];
+  const sigs = parts.filter(([k]) => k === "h1").map(([, v]) => v);
+  if (!ts || !sigs.length || !/^\d+$/.test(ts)) return false;
+  if (Math.abs(now / 1000 - Number(ts)) > WEBHOOK_TOLERANCE_S) return false;
+  const expected = Buffer.from(createHmac("sha256", secret).update(`${ts}:${body}`).digest("hex"));
+  // Several h1 values appear while a secret is being rotated; any match is valid.
+  return sigs.some((s) => {
+    const got = Buffer.from(s);
+    return got.length === expected.length && timingSafeEqual(got, expected);
+  });
 }
 
 export async function handleWebhook(body: string, signature: string | null) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!secret || !signature) throw new GameError(400, "Webhook not configured.");
-  let event: Stripe.Event;
-  try {
-    event = stripe().webhooks.constructEvent(body, signature, secret);
-  } catch {
-    throw new GameError(400, "Invalid webhook signature.");
-  }
-  switch (event.type) {
-    case "checkout.session.completed": {
-      const s = event.data.object;
-      const playerId = s.client_reference_id ?? s.metadata?.playerId;
-      if (playerId && typeof s.subscription === "string") {
-        await save(playerId, toSubscription(await stripe().subscriptions.retrieve(s.subscription)));
-      }
-      break;
-    }
-    case "customer.subscription.created":
-    case "customer.subscription.updated":
-    case "customer.subscription.deleted": {
-      const sub = event.data.object;
-      const playerId = sub.metadata?.playerId;
+  const secret = process.env.PADDLE_WEBHOOK_SECRET;
+  if (!secret) throw new GameError(400, "Webhook not configured.");
+  if (!verifySignature(body, signature, secret)) throw new GameError(400, "Invalid webhook signature.");
+  const event = JSON.parse(body) as { event_type: string; data: PaddleSubscription & PaddleTransaction };
+
+  switch (event.event_type) {
+    case "subscription.created":
+    case "subscription.activated":
+    case "subscription.updated":
+    case "subscription.trialing":
+    case "subscription.past_due":
+    case "subscription.paused":
+    case "subscription.resumed":
+    case "subscription.canceled": {
+      const sub = event.data as PaddleSubscription;
+      const playerId = sub.custom_data?.playerId;
       if (playerId) await save(playerId, toSubscription(sub));
       break;
     }
-    // Recommended billing events: each monthly renewal, and renewals that fail.
-    case "invoice.paid":
-    case "invoice.payment_failed": {
-      const invoice = event.data.object;
-      const ref = invoice.parent?.subscription_details?.subscription;
-      const subscriptionId = typeof ref === "string" ? ref : ref?.id;
-      if (!subscriptionId) break; // not a subscription invoice
-      const sub = await stripe().subscriptions.retrieve(subscriptionId);
-      const playerId = sub.metadata?.playerId;
+    // Monthly renewals that succeed (clear the warning) or fail (show "update your card").
+    case "transaction.completed":
+    case "transaction.payment_failed": {
+      const txn = event.data as PaddleTransaction;
+      if (!txn.subscription_id) break; // not a subscription payment
+      const sub = await paddle<PaddleSubscription>(`/subscriptions/${txn.subscription_id}`);
+      const playerId = sub.custom_data?.playerId ?? txn.custom_data?.playerId;
       if (!playerId) break; // not a RABONA Unlimited subscription
       await save(playerId, {
         ...toSubscription(sub),
-        paymentFailedAt: event.type === "invoice.payment_failed" ? Date.now() : null,
+        paymentFailedAt: event.event_type === "transaction.payment_failed" ? Date.now() : null,
       });
       break;
     }

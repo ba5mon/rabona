@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { GameRunner } from "@/components/game/GameRunner";
-import { StripeCheckoutForm } from "@/components/StripeCheckoutForm";
+import { openPaddleCheckout } from "@/components/PaddleCheckout";
 import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
 import { UNLIMITED_PRICE, type UnlimitedInfo } from "@/lib/shared";
@@ -30,43 +30,38 @@ function Unlimited() {
   const info = useApi<UnlimitedInfo>("/api/unlimited");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const checkout = sp.get("checkout");
-  const sessionId = sp.get("session_id");
-
-  // Returning from Stripe: confirm the subscription straight away (the webhook may lag).
-  useEffect(() => {
-    if (checkout !== "success") return;
-    let id = sessionId?.startsWith("cs_") ? sessionId : null;
-    try {
-      id ??= sessionStorage.getItem("rb_checkout_session");
-      sessionStorage.removeItem("rb_checkout_session");
-    } catch {}
-    if (!id) return;
-    api("/api/billing/sync", { method: "POST", json: { sessionId: id } })
-      .catch(() => null)
-      .finally(() => {
-        info.reload();
-        account.reload();
-        router.replace("/unlimited?checkout=success");
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkout, sessionId]);
 
   async function subscribe() {
     setBusy(true);
     setErr(null);
     try {
-      const res = await api<{ url: string } | { client_secret: string }>("/api/billing/checkout", { method: "POST" });
-      if ("client_secret" in res) {
-        setClientSecret(res.client_secret); // Stripe: show the embedded payment form
-        setBusy(false);
-      } else {
+      const res = await api<{ url: string } | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } }>(
+        "/api/billing/checkout",
+        { method: "POST" },
+      );
+      if ("url" in res) {
         window.location.href = res.url; // already subscribed, or local test subscription
+        return;
       }
+      // Paddle's secure overlay checkout. Resolves with the transaction id once paid, null if closed.
+      const txn = await openPaddleCheckout(res.paddle);
+      if (!txn) {
+        setBusy(false);
+        return;
+      }
+      // Confirm straight away so access is instant (the webhook may lag a few seconds).
+      setConfirming(true);
+      await api("/api/billing/sync", { method: "POST", json: { transactionId: txn } }).catch(() => null);
+      info.reload();
+      account.reload();
+      router.replace("/unlimited?checkout=success");
     } catch (e) {
       setErr((e as Error).message);
+    } finally {
       setBusy(false);
+      setConfirming(false);
     }
   }
 
@@ -105,23 +100,18 @@ function Unlimited() {
               <Link href="/login?callbackUrl=/unlimited" className="btn-primary text-lg">Sign in to subscribe →</Link>
               <p className="mt-2 text-xs text-dim">Your subscription is tied to your Google account.</p>
             </>
-          ) : clientSecret ? (
-            <div className="mx-auto max-w-lg anim-rise">
-              <StripeCheckoutForm clientSecret={clientSecret} />
-              <button className="mt-3 text-sm text-muted underline hover:text-chalk" onClick={() => setClientSecret(null)}>Cancel</button>
-              <p className="mt-2 text-xs text-dim">Payments are processed securely by Stripe. Cancel any time from your profile.</p>
-            </div>
           ) : (
             <>
               <button className="btn-primary text-lg" onClick={subscribe} disabled={busy}>
-                {busy ? "Opening checkout…" : `Subscribe for ${UNLIMITED_PRICE}/month →`}
+                {confirming ? "Activating your subscription…" : busy ? "Opening secure checkout…" : `Subscribe for ${UNLIMITED_PRICE}/month →`}
               </button>
+              {a.billing.paddle && <p className="mt-2 text-xs text-dim">Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile.</p>}
               {a.billing.test && (
                 <p className="mx-auto mt-3 max-w-sm rounded-xl border border-dashed border-gold/40 px-3 py-2 text-xs text-gold">
-                  Test mode: Stripe isn't configured, so this activates a no-charge test subscription on this local server.
+                  Test mode: Paddle isn't configured, so this activates a no-charge test subscription on this local server.
                 </p>
               )}
-              {!a.billing.stripe && !a.billing.test && <p className="mt-2 text-xs text-danger">Payments aren't configured on this server yet.</p>}
+              {!a.billing.paddle && !a.billing.test && <p className="mt-2 text-xs text-danger">Payments aren't configured on this server yet.</p>}
             </>
           )}
           {err && <p className="mt-3 text-sm text-danger">{err}</p>}

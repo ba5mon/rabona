@@ -247,7 +247,7 @@ export interface AccountInfo {
   provider: string | null;
   subscription: { active: boolean; status: string; renewsAt: string | null; cancelAtPeriodEnd: boolean; test: boolean; paymentFailed: boolean } | null;
   providers: { google: boolean; dev: boolean };
-  billing: { stripe: boolean; test: boolean };
+  billing: { paddle: boolean; test: boolean };
 }
 
 export interface UnlimitedInfo {

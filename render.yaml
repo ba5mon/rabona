@@ -26,14 +26,14 @@ services:
         sync: false
       - key: AUTH_GOOGLE_SECRET
         sync: false
-      # Stripe: test-mode keys first, live keys at launch (price must be in the same mode)
-      - key: STRIPE_SECRET_KEY
+      # Paddle: sandbox keys first, live keys at launch (price must be in the same environment)
+      - key: PADDLE_API_KEY
         sync: false
-      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+      - key: PADDLE_PRICE_ID
         sync: false
-      - key: STRIPE_PRICE_ID
-        value: price_1UWu11EoqEqdVNqaYJbQtLLz
-      - key: STRIPE_WEBHOOK_SECRET
+      - key: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
         sync: false
       # Legal pages
       - key: NEXT_PUBLIC_LEGAL_NAME

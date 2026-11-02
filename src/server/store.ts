@@ -21,7 +21,7 @@ export interface PlayerRec {
 }
 
 export interface Subscription {
-  status: string; // Stripe status: active, trialing, past_due, canceled, ...
+  status: string; // Paddle status: active, trialing, past_due, paused, canceled
   currentPeriodEnd: number; // ms
   cancelAtPeriodEnd: boolean;
   customerId: string | null;

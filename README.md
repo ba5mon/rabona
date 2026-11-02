@@ -26,19 +26,15 @@ privacy policy and terms URL.
 Locally, a **Local test sign-in** (name only) is available for testing; it is compiled out of
 production builds (`NODE_ENV=production`) and can be hidden with `RABONA_DEV_LOGIN=off`.
 
-## RABONA Unlimited ($5/month, Stripe)
+## RABONA Unlimited ($5/month, Paddle)
 
-`src/server/billing.ts`: Stripe Checkout (subscription mode), the Customer Portal for managing or
-cancelling, and a webhook at `/api/billing/webhook` that keeps status in sync
-(`checkout.session.completed`, `customer.subscription.created|updated|deleted`). Set
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, optionally `STRIPE_PRICE_ID`, and enable the Customer
-Portal in the Stripe dashboard. Locally: `stripe listen --forward-to localhost:3000/api/billing/webhook`.
-Without a Stripe key in development, subscribing grants a labelled no-charge test subscription.
-
-Unlimited mode (`src/server/unlimited.ts`) is unranked by construction: it stores answers in
-`player.unlimited` / `unlimitedAnswers` and never writes to `plays`, the only input to
-leaderboards, streaks and daily stats. Today's and the next two days' daily questions are never
-served in Unlimited.
+`src/server/billing.ts`: Paddle Billing as merchant of record (Paddle collects sales tax/VAT worldwide).
+Checkout opens in Paddle.js (`src/components/PaddleCheckout.tsx`, overlay); the server supplies the price
+and the player id (`custom_data.playerId`), confirms the transaction on completion, and keeps the
+subscription in sync from signed webhooks (`/api/billing/webhook`). "Manage billing" opens Paddle's
+customer portal. Configure `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` and
+`PADDLE_WEBHOOK_SECRET` (see `.env.example`). Without Paddle keys in development, subscribing grants a
+labelled no-charge test subscription.
 
 ## How it works
 

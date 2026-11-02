@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           <li><b className="text-chalk">Profile:</b> the username, kit avatar and friend list you choose. Each player gets a random friend code.</li>
           <li><b className="text-chalk">Guest identifier:</b> if you play without signing in, a random ID stored in a cookie so we can remember your progress.</li>
           <li><b className="text-chalk">Google sign-in:</b> if you sign in with Google, we receive your Google account ID, name, email address and profile picture.</li>
-          <li><b className="text-chalk">Subscriptions:</b> payments for RABONA Unlimited are handled by Stripe. We never see or store your full card number. We keep your Stripe customer and subscription IDs, subscription status and renewal date.</li>
+          <li><b className="text-chalk">Subscriptions:</b> payments for RABONA Unlimited are handled by Paddle.com, our reseller and Merchant of Record, which processes your payment details under its own privacy policy. We never see or store your card number. We keep your Paddle customer and subscription IDs, subscription status and renewal date.</li>
           <li><b className="text-chalk">Technical data:</b> our hosting provider records standard server logs such as IP addresses and request times, for security and troubleshooting.</li>
         </ul>
       </Section>
@@ -38,17 +38,17 @@ export default function PrivacyPage() {
           <li><code>rb_pid</code>: remembers your player profile (guest or signed in).</li>
           <li>Sign-in session cookies: keep you signed in.</li>
           <li>Your sound on/off preference, stored in your browser.</li>
-          <li>Stripe sets its own cookies on the payment form to process payments and prevent fraud.</li>
+          <li>Paddle sets its own cookies on the checkout to process payments and prevent fraud.</li>
         </ul>
         <p>These are needed for the game to work. We don&apos;t use analytics or advertising cookies.</p>
       </Section>
 
       <Section title="Who we share it with">
-        <p>We only share data with the service providers that run RABONA: Google (sign-in), Stripe (payments) and our hosting provider. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">
-        <p>We keep your data while your profile or account exists. If you ask us to delete your account, we delete your profile, game history and sign-in link within 30 days. Stripe and we may keep payment records for as long as tax and accounting laws require.</p>
+        <p>We keep your data while your profile or account exists. If you ask us to delete your account, we delete your profile, game history and sign-in link within 30 days. Paddle and we may keep payment records for as long as tax and accounting laws require.</p>
       </Section>
 
       <Section title="Your choices and rights">

@@ -1,6 +1,6 @@
 import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
 import type { AccountInfo } from "@/lib/shared";
-import { isActive, STRIPE_ENABLED, TEST_BILLING } from "@/server/billing";
+import { isActive, PADDLE_ENABLED, TEST_BILLING } from "@/server/billing";
 import { handle } from "@/server/http";
 import { read } from "@/server/store";
 
@@ -20,6 +20,6 @@ export const GET = () =>
         ? { active: isActive(s), status: s.status, renewsAt: s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toISOString() : null, cancelAtPeriodEnd: s.cancelAtPeriodEnd, test: s.test, paymentFailed: !!s.paymentFailedAt }
         : null,
       providers: { google: GOOGLE_ENABLED, dev: DEV_LOGIN_ENABLED },
-      billing: { stripe: STRIPE_ENABLED, test: TEST_BILLING },
+      billing: { paddle: PADDLE_ENABLED, test: TEST_BILLING },
     };
   });
