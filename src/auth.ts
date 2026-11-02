@@ -5,6 +5,10 @@ import Google from "next-auth/providers/google";
 import { cookies } from "next/headers";
 import { linkAccount, PLAYER_COOKIE } from "@/server/accounts";
 
+// Behind Render's proxy the app sees itself as localhost:10000, which would end up in the Google
+// callback URL. Fall back to the public address Render provides; AUTH_URL (custom domain) wins.
+if (!process.env.AUTH_URL && process.env.RENDER_EXTERNAL_URL) process.env.AUTH_URL = process.env.RENDER_EXTERNAL_URL;
+
 export const GOOGLE_ENABLED = !!(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
 /** Local test sign-in: never available in production builds. */
 export const DEV_LOGIN_ENABLED = process.env.NODE_ENV !== "production" && process.env.RABONA_DEV_LOGIN !== "off";
