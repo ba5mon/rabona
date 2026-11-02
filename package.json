@@ -11,6 +11,8 @@
     "check:daily": "tsx --conditions=react-server scripts/check-daily.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.10.0",
+    "@neon/env": "^1.6.8",
     "next": "15.5.28",
     "next-auth": "^5.0.0-beta.32",
     "postgres": "^3.4.7",

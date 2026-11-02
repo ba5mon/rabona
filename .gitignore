@@ -49,3 +49,4 @@ next-env.d.ts
 /promo-reel/*.jpg
 !/promo-reel/poster.jpg
 /promo-reel/voice/takeB*
+.neon

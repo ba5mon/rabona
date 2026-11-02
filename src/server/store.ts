@@ -101,7 +101,9 @@ type G = { __rabonaDb?: DB; __rabonaQueue?: Promise<unknown>; __rabonaSql?: Sql;
 const g = globalThis as G;
 
 function sql(): Sql {
-  g.__rabonaSql ??= postgres(DATABASE_URL, { max: 3, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
+  // prepare: false — Neon's pooled URL (-pooler) goes through PgBouncer in transaction mode, which can't
+  // hold named prepared statements across transactions.
+  g.__rabonaSql ??= postgres(DATABASE_URL, { max: 3, idle_timeout: 20, connect_timeout: 15, prepare: false, onnotice: () => {} });
   return g.__rabonaSql;
 }
 async function ensureTable() {
@@ -125,8 +127,9 @@ async function load(): Promise<DB> {
       await ensureTable();
       const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
       const stored = rows[0]?.data;
-      // First start on an empty database: carry over an existing data file if there is one.
-      g.__rabonaDb = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? (await readFileDb()) ?? emptyDb();
+      // An empty database starts empty: never copy a local data file into it (that would push local test
+      // players into a shared or production branch).
+      g.__rabonaDb = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? emptyDb();
     } else {
       g.__rabonaDb = (await readFileDb()) ?? emptyDb();
     }
