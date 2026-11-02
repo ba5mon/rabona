@@ -1,0 +1,45 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# One Node web service with a persistent disk for the JSON data file. Values marked `sync: false`
+# are entered in the Render dashboard when the Blueprint is created (never committed here).
+services:
+  - type: web
+    name: rabona
+    runtime: node
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    disk:
+      name: rabona-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: RABONA_DATA_FILE
+        value: /data/rabona.json
+      - key: AUTH_SECRET
+        generateValue: true
+      # Google sign-in (Google Cloud → Credentials → OAuth client)
+      - key: AUTH_GOOGLE_ID
+        sync: false
+      - key: AUTH_GOOGLE_SECRET
+        sync: false
+      # Stripe: test-mode keys first, live keys at launch (price must be in the same mode)
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_PRICE_ID
+        value: price_1UWu11EoqEqdVNqaYJbQtLLz
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Legal pages
+      - key: NEXT_PUBLIC_LEGAL_NAME
+        sync: false
+      - key: NEXT_PUBLIC_CONTACT_EMAIL
+        sync: false
+      - key: NEXT_PUBLIC_GOVERNING_STATE
+        sync: false
