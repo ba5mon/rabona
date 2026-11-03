@@ -1,10 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { canonicalOrigin, moveToken } from "@/lib/move";
 
 export const PLAYER_COOKIE = "rb_pid";
+const UUID = /^[0-9a-f-]{36}$/i;
+
+/**
+ * Visitors on the old Render address are sent to the site's own domain. API routes stay reachable there
+ * (Paddle webhooks, the cron job, health checks and sign-in callbacks may still use that address).
+ */
+async function toCanonical(req: NextRequest): Promise<NextResponse | null> {
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0];
+  if (!host.endsWith(".onrender.com") || req.nextUrl.pathname.startsWith("/api/")) return null;
+  const origin = canonicalOrigin();
+  if (!origin) return null;
+  const path = req.nextUrl.pathname + req.nextUrl.search;
+  const pid = req.cookies.get(PLAYER_COOKIE)?.value;
+  const token = pid && UUID.test(pid) ? await moveToken(pid) : null;
+  if (!token) return NextResponse.redirect(`${origin}${path}`, 308);
+  // Carry the guest's player across (cookies don't cross domains); temporary, since the token is per visit.
+  const res = NextResponse.redirect(`${origin}/api/move?t=${encodeURIComponent(token)}&to=${encodeURIComponent(path)}`, 302);
+  res.headers.set("Cache-Control", "no-store");
+  res.headers.set("Referrer-Policy", "no-referrer");
+  return res;
+}
 
 /** Anonymous identity: every visitor gets a random, httpOnly player id. No account required. */
-export function middleware(req: NextRequest) {
-  if (req.cookies.get(PLAYER_COOKIE)?.value) return NextResponse.next();
+export async function middleware(req: NextRequest) {
+  const moved = await toCanonical(req);
+  if (moved) return moved;
+  // /api/move sets the cookie itself; a fresh id here would race it.
+  if (req.cookies.get(PLAYER_COOKIE)?.value || req.nextUrl.pathname === "/api/move") return NextResponse.next();
   const id = crypto.randomUUID();
   const headers = new Headers(req.headers);
   const existing = req.headers.get("cookie");

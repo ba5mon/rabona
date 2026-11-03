@@ -35,7 +35,7 @@ git push -u origin main
 | `DATABASE_URL` | a Postgres connection string, e.g. a free [Neon](https://neon.tech) database (needed on hosts without a persistent disk, such as Render's free plan) |
 | `RABONA_DATA_FILE` | `/data/rabona.json`, only when you use a persistent volume instead of a database |
 | `AUTH_SECRET` | a **new** secret: `openssl rand -base64 32` (don't reuse the local one) |
-| `AUTH_URL` | `https://YOUR_DOMAIN` |
+| `AUTH_URL` | `https://YOUR_DOMAIN`. Once it is your own domain, pages on the old `*.onrender.com` address redirect there (API routes stay reachable) |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | your Google OAuth client. Create a new secret in Google Cloud; the current one was shared in chat |
 | `PADDLE_API_KEY` | Paddle server API key: sandbox `pdl_sdbx_apikey_…` first, live `pdl_live_apikey_…` at launch |
 | `PADDLE_PRICE_ID` | the $5/month price `pri_…` **in the same environment** as the keys |
