@@ -44,6 +44,12 @@
 
 html { background: #0d0a24; color-scheme: dark; }
 
+/* Never scroll or pan sideways. iOS Safari lets the page slide left/right when anything pokes past the
+   edge, even briefly during an animation. `clip` (not `hidden`) adds no scroll container, so the sticky
+   header keeps working; older Safari without `clip` falls back to `hidden`. */
+html, body { overflow-x: clip; max-width: 100%; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+
 /* Pixelify Sans joins "fi" into one glyph that reads as "A" ("final" looked like "Anal", "finish" like "Anish").
    Ligatures off everywhere, form fields included. */
 html, input, textarea, button { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
