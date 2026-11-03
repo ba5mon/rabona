@@ -17,7 +17,7 @@ const GOAL_LINE = 40;
 const BAR = 22;
 const SPOT = { x: 80, y: 58 };
 const STRIKER_IDLE = { x: 73, y: 70 };
-const STRIKER_KICK = { x: 76, y: 59 };
+const STRIKER_KICK = { x: 76, y: 46 }; // boot level with the ball on the spot at the moment of the kick
 const RUNUP = 420;
 
 interface ShotPlan { target: [number, number]; curl: number; flight: number; dive: number; diveDelay: number; callout: string; color: string; level: number }
@@ -43,7 +43,13 @@ const STRIKER = {
   runA: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", ".PP...PP..", ".FF....FF.", ".WW....WW.", "WW......WW", "BB......BB"],
   runB: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", "..PP..PP..", "..FF..FF..", "...WWWW...", "...WWWW...", "..BBBBBB.."],
   kick: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", "..PP..PP..", "..FF..FF..", "..WW..BB..", "..WW......", ".BBB......"],
-  rabona: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", ".PPPPP....", ".FFFF.....", "BBWW......", "..WW......", ".BBB......"],
+  // The rabona (seen from behind; ball on the right): the right leg plants beside the ball, the left leg
+  // swings out (wind-up), whips across BEHIND the standing leg so the legs cross (strike), and carries on
+  // across to the right (follow-through). The kicking leg is a shade darker (R skin, Q sock) so the cross reads.
+  // A leg swung outward instead would be a trivela.
+  rabonaWind: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", ".PPP..PP..", "QQ....FF..", "BB....WW..", "......WW..", ".....BBB.."],
+  rabona: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", "..PP..PP..", "...RR.FF..", ".....RQW..", "......WQQB", ".....BBB.."],
+  rabonaFollow: ["...HHHH...", "..HHHHHH..", "..HHHHHH..", "...FFFF...", ".KKKKKKKK.", "KKKSSSSKKK", "KKKKKKSKKK", "FKKKSSSKKF", "F.KKSKKK.F", "..KKSSSK..", "..PPPPPP..", "...PPPPP..", ".....RRRQ.", "......WWQB", "......WW..", ".....BBB.."],
   cheer: ["F..HHHH..F", "F.HHHHHH.F", "FKHHHHHHKF", ".K.FFFF.K.", ".KKKKKKKK.", "..KSSSSK..", "..KKKKSK..", "..KKSSSK..", "..KKSKKK..", "..KKSSSK..", "..PPPPPP..", "..PP..PP..", "..FF..FF..", "..WW..WW..", "..WW..WW..", ".BBB..BBB."],
 };
 const KEEPER = {
@@ -54,7 +60,7 @@ const BALL = [".WWW.", "WWBWW", "WBBBW", "WWBWW", ".WWW."];
 const BALL_SMALL = [".W.", "WBW", ".W."];
 
 type Pal = Record<string, string>;
-const BASE_PAL: Pal = { H: "#3a2414", F: "#e8b48a", E: "#07051a", P: "#1b1f3b", W: "#fff6e3", B: "#07051a", Y: "#ffd23f", D: "#ff9f1c", G: "#7cf03d", O: "#fff6e3" };
+const BASE_PAL: Pal = { H: "#3a2414", F: "#e8b48a", E: "#07051a", P: "#1b1f3b", W: "#fff6e3", B: "#07051a", Y: "#ffd23f", D: "#ff9f1c", G: "#7cf03d", O: "#fff6e3", R: "#c98f6a", Q: "#cfc6b4" };
 
 function draw(ctx: CanvasRenderingContext2D, sprite: string[], x: number, y: number, pal: Pal, flip = false) {
   const w = sprite[0].length;
@@ -249,15 +255,17 @@ export function ArcadeScene({ shot, kit = ["#16a34a", "#ffffff"], demo = false, 
       let sy = STRIKER_IDLE.y;
       let sprite = STRIKER.idle;
       if (active && plan) {
+        const rabona = outcome === "one_in_a_million";
         if (t < RUNUP) {
           const p = t / RUNUP;
           sx = STRIKER_IDLE.x + (STRIKER_KICK.x - STRIKER_IDLE.x) * p;
           sy = STRIKER_IDLE.y + (STRIKER_KICK.y - STRIKER_IDLE.y) * p;
           sprite = Math.floor(t / 90) % 2 ? STRIKER.runA : STRIKER.runB;
+          if (rabona && t >= RUNUP - 150) sprite = STRIKER.rabonaWind; // plant and swing the leg out
         } else {
           sx = STRIKER_KICK.x;
           sy = STRIKER_KICK.y;
-          sprite = outcome === "one_in_a_million" ? STRIKER.rabona : STRIKER.kick;
+          sprite = rabona ? (t < RUNUP + 160 ? STRIKER.rabona : STRIKER.rabonaFollow) : STRIKER.kick;
           if (after > 150 && outcome !== "save") { sprite = STRIKER.cheer; sy -= Math.round(Math.abs(Math.sin(after / 160)) * 3); }
           if (after > 150 && outcome === "save") sprite = STRIKER.idle;
         }
