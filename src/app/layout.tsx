@@ -8,9 +8,10 @@ const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600
 const pressStart = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-press-start" });
 const vt323 = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323" });
 // Digits only (U+0030–0039) in Press Start 2P, listed before Pixelify Sans: Pixelify's 2/5 read like Z/S
-// ("25" looked like "28"). Scaled so the digits sit at the height of the surrounding text. Press Start 2P, OFL.
+// ("25" looked like "28"). Press Start draws digits 12.5% above the baseline, so this digits-only copy has them
+// moved down onto it (fontTools), and 72% makes them exactly cap height (875 × 0.72 ≈ Pixelify's 631). OFL.
 const digits = localFont({
-  src: "../fonts/press-start-2p-latin.woff2",
+  src: "../fonts/press-start-2p-digits-baseline.woff2",
   variable: "--font-digits",
   display: "swap",
   fallback: [],
