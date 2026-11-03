@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 
 export const metadata: Metadata = {
@@ -32,11 +31,6 @@ export default function ComingSoon() {
         </p>
         <p className="pixel mt-6 text-[10px] uppercase text-pitch [animation:blink_1s_steps(1)_infinite]">Press start soon…</p>
       </div>
-      <footer className="mt-12 text-sm text-dim">
-        <Link href="/privacy" className="underline hover:text-muted">Privacy</Link> ·{" "}
-        <Link href="/terms" className="underline hover:text-muted">Terms</Link> ·{" "}
-        <Link href="/refunds" className="underline hover:text-muted">Refunds</Link>
-      </footer>
     </div>
   );
 }
