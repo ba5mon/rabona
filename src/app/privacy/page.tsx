@@ -44,11 +44,11 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Who we share it with">
-        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">
-        <p>We keep your data while your profile or account exists. If you ask us to delete your account, we delete your profile, game history and sign-in link within 30 days. Paddle and we may keep payment records for as long as tax and accounting laws require.</p>
+        <p>We keep your data while your profile or account exists. You can delete your account yourself at any time in your profile (Player → Delete account): your profile, name, stats, friends and sign-in link are deleted straight away, and your past answers stay only as anonymous answers that can't be linked back to you. You can also email us and we'll do it within 30 days. Paddle and we may keep payment records for as long as tax and accounting laws require.</p>
       </Section>
 
       <Section title="Your choices and rights">

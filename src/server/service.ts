@@ -444,3 +444,35 @@ export async function removeFriend(playerId: string, friendId: unknown) {
     return { ok: true };
   });
 }
+
+// ---------------- Deleting a player ----------------
+
+/**
+ * Deletes a player at their request: the profile, name, avatar, Google link, friends, stats and Unlimited
+ * progress. Their past daily answers stay only as anonymous answers (moved to a random id with no player),
+ * so other players' rarity scores don't shift and nothing points back to them. Billing records mirrored
+ * from Paddle are kept, as tax law requires. An Unlimited subscription that still renews must be
+ * cancelled first, so nobody keeps paying for a deleted account.
+ */
+export async function deleteAccount(playerId: string, confirm: unknown) {
+  if (confirm !== "DELETE") throw new GameError(400, "Type DELETE to confirm.");
+  return mutate((db) => {
+    const me = db.players[playerId];
+    if (!me) return { ok: true };
+    const sub = me.subscription;
+    if (sub && !sub.test && isActive(sub) && !sub.cancelAtPeriodEnd) {
+      throw new GameError(409, "Cancel your Unlimited subscription first (Manage billing), then delete your account.");
+    }
+    const anon = crypto.randomUUID();
+    for (const day of Object.values(db.plays)) {
+      const play = day[playerId];
+      if (!play) continue;
+      delete day[playerId];
+      day[anon] = { ...play, playerId: anon };
+    }
+    for (const [key, id] of Object.entries(db.accounts)) if (id === playerId) delete db.accounts[key];
+    for (const p of Object.values(db.players)) if (p.friends.includes(playerId)) p.friends = p.friends.filter((f) => f !== playerId);
+    delete db.players[playerId];
+    return { ok: true };
+  });
+}

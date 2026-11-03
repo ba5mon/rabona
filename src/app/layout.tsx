@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: "RABONA", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION, url: "/" },
   twitter: { card: "summary_large_image", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION },
+  // Home-screen app (see manifest.ts): full-screen on iPhone with the dark status bar.
+  appleWebApp: { capable: true, title: "RABONA", statusBarStyle: "black-translucent" },
 };
 
 // viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).

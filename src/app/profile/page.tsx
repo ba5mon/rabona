@@ -90,6 +90,7 @@ function AccountPanel() {
 
 export default function ProfilePage() {
   const { data, error, loading, reload } = useApi<ProfilePayload>("/api/profile");
+  const { data: account } = useAccount();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<Avatar>(decodeAvatar(null));
   const [saving, setSaving] = useState(false);
@@ -276,7 +277,59 @@ export default function ProfilePage() {
           ))}
         </ul>
       </section>
+      <DeleteAccount signedIn={!!account?.signedIn} />
       <p className="text-xs text-dim">Guests are remembered by this browser; signed-in players by their account.</p>
     </div>
+  );
+}
+
+/** Danger zone: permanently delete this player (also required by the app stores). */
+function DeleteAccount({ signedIn }: { signedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function remove(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    try {
+      await api("/api/profile", { method: "DELETE", json: { confirm: typed.trim().toUpperCase() } });
+      if (signedIn) await signOut({ redirectTo: "/" });
+      else window.location.href = "/";
+    } catch (e2) {
+      setErr((e2 as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card border-danger/40 p-5">
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-danger">Delete account</p>
+      {!open ? (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">Permanently delete your player, stats, streaks and friends{signedIn ? ", and unlink your Google account" : ""}.</p>
+          <button className="btn-ghost !py-2 text-sm !text-danger" onClick={() => setOpen(true)}>Delete account…</button>
+        </div>
+      ) : (
+        <form onSubmit={remove} className="mt-2 space-y-3">
+          <p className="text-sm text-muted">
+            This can&apos;t be undone. Your name disappears from every leaderboard and your stats are gone for good. Your past answers
+            stay only as anonymous answers, so other players&apos; scores don&apos;t change. If you have Unlimited, cancel it first in
+            Manage billing. Type <b className="text-chalk">DELETE</b> to confirm.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <input className="input-pitch !w-40 !py-2 !text-base uppercase" value={typed} onChange={(e) => { setTyped(e.target.value); setErr(null); }}
+              placeholder="DELETE" aria-label="Type DELETE to confirm" autoComplete="off" />
+            <button className="btn-primary !py-2 !bg-danger" disabled={busy || typed.trim().toUpperCase() !== "DELETE"}>
+              {busy ? "Deleting…" : "Delete forever"}
+            </button>
+            <button type="button" className="btn-ghost !py-2" onClick={() => { setOpen(false); setTyped(""); setErr(null); }}>Keep my account</button>
+          </div>
+          {err && <p className="text-sm text-danger">{err}</p>}
+        </form>
+      )}
+    </section>
   );
 }

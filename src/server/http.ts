@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
@@ -62,6 +63,7 @@ export async function handle<T>(fn: () => Promise<T>) {
   } catch (e) {
     if (e instanceof GameError) return NextResponse.json({ error: e.message }, { status: e.status });
     console.error(e);
+    Sentry.captureException(e);
     return NextResponse.json({ error: "Something went wrong on our side." }, { status: 500 });
   }
 }

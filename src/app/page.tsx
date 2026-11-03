@@ -6,6 +6,7 @@ import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
 import { CATEGORY_LABELS, PLANS, RARITY_TIERS, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
+import { InstallPrompt } from "@/components/InstallPrompt";
 
 function yesterday(date: string) {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -70,6 +71,7 @@ export default function Home() {
           </p>
         </div>
       </section>
+      <InstallPrompt />
 
       {/* Today's fixture */}
       <section className="card p-5 sm:p-6">
