@@ -200,13 +200,13 @@ function Results() {
                 </p>
                 <ul className="space-y-1.5">
                   {q.topAnswers.map((a) => (
-                    <li key={a.answer} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[12rem_1fr_9rem]">
+                    <li key={a.answer} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[12rem_1fr_4.5rem]">
                       <span className={`truncate ${a.answer === q.matched ? "font-bold text-pitch" : ""}`}>{a.answer}</span>
                       <span className="relative h-2.5 rounded-full bg-white/5">
                         <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(a.share / maxShare) * 100}%`, background: TIER_BY_ID[a.rarity].color }} />
                       </span>
                       <span className="scoreboard whitespace-nowrap text-right text-xs text-muted">
-                        {(a.share * 100).toFixed(1)}% <span className="text-dim">({a.real}r{q.simulatedCount ? `/${a.simulated}s` : ""})</span>
+                        {(a.share * 100).toFixed(1)}%
                       </span>
                     </li>
                   ))}

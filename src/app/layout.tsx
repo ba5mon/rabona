@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
 import localFont from "next/font/local";
 import { Shell } from "@/components/Shell";
+import { canonicalOrigin } from "@/lib/move";
 import "./globals.css";
 
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify" });
@@ -22,9 +23,16 @@ const digits = localFont({
   ],
 });
 
+const DESCRIPTION = "Seven football questions a day. Everyone gets the same ones. Only the rarest correct answers win.";
+
+// Link previews (WhatsApp, iMessage, X...). The card itself is opengraph-image.png next to this file; the
+// coming-soon page has its own teaser card. metadataBase makes the image URL absolute on the real domain.
 export const metadata: Metadata = {
+  metadataBase: new URL(canonicalOrigin() ?? "https://playrabona.app"),
   title: "RABONA · The rare-answer football quiz",
-  description: "Seven football questions a day. Everyone gets the same ones. Only the rarest correct answers win.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "RABONA", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION },
 };
 
 // viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).

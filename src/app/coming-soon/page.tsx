@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "RABONA · Coming soon",
   description: "Something new for football fans. Coming soon.",
   robots: { index: false },
+  // Keeps the teaser a mystery in link previews (the card is opengraph-image.png next to this file).
+  openGraph: { type: "website", siteName: "RABONA", title: "RABONA · Coming soon", description: "Football fans only. Can you guess what it is?" },
+  twitter: { card: "summary_large_image", title: "RABONA · Coming soon", description: "Football fans only. Can you guess what it is?" },
 };
 
 /** Pre-launch teaser shown to everyone while COMING_SOON is on (see src/lib/gate.ts). Mirrors the Instagram teaser. */
