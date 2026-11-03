@@ -143,7 +143,7 @@ body::after {
 
 .input-pitch {
   width: 100%; background: #0b0822; border: 4px solid var(--edge); color: var(--chalk); outline: none;
-  padding: .85rem 1rem; font-family: var(--font-pixelify), sans-serif; font-size: 1.35rem; caret-color: var(--pitch);
+  padding: .85rem 1rem; font-family: var(--font-digits), var(--font-pixelify), sans-serif; font-size: 1.35rem; caret-color: var(--pitch);
   box-shadow: inset 4px 4px 0 rgba(0,0,0,.5), inset -2px -2px 0 rgba(255,255,255,.06);
 }
 .input-pitch:focus { border-color: var(--pitch); }

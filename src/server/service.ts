@@ -403,6 +403,11 @@ export async function profile(playerId: string): Promise<ProfilePayload> {
 
 const NAME_RE = /^[\p{L}\p{N} _.\-']{2,20}$/u;
 
+/** First visit: still on the automatic "Fan 9AA8" name and never picked one, so the site asks once. */
+export function needsName(p: PlayerRec | undefined): boolean {
+  return !p || (!p.nameChosen && /^Fan [0-9A-F]{4}$/.test(p.name));
+}
+
 export async function updateProfile(playerId: string, name: unknown, avatar: unknown) {
   await ensurePlayer(playerId);
   return mutate((db) => {
@@ -411,6 +416,7 @@ export async function updateProfile(playerId: string, name: unknown, avatar: unk
       const n = name.trim().replace(/\s+/g, " ");
       if (!NAME_RE.test(n)) throw new GameError(400, "Usernames are 2–20 letters, numbers, spaces, dots, dashes or underscores.");
       p.name = n;
+      p.nameChosen = true;
     }
     if (typeof avatar === "string" && /^\d{1,2}-(plain|stripes|hoops|sash|halves)-\d{1,2}$/.test(avatar)) p.avatar = avatar;
     return pub(p);

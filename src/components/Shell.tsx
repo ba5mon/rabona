@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
+import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
 
 // 9×9 pixel icons ("#" = filled).
@@ -61,6 +62,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <div className="flex min-h-dvh flex-col">
+      <NamePrompt />
       {/* Solid (not translucent) and padded into the iPhone status-bar area, so content never shows through above it. */}
       <header className="sticky top-0 z-30 border-b-4 border-edge bg-[#0d0a24] shadow-[0_2px_0_#2f9e2a]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">

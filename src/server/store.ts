@@ -16,6 +16,7 @@ export interface PlayerRec {
   friends: string[];
   createdAt: number;
   account?: { key: string; provider: string; email: string | null; name: string | null; image: string | null; linkedAt: number };
+  nameChosen?: boolean; // set once the player picks or confirms a name (ends the first-visit name prompt)
   subscription?: Subscription;
   unlimited?: UnlimitedState;
 }

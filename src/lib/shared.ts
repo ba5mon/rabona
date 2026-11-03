@@ -248,6 +248,8 @@ export const PLANS: Record<Plan, { price: string; per: string; short: string; pe
 
 export interface AccountInfo {
   signedIn: boolean;
+  /** The current player, guest or signed in. needsName: show the first-visit "pick your name" prompt. */
+  player: { name: string; needsName: boolean } | null;
   name: string | null;
   email: string | null;
   image: string | null;

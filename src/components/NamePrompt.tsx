@@ -1,0 +1,86 @@
+"use client";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import { useAccount } from "@/lib/account";
+import { randomName } from "@/lib/names";
+
+/** Pages that should never be covered (legal pages are read by reviewers; login has its own flow). */
+const QUIET = ["/privacy", "/terms", "/refunds", "/login", "/admin"];
+
+/**
+ * First visit: ask once for a player name (or roll a random one). Shown while the player is still on the
+ * automatic "Fan 9AA8" name and has never picked one; saving marks the name as chosen for good.
+ */
+export function NamePrompt() {
+  const path = usePathname();
+  const { data, reload } = useAccount();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const open = !done && !!data?.player?.needsName && !QUIET.some((q) => path.startsWith(q));
+
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => input.current?.focus(), 50);
+    document.body.style.overflow = "hidden";
+    return () => {
+      clearTimeout(t);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  function roll() {
+    setName(randomName());
+    setErr(null);
+    input.current?.focus();
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const n = name.trim().replace(/\s+/g, " ");
+    if (n.length < 2) {
+      setErr("Type at least 2 characters, or roll a random name.");
+      return;
+    }
+    setBusy(true);
+    setErr(null);
+    try {
+      await api("/api/profile", { method: "PATCH", json: { name: n } });
+      setDone(true);
+      reload();
+    } catch (e2) {
+      setErr((e2 as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-[#07051a]/85 p-4" role="dialog" aria-modal="true" aria-labelledby="name-title">
+      <form onSubmit={save} className="card w-full max-w-md p-6 text-center anim-pop sm:p-8">
+        <p className="pixel text-[10px] uppercase text-cyan">New player</p>
+        <h2 id="name-title" className="pixel mt-3 text-lg uppercase leading-relaxed text-pitch">Pick your player name</h2>
+        <p className="mt-2 text-muted">It's how you'll appear on the high scores. You can change it later in your profile.</p>
+        <input
+          ref={input}
+          className="input-pitch mt-5 text-center"
+          value={name}
+          maxLength={20}
+          placeholder="Your name"
+          autoComplete="nickname"
+          onChange={(e) => { setName(e.target.value); setErr(null); }}
+          aria-label="Player name"
+        />
+        <button type="button" onClick={roll} className="btn-ghost mt-3 w-full">🎲 Random name</button>
+        {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+        <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? "Saving…" : "Let's play ▶"}</button>
+        <p className="mt-3 text-xs text-dim">2–20 letters, numbers, spaces, dots, dashes or underscores.</p>
+      </form>
+    </div>
+  );
+}

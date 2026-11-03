@@ -1,7 +1,8 @@
 import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
 import type { AccountInfo } from "@/lib/shared";
 import { isActive, PADDLE_ENABLED, TEST_BILLING, YEARLY_ENABLED } from "@/server/billing";
-import { handle } from "@/server/http";
+import { handle, playerId } from "@/server/http";
+import { needsName } from "@/server/service";
 import { read } from "@/server/store";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,12 @@ export const GET = () =>
     const session = await auth();
     const p = session?.playerId ? await read((db) => db.players[session.playerId!]) : undefined;
     const s = p?.subscription;
+    // Guests too: the player behind the session or the rb_pid cookie.
+    const id = session?.playerId ?? (await playerId().catch(() => null));
+    const me = id ? await read((db) => db.players[id]) : undefined;
     return {
       signedIn: !!p?.account,
+      player: id ? { name: me?.name ?? "", needsName: needsName(me) } : null,
       name: p?.account?.name ?? null,
       email: p?.account?.email ?? null,
       image: p?.account?.image ?? null,
