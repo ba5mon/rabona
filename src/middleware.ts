@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { gate } from "@/lib/gate";
 import { canonicalOrigin, moveToken } from "@/lib/move";
 
 export const PLAYER_COOKIE = "rb_pid";
@@ -28,6 +29,8 @@ async function toCanonical(req: NextRequest): Promise<NextResponse | null> {
 export async function middleware(req: NextRequest) {
   const moved = await toCanonical(req);
   if (moved) return moved;
+  const closed = gate(req);
+  if (closed) return closed;
   // /api/move sets the cookie itself; a fresh id here would race it.
   if (req.cookies.get(PLAYER_COOKIE)?.value || req.nextUrl.pathname === "/api/move") return NextResponse.next();
   const id = crypto.randomUUID();

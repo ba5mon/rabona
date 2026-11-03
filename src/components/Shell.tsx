@@ -60,6 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const inGame = path === "/play";
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  if (path === "/coming-soon") return <>{children}</>; // the pre-launch teaser stands alone
   return (
     <div className="flex min-h-dvh flex-col">
       <NamePrompt />
