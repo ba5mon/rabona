@@ -19,6 +19,13 @@ export async function register() {
     setTimeout(tick, 30_000);
     setInterval(tick, REMINDER_EVERY_MS).unref();
   }
+  // Instagram auto-replies: keep the long-lived access token fresh (it expires after 60 days unused).
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.IG_ACCESS_TOKEN) {
+    const { refreshTokenIfDue } = await import("./server/instagram");
+    const refresh = () => refreshTokenIfDue().catch((e) => console.error("[rabona] instagram token:", e));
+    setTimeout(refresh, 60_000);
+    setInterval(refresh, 12 * 3600_000).unref();
+  }
 }
 
 export const onRequestError = Sentry.captureRequestError;

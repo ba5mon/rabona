@@ -9,7 +9,7 @@ export const COMING_SOON_PATH = "/coming-soon";
 const PREVIEW_COOKIE = "rb_preview";
 const OPEN_PAGES = [COMING_SOON_PATH, "/privacy", "/terms", "/refunds", "/giveaway"];
 // Machine-to-machine routes keep working while the game is closed.
-const OPEN_API = ["/api/health", "/api/billing/webhook", "/api/cron/", "/api/auth/", "/api/move"];
+const OPEN_API = ["/api/health", "/api/billing/webhook", "/api/cron/", "/api/auth/", "/api/move", "/api/instagram/"];
 
 const gateOn = () => ["on", "1", "true"].includes((process.env.COMING_SOON || "").toLowerCase());
 

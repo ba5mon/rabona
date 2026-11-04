@@ -47,6 +47,10 @@ export default function PrivacyPage() {
         <p>If you turn on reminders, your browser gives us a notification address (run by your browser or phone maker, e.g. Google or Apple) plus your time zone and chosen time. We use them only to send one reminder a day, on days you haven&apos;t played yet. Turn reminders off in your profile, or block notifications in your settings, and we stop and delete that address.</p>
       </Section>
 
+      <Section title="Instagram comments">
+        <p>When you comment an answer on one of our Instagram quiz posts, our system reads the comment through Instagram&apos;s official API to check the answer and reply. We count which answers were given (to work out how rare they are), keep a short log of the latest comments and replies for moderation, and don&apos;t link them to a RABONA account.</p>
+      </Section>
+
       <Section title="Who we share it with">
         <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>

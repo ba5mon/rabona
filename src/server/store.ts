@@ -127,6 +127,16 @@ export interface PushSubRec {
   failures: number;
 }
 
+/** Instagram auto-replies (src/server/instagram.ts). No comment text is kept beyond the short admin log. */
+export interface InstagramState {
+  token: { value: string; refreshedAt: number } | null; // refreshed long-lived token (overrides IG_ACCESS_TOKEN)
+  paused: boolean;
+  posts: Record<string, { questionId: string; enabled: boolean; caption: string; permalink: string; linkedAt: number }>;
+  counts: Record<string, Record<string, number>>; // mediaId -> answer key -> how many commenters gave it
+  replied: string[]; // recent comment ids already handled (deliveries can repeat)
+  log: { at: number; commentId?: string; mediaId: string; username: string; comment: string; reply: string | null; outcome: string }[];
+}
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
@@ -139,6 +149,7 @@ interface DB {
   paddleEvents: string[]; // recent processed event ids (deliveries are at-least-once)
   generatedQuestions: Record<string, GeneratedQuestionRec>;
   pushSubs: Record<string, PushSubRec>;
+  instagram: InstagramState;
 }
 
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
@@ -178,6 +189,7 @@ async function ensureTable() {
 const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
+  instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -210,6 +222,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.paddleEvents ??= [];
   g.__rabonaDb.generatedQuestions ??= {};
   g.__rabonaDb.pushSubs ??= {};
+  g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }
 
