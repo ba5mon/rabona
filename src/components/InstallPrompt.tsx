@@ -22,6 +22,8 @@ export function InstallPrompt() {
     try {
       dismissed = Date.now() - Number(localStorage.getItem(DISMISS_KEY) ?? 0) < DISMISS_DAYS * 864e5;
     } catch {}
+    // The service worker (public/sw.js) shows reminders; registering it also lets Android offer to install.
+    navigator.serviceWorker?.register("/sw.js").catch(() => {});
     if (standalone || dismissed) return;
     const ua = navigator.userAgent;
     const isIos = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);

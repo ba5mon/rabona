@@ -92,7 +92,7 @@ function totalFor(play: PlayRec, allPlays: PlayRec[], cache: PoolCache) {
 
 // ---------------- Streaks ----------------
 
-function completedDates(db: { plays: Record<string, Record<string, PlayRec>> }, playerId: string): string[] {
+export function completedDates(db: { plays: Record<string, Record<string, PlayRec>> }, playerId: string): string[] {
   return Object.keys(db.plays).filter((d) => db.plays[d][playerId]?.finishedAt).sort();
 }
 
@@ -472,6 +472,7 @@ export async function deleteAccount(playerId: string, confirm: unknown) {
     }
     for (const [key, id] of Object.entries(db.accounts)) if (id === playerId) delete db.accounts[key];
     for (const p of Object.values(db.players)) if (p.friends.includes(playerId)) p.friends = p.friends.filter((f) => f !== playerId);
+    for (const [k, sub] of Object.entries(db.pushSubs)) if (sub.playerId === playerId) delete db.pushSubs[k];
     delete db.players[playerId];
     return { ok: true };
   });

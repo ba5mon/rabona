@@ -115,6 +115,18 @@ export interface GeneratedQuestionRec {
   pendingUpdate: { answers: string[]; added: string[]; removed: string[]; fetchedAt: number } | null;
 }
 
+/** A browser/phone that opted in to the daily reminder (Web Push), keyed by a hash of its endpoint. */
+export interface PushSubRec {
+  playerId: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  timeZone: string; // IANA, e.g. "Asia/Qatar"
+  hour: number; // local hour to send (0-23)
+  createdAt: number;
+  lastSentDate: string | null; // local date of the last reminder, so one a day at most
+  failures: number;
+}
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
@@ -126,6 +138,7 @@ interface DB {
   paddleSubscriptions: Record<string, PaddleSubscriptionRec>;
   paddleEvents: string[]; // recent processed event ids (deliveries are at-least-once)
   generatedQuestions: Record<string, GeneratedQuestionRec>;
+  pushSubs: Record<string, PushSubRec>;
 }
 
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
@@ -164,7 +177,7 @@ async function ensureTable() {
 
 const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
-  paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {},
+  paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -196,6 +209,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.paddleSubscriptions ??= {};
   g.__rabonaDb.paddleEvents ??= [];
   g.__rabonaDb.generatedQuestions ??= {};
+  g.__rabonaDb.pushSubs ??= {};
   return g.__rabonaDb;
 }
 

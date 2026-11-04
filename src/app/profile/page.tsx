@@ -7,6 +7,7 @@ import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
 import { KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
+import { Reminders } from "@/components/Reminders";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
@@ -277,6 +278,7 @@ export default function ProfilePage() {
           ))}
         </ul>
       </section>
+      <Reminders />
       <DeleteAccount signedIn={!!account?.signedIn} />
       <p className="text-xs text-dim">Guests are remembered by this browser; signed-in players by their account.</p>
     </div>

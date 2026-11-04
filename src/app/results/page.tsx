@@ -6,6 +6,7 @@ import { ResetCountdown } from "@/components/Countdown";
 import { RarityChip, RarityStrip } from "@/components/Rarity";
 import { useApi } from "@/lib/api";
 import { shareImage, shareText } from "@/lib/share";
+import { Reminders } from "@/components/Reminders";
 import { CATEGORY_LABELS, MAX_SCORE, RARITY_TIERS, TIER_BY_ID, type ResultsPayload } from "@/lib/shared";
 
 const shift = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -134,6 +135,8 @@ function Results() {
           </p>
         )}
       </section>
+
+      {r.isToday && r.played && <Reminders compact />}
 
       {/* Stats */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
