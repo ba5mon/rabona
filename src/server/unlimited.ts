@@ -6,7 +6,7 @@ import { requireSubscriber, isActive } from "./billing";
 import { SCHEDULE_AHEAD, loadChallenges, questionsFor } from "./challenges";
 import { addDays, dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
-import { COMPILED, matchAnswer } from "./kb/matcher";
+import { COMPILED, matchAnswer, type CompiledQuestion } from "./kb/matcher";
 import { crowdShare, scoreFixed, type Crowd } from "./scoring";
 import { GameError, ensurePlayer } from "./service";
 import { mutate, read, type UnlimitedState } from "./store";
@@ -94,21 +94,34 @@ export async function unlimitedNext(playerId: string, category: Category | null)
       u.setGoals = 0;
     }
 
-    let candidates = [...COMPILED.values()].filter((q) => !blocked.has(q.id) && (!category || q.category === category));
+    const candidates = [...COMPILED.values()].filter((q) => !blocked.has(q.id) && (!category || q.category === category));
     if (!candidates.length) throw new GameError(404, "No questions available in that category right now.");
-    const seen = new Set(u.seen);
-    let unseen = candidates.filter((q) => !seen.has(q.id));
-    if (!unseen.length) {
-      // Cycled through everything: start over for this pool.
-      u.seen = u.seen.filter((id) => !candidates.some((q) => q.id === id));
-      unseen = candidates;
-    }
-    candidates = unseen;
-    const q = candidates[Math.floor(Math.random() * candidates.length)];
+    const q = pickNext(u, candidates);
+    // `seen` is a most-recent-last history without duplicates: a replayed question moves to the end.
+    u.seen = u.seen.filter((id) => id !== q.id);
     u.seen.push(q.id);
+    if (u.seen.length > SEEN_MAX) u.seen.splice(0, u.seen.length - SEEN_MAX);
     u.current = { qid: q.id, servedAt: now, answered: false };
     return serve(q.id, u.setIndex, now, now);
   });
+}
+
+const SEEN_MAX = 1000;
+
+/**
+ * Next question: one this player has never had, if any. Once they have had them all, the ones they had longest
+ * ago come back first (picked at random among the oldest third), and never one from the set in progress.
+ */
+/** Exported for tests. */
+export function pickNext(u: UnlimitedState, candidates: CompiledQuestion[]): CompiledQuestion {
+  const random = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+  const lastSeen = new Map(u.seen.map((id, i) => [id, i]));
+  const unseen = candidates.filter((q) => !lastSeen.has(q.id));
+  if (unseen.length) return random(unseen);
+  const thisSet = new Set(u.setIndex > 0 ? u.seen.slice(-u.setIndex) : []);
+  const pool = candidates.filter((q) => !thisSet.has(q.id));
+  const oldestFirst = (pool.length ? pool : candidates).sort((a, b) => lastSeen.get(a.id)! - lastSeen.get(b.id)!);
+  return random(oldestFirst.slice(0, Math.max(1, Math.ceil(oldestFirst.length / 3))));
 }
 
 function serve(qid: string, index: number, servedAt: number, now: number): ServedQuestion {
