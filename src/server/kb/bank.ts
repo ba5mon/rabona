@@ -1,7 +1,7 @@
 import "server-only";
+import { readFileSync } from "fs";
+import path from "path";
 import type { Category } from "@/lib/shared";
-import RESERVE from "./daily-reserve.json";
-import UNLIMITED from "./unlimited-bank.json";
 import { COMPILED, compile, type CompiledQuestion } from "./matcher";
 
 /**
@@ -18,10 +18,21 @@ export interface QuestionMeta { id: string; category: Category; difficulty: 1 | 
 const meta = (qs: RawQuestion[]): QuestionMeta[] =>
   qs.map((q) => ({ id: q.id, category: q.category as Category, difficulty: q.difficulty, answers: q.answers.length }));
 
-const reserveById = new Map((RESERVE as RawQuestion[]).map((q) => [q.id, q]));
-const unlimitedById = new Map((UNLIMITED as RawQuestion[]).map((q) => [q.id, q]));
-export const RESERVE_META = meta(RESERVE as RawQuestion[]);
-export const UNLIMITED_META = meta(UNLIMITED as RawQuestion[]);
+/** Read from disk (not imported), so megabytes of answers aren't bundled into the server code or type-checked. */
+function load(file: string): RawQuestion[] {
+  try {
+    return JSON.parse(readFileSync(path.join(process.cwd(), "src/server/kb", file), "utf8")) as RawQuestion[];
+  } catch (e) {
+    console.error(`[rabona] couldn't read ${file}:`, (e as Error).message);
+    return [];
+  }
+}
+const RESERVE = load("daily-reserve.json");
+const UNLIMITED = load("unlimited-bank.json");
+const reserveById = new Map(RESERVE.map((q) => [q.id, q]));
+const unlimitedById = new Map(UNLIMITED.map((q) => [q.id, q]));
+export const RESERVE_META = meta(RESERVE);
+export const UNLIMITED_META = meta(UNLIMITED);
 
 const CACHE_MAX = 400;
 const cache = new Map<string, CompiledQuestion>();

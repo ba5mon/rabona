@@ -28,6 +28,8 @@ const VIEWS_MINUTES = Number(process.env.UNLIMITED_VIEWS_MINUTES ?? 20);
 const TARGET = Number(process.env.UNLIMITED_TARGET ?? 1000);
 const MIN_ANSWERS = 11; // Unlimited: "more than 10"
 const MIN_DAILY = 6; // daily reserve: as for harvested questions
+/** Kinds of question used: players' clubs and national teams, and goalkeepers, are well covered on Wikidata. */
+const RELIABLE = new Set(["both", "international", "gk"]);
 const MAX_ANSWERS = 300; // broader than this is no longer a fair question
 
 /** Big clubs (Wikidata id → name as asked). Checked against Wikidata labels by `--check`. */
@@ -270,8 +272,10 @@ async function main() {
     return;
   }
 
-  // 2. Keep lists of a fair size, measure how famous each question's answers are.
-  const sized = candidates.filter((c) => c.people.length >= MIN_DAILY && c.people.length <= MAX_ANSWERS);
+  // 2. Keep lists of a fair size from the kinds whose Wikidata lists are complete enough that a correct answer is
+  //    never rejected. Head coaches (P286), award winners (P166) and stadium capacities are often missing entries
+  //    (e.g. Everton had 8 coaches), so those kinds are built but not used.
+  const sized = candidates.filter((c) => RELIABLE.has(c.family) && c.people.length >= MIN_DAILY && c.people.length <= MAX_ANSWERS);
   for (const c of sized) {
     const top = c.people.map((p) => fame.get(p) ?? 0).sort((a, b) => b - a).slice(0, 5);
     c.fame = top.reduce((s, x) => s + x, 0) / top.length; // a question is as appealing as its best-known answers
@@ -302,8 +306,9 @@ async function main() {
     if (b.answers.length < MIN_DAILY || overlaps(new Set(b.keys))) continue;
     built.set(c.id, { c, answers: b.answers });
   }
-  const SHARE: Record<string, number> = { both: 0.42, international: 0.32, gk: 0.1, coach: 0.1, award: 0.03, stadium: 0.03 };
-  const unlimitedNow = () => Object.values(assign).filter((v) => v === "unlimited").length;
+  const eligible = (family: string) => [...built.values()].filter((x) => x.c.family === family && x.answers.length >= MIN_ANSWERS).length;
+  const SHARE: Record<string, number> = { both: 0.55, international: 0.38, gk: 0.07 };
+  const unlimitedNow = () => [...built.keys()].filter((id) => assign[id] === "unlimited").length;
   const perFamily: Record<string, number> = {};
   for (const [id, side] of Object.entries(assign)) if (side === "unlimited" && built.has(id)) perFamily[built.get(id)!.c.family] = (perFamily[built.get(id)!.c.family] ?? 0) + 1;
   for (const pass of [0, 1]) {
@@ -311,6 +316,9 @@ async function main() {
       if (unlimitedNow() >= TARGET) break;
       if (assign[id] || answers.length < MIN_ANSWERS) continue;
       if (pass === 0 && (perFamily[c.family] ?? 0) >= (SHARE[c.family] ?? 0.05) * TARGET) continue;
+      // Scarce kinds (goalkeepers, coaches, awards, stadiums) are shared: at most half go to Unlimited, so the daily
+      // game keeps its variety.
+      if ((perFamily[c.family] ?? 0) >= Math.ceil(eligible(c.family) / 2) && !["both", "international"].includes(c.family)) continue;
       assign[id] = "unlimited";
       perFamily[c.family] = (perFamily[c.family] ?? 0) + 1;
     }

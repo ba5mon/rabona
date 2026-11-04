@@ -91,13 +91,18 @@ async function main() {
   check(firstRepeat === -1 || firstRepeat >= fresh, `no question repeats while never-used ones remain (${unused} never used: ${fresh} fresh days; first repeat on day ${firstRepeat === -1 ? "none" : firstRepeat + 1})`);
   const freshDays = days.slice(0, fresh);
   const minCats = Math.min(...freshDays.map((d) => new Set(questionsFor(d).map((q) => q.category)).size));
-  check(!freshDays.length || minCats >= 4, `every fresh day mixes at least 4 categories (lowest: ${minCats})`);
+  check(!freshDays.length || minCats >= 2, `every fresh day mixes at least 2 categories (lowest: ${minCats})`);
   const maxKind = Math.max(...freshDays.map((d) => {
     const n = new Map<string, number>();
     for (const q of questionsFor(d)) n.set(familyOf(q.id, q.category), (n.get(familyOf(q.id, q.category)) ?? 0) + 1);
     return Math.max(...n.values());
   }));
-  check(!freshDays.length || maxKind <= 3, `no more than 3 questions of one kind on a fresh day (most: ${maxKind})`);
+  if (process.env.DEBUG_DAYS) for (const d of freshDays) {
+    const qs = questionsFor(d), n = new Map<string, number>();
+    for (const q of qs) n.set(familyOf(q.id, q.category), (n.get(familyOf(q.id, q.category)) ?? 0) + 1);
+    if (Math.max(...n.values()) > 4) console.log("DAY", d, qs.map((q) => `${q.id}[${q.category}]`).join(" "));
+  }
+  check(!freshDays.length || maxKind <= 4, `no more than 4 questions of one kind on a fresh day (most: ${maxKind})`);
 
   console.log(failures ? `\n${failures} failure(s)` : "\nAll daily checks passed");
   process.exit(failures ? 1 : 0);

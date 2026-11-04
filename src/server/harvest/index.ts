@@ -21,6 +21,9 @@ export interface HarvestReport {
 
 const display = (answer: string) => answer.split("|")[0];
 
+/** Templates whose Wikidata answer lists are complete enough to go live without review. */
+const AUTO_APPROVE = new Set(["both-clubs", "club-champions", "national-champions"]);
+
 /**
  * Familiarity data for a fetched answer list: yearly English Wikipedia views per answer (normalized key), so
  * harvested questions get fixed tiers from readership like the hand-written bank (kb/tiers.ts). Answers
@@ -86,10 +89,12 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
         await mutate((db) => {
           db.generatedQuestions[c.id] = {
             id: c.id, template: c.template, params: c.params, category: c.category, difficulty: difficultyFor(count),
-            // Questions that pass the checks are approved straight away (the daily game needs a steady supply);
-            // an admin can still reject them at /admin/questions.
-            text: c.text, answers, status: reason ? "rejected" : "approved", fetchedAt: Date.now(),
-            reviewedAt: Date.now(), reviewedBy: reason ? `auto: ${reason}` : "auto: passed checks", pendingUpdate: null,
+            // Questions that pass the checks are approved straight away (the daily game needs a steady supply) when
+            // their template's Wikidata lists are reliable; award winners and head coaches are often incomplete there
+            // (a correct answer would be rejected), so those still wait for review. Admins can reject any.
+            text: c.text, answers, status: reason ? "rejected" : AUTO_APPROVE.has(c.template) ? "approved" : "pending", fetchedAt: Date.now(),
+            reviewedAt: reason || AUTO_APPROVE.has(c.template) ? Date.now() : null,
+            reviewedBy: reason ? `auto: ${reason}` : AUTO_APPROVE.has(c.template) ? "auto: passed checks" : null, pendingUpdate: null,
           };
         });
         if (!reason) {
@@ -114,14 +119,14 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
         // Fresh readership applies to the live answers at once (tiers only affect answers given from now on);
         // new answers' figures wait in the pending update with them.
         q.familiarity = { ...(q.familiarity ?? {}), ...familiarity };
-        // Wikidata changes (a new winner, a new transfer) are applied straight away, like new questions.
-        if (added.length || removed.length) {
+        // Wikidata changes (a new winner, a new transfer) are applied straight away for reliable templates.
+        if ((added.length || removed.length) && AUTO_APPROVE.has(c.template)) {
           q.answers = answers;
           q.difficulty = difficultyFor(answers.length);
           q.reviewedAt = Date.now();
           q.reviewedBy = `auto: +${added.length} −${removed.length} answers`;
         }
-        q.pendingUpdate = null;
+        q.pendingUpdate = (added.length || removed.length) && !AUTO_APPROVE.has(c.template) ? { answers, added, removed, fetchedAt: Date.now(), familiarity } : null;
       });
       if (added.length || removed.length) report.updated.push(c.id);
       else report.unchanged++;

@@ -65,7 +65,7 @@ export default function AdminQuestionsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Question review</h1>
-          <p className="mt-1 text-muted">Questions built from Wikidata. Those that pass the checks are approved automatically; reject any you don&apos;t want.</p>
+          <p className="mt-1 text-muted">Questions built from Wikidata. &quot;Played for both&quot; and competition-winner questions that pass the checks are approved automatically; award and head-coach questions wait for your review, since Wikidata often misses some of their answers.</p>
           <p className="mt-1 text-sm"><Link href="/admin/tiers" className="text-cyan underline">Rarity tiers of every answer →</Link></p>
         </div>
         <button className="btn-primary" onClick={harvest} disabled={busy}>{busy ? "Fetching from Wikidata…" : "Fetch new questions now"}</button>

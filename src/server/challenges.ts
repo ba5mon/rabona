@@ -69,16 +69,36 @@ function generate(challenges: Challenges, date: string): string[] {
       .slice(0, CANDIDATE_POOL)
       .map((x) => x.q);
   }
+  // Kinds from the reserve are rationed in proportion to what's left, so they all last as long as the pool: with
+  // 460 "played for both", 324 internationals and 46 goalkeepers left, a day gets about 3.9, 2.7 and 0.4 of them
+  // (a fraction becomes a chance, seeded, the same on every server). Hand-picked questions aren't rationed.
+  const left = new Map<string, number>();
+  for (const q of ranked) if (!q.curated) left.set(q.family, (left.get(q.family) ?? 0) + 1);
+  const ration = new Map<string, number>();
+  for (const [family, n] of left) {
+    const expected = (QUESTIONS_PER_DAY * n) / ranked.length;
+    ration.set(family, Math.floor(expected) + (rand() < expected - Math.floor(expected) ? 1 : 0));
+  }
   const picked: PoolQuestion[] = [];
   // Strictest mix first (one per category, two per kind), relaxed only when the pool can't fill the day.
-  for (const [perCategory, perFamily] of [[1, 2], [2, 2], [2, 3], [QUESTIONS_PER_DAY, QUESTIONS_PER_DAY]]) {
+  const passes: [number, number, boolean][] = [[1, 2, true], [2, 2, true], [2, 3, true], [3, 3, true], [4, 4, true]];
+  for (const [perCategory, perFamily, rationed] of passes) {
     for (const q of ranked) {
       if (picked.length === QUESTIONS_PER_DAY) break;
       if (picked.includes(q)) continue;
+      const sameFamily = picked.filter((p) => p.family === q.family).length;
       if (picked.filter((p) => p.category === q.category).length >= perCategory) continue;
-      if (picked.filter((p) => p.family === q.family).length >= perFamily) continue;
+      if (sameFamily >= perFamily) continue;
+      if (rationed && !q.curated && sameFamily >= (ration.get(q.family) ?? 0)) continue;
       picked.push(q);
     }
+  }
+  // Still short (rounding left the rations under seven): take the kind with the fewest so far that day.
+  while (picked.length < QUESTIONS_PER_DAY) {
+    const rest = ranked.filter((q) => !picked.includes(q));
+    if (!rest.length) break;
+    const count = (q: PoolQuestion) => picked.filter((p) => p.family === q.family).length;
+    picked.push(rest.reduce((best, q) => (count(q) < count(best) ? q : best)));
   }
   return picked.sort((a, b) => a.difficulty - b.difficulty).map((q) => q.id);
 }
