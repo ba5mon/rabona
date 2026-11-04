@@ -120,6 +120,12 @@ export async function sendDueReminders(now = Date.now()): Promise<number> {
   running = true;
   try {
     const today = dateKey(now);
+    // Look first without changing anything, so an idle check doesn't trigger a database write.
+    const anyDue = await read((db) => Object.values(db.pushSubs).some((sub) => {
+      const local = localNow(sub.timeZone, now);
+      return local.hour >= sub.hour && sub.lastSentDate !== local.date;
+    }));
+    if (!anyDue) return 0;
     // Pick the due ones and mark them sent in one step, so a slow send can't cause a second reminder.
     const due = await mutate((db) => {
       const out: { k: string; sub: PushSubRec; streak: number }[] = [];

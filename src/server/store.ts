@@ -239,12 +239,57 @@ async function persist(db: DB) {
   await fs.rename(tmp, FILE);
 }
 
+/**
+ * Write-behind saving. The document lives in memory, so a change is visible to every request as soon as
+ * `fn` returns; the copy in the database is brought up to date a moment later, with all changes made in the
+ * meantime folded into one write. Players never wait for the database (or for a sleeping Neon compute to wake).
+ * A failed write is retried; on shutdown (deploys send SIGTERM) pending changes are flushed first.
+ */
+const FLUSH_DELAY_MS = 300;
+const RETRY_MS = 3000;
+type Flush = { dirty: boolean; timer: ReturnType<typeof setTimeout> | null; running: Promise<void> | null; hooked: boolean };
+const F = ((globalThis as { __rabonaFlush?: Flush }).__rabonaFlush ??= { dirty: false, timer: null, running: null, hooked: false });
+
+async function flush(): Promise<void> {
+  F.timer = null;
+  if (F.running) await F.running;
+  if (!F.dirty || !g.__rabonaDb) return;
+  F.dirty = false;
+  const t0 = Date.now();
+  F.running = persist(g.__rabonaDb)
+    .then(() => { const ms = Date.now() - t0; if (ms > 1500) console.warn(`[rabona] slow save: ${ms} ms`); })
+    .catch((e) => {
+      console.error("[rabona] save failed, retrying:", (e as Error).message);
+      F.dirty = true;
+      F.timer ??= setTimeout(flush, RETRY_MS);
+    })
+    .finally(() => { F.running = null; });
+  await F.running;
+}
+
+function scheduleFlush() {
+  F.dirty = true;
+  F.timer ??= setTimeout(flush, FLUSH_DELAY_MS);
+  if (!F.hooked) {
+    F.hooked = true;
+    const onExit = async () => { await flushNow().catch(() => {}); process.exit(0); };
+    process.once("SIGTERM", onExit);
+    process.once("SIGINT", onExit);
+  }
+}
+
+/** Write any pending changes now (shutdown, tests). */
+export async function flushNow(): Promise<void> {
+  if (F.timer) { clearTimeout(F.timer); F.timer = null; }
+  await flush();
+}
+
 /** Serialise all mutations so concurrent requests can't interleave read-modify-write. */
 export function mutate<T>(fn: (db: DB) => T | Promise<T>): Promise<T> {
   const run = async () => {
     const db = await load();
     const out = await fn(db);
-    await persist(db);
+    scheduleFlush();
     return out;
   };
   const p = (g.__rabonaQueue ?? Promise.resolve()).then(run, run);
@@ -257,8 +302,19 @@ export async function read<T>(fn: (db: DB) => T): Promise<T> {
   return fn(await load());
 }
 
-/** For the health check: can we reach the configured storage and write to it? */
+/**
+ * For the health check: can we reach the configured storage and write to it? Render polls this every few
+ * seconds, so a good answer is reused for a few minutes; otherwise the free Neon compute could never sleep.
+ */
+let healthyUntil = 0;
 export async function storageWritable(): Promise<boolean> {
+  if (Date.now() < healthyUntil && !F.dirty) return true;
+  const ok = await checkStorage();
+  if (ok) healthyUntil = Date.now() + 4 * 60_000;
+  return ok;
+}
+
+async function checkStorage(): Promise<boolean> {
   try {
     if (STORAGE === "postgres") {
       await ensureTable();
