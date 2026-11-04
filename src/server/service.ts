@@ -7,7 +7,7 @@ import {
 import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
-import { crowdFor, crowdShare, legacyTiers, scoreFixed, topAnswers } from "./scoring";
+import { crowdFor, crowdShare, scoreFixed, topAnswers } from "./scoring";
 import { isActive } from "./access";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
@@ -80,38 +80,40 @@ function totalFor(play: PlayRec) {
 }
 
 /**
- * Games played before fixed tiers were scored by the crowd, live. On the first request after the upgrade,
- * every such answer gets the tier it had at that moment written into it, so past results, personal bests
- * and leaderboards keep their scores. Runs once per database (db.scoringVersion).
+ * Games played before fixed tiers were scored by the crowd. On the first request after the upgrade, every
+ * past answer is rescored with its fixed tier (including admin corrections made by then), so all results,
+ * personal bests and leaderboards follow the new tiers. After that, tiers are locked into answers as they
+ * are given. Runs once per database (db.scoringVersion).
  */
-const FZ = globalThis as { __rabonaFrozen?: Promise<void> };
-export function freezeLegacyScores(): Promise<void> {
-  FZ.__rabonaFrozen ??= (async () => {
-    if (await read((db) => db.scoringVersion === 2)) return;
+const SCORING_VERSION = 3;
+const RS = globalThis as { __rabonaRescored?: Promise<void> };
+export function rescoreWithFixedTiers(): Promise<void> {
+  RS.__rabonaRescored ??= (async () => {
+    if (await read((db) => db.scoringVersion === SCORING_VERSION)) return;
     await loadChallenges(await read((db) => Object.keys(db.plays)));
     await mutate((db) => {
-      if (db.scoringVersion === 2) return;
+      if (db.scoringVersion === SCORING_VERSION) return;
       const days = Object.keys(db.plays);
+      let answers = 0;
       for (const d of days) {
-        const plays = Object.values(db.plays[d]);
-        const pool = poolPlays(db.plays[d]);
-        questionsFor(d).forEach((q, i) => {
-          const tierFor = legacyTiers(d, i, q, pool);
-          for (const p of plays) {
-            const a = p.answers[i];
-            if (a && a.rarity === undefined) a.rarity = a.key ? tierFor(a.key) : null;
-          }
-        });
+        const qs = questionsFor(d);
+        for (const p of Object.values(db.plays[d])) {
+          p.answers.forEach((a, i) => {
+            if (!a) return;
+            a.rarity = a.key ? scoreFixed(qs[i], a.key, db.tierOverrides).rarity : null;
+            answers++;
+          });
+        }
       }
       touchPlayDays(days);
-      db.scoringVersion = 2;
-      console.log(`[rabona] froze crowd-scored answers on ${days.length} days; fixed tiers from now on`);
+      db.scoringVersion = SCORING_VERSION;
+      console.log(`[rabona] rescored ${answers} answers on ${days.length} days with fixed tiers`);
     });
   })().catch((e) => {
-    FZ.__rabonaFrozen = undefined; // try again on the next request
+    RS.__rabonaRescored = undefined; // try again on the next request
     throw e;
   });
-  return FZ.__rabonaFrozen;
+  return RS.__rabonaRescored;
 }
 
 // ---------------- Streaks ----------------
@@ -165,7 +167,7 @@ async function loadPlayerDates(playerId: string) {
 }
 
 export async function dailyInfo(playerId: string): Promise<DailyInfo> {
-  await freezeLegacyScores();
+  await rescoreWithFixedTiers();
   const player = await ensurePlayer(playerId);
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
@@ -229,7 +231,7 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
 }
 
 export async function submitAnswer(playerId: string, index: number, rawInput: string): Promise<AnswerReveal> {
-  await freezeLegacyScores();
+  await rescoreWithFixedTiers();
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
   const qs = questionsFor(date);
@@ -268,7 +270,7 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
 // ---------------- Results ----------------
 
 export async function results(playerId: string, date: string): Promise<ResultsPayload> {
-  await freezeLegacyScores();
+  await rescoreWithFixedTiers();
   const player = await ensurePlayer(playerId);
   const today = dateKey();
   if (date > today) throw new GameError(404, "That challenge hasn't kicked off yet.");
@@ -345,7 +347,7 @@ const BOARD_ROWS = 100;
 export async function leaderboard(
   playerId: string, period: Period, friendsOnly: boolean,
 ): Promise<{ rows: LeaderboardRow[]; range: string; you: LeaderboardRow | null; totalPlayers: number }> {
-  await freezeLegacyScores();
+  await rescoreWithFixedTiers();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadChallenges(await read((db) => Object.keys(db.plays)));
@@ -399,7 +401,7 @@ export async function leaderboard(
 // ---------------- Profile & friends ----------------
 
 export async function profile(playerId: string): Promise<ProfilePayload> {
-  await freezeLegacyScores();
+  await rescoreWithFixedTiers();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadPlayerDates(playerId);

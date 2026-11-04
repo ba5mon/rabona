@@ -156,7 +156,7 @@ interface DB {
   instagram: InstagramState;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
   tierOverrides: Record<string, Record<string, RarityId>>;
-  /** 2 once games scored by the old crowd system have had their tiers frozen into their answers. */
+  /** 3 once games from the old crowd scoring have been rescored with fixed tiers (service.ts). */
   scoringVersion?: number;
 }
 

@@ -81,10 +81,10 @@ Tiers are relative to the question: an answer is compared with its question's mo
 to a question's least familiar answers (up to 8% of them, at most 3) when they are also that obscure.
 Wrong answers score 0.
 
-A daily answer's tier is saved with it when submitted, so tier corrections never change past scores. Games
-played under the old crowd-based scoring were frozen with the tiers they had at the upgrade
-(`freezeLegacyScores` in `src/server/service.ts`). Results still show what share of players gave each
-answer, for interest only. Re-run `npm run kb:familiarity` every few months.
+A daily answer's tier is saved with it when submitted, so later tier corrections never change scores.
+Games played under the old crowd-based scoring were rescored once with the fixed tiers at the upgrade
+(`rescoreWithFixedTiers` in `src/server/service.ts`), so every result and table follows the new tiers.
+Results still show what share of players gave each answer, for interest only. Re-run `npm run kb:familiarity` every few months.
 
 ### Adding questions
 

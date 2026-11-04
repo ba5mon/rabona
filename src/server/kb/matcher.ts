@@ -14,7 +14,6 @@ interface KeyHit { answer: number; prio: Prio }
 export interface CompiledAnswer {
   key: string; // stable id for counting (normalized canonical)
   display: string;
-  weight: number; // list-position popularity (legacy crowd scoring of old games)
   tier: RarityId; // fixed rarity tier (tiers.ts); admin corrections are applied on top at scoring time
   views: number | null; // yearly English Wikipedia views behind the tier, when measured
   tierSource: TierSource;
@@ -74,7 +73,7 @@ export function compile(def: QuestionDef): CompiledQuestion {
     const [display, ...inline] = raw.split("|").map((s) => s.trim());
     const key = normalize(display);
     // Zipf-like popularity by list position.
-    answers.push({ key, display, weight: 1 / Math.pow(i + 1, 1.15), tier: "common", views: null, tierSource: "list" });
+    answers.push({ key, display, tier: "common", views: null, tierSource: "list" });
     add(key, { answer: i, prio: Prio.Canonical });
     const aliases = [...inline, ...(GLOBAL_BY_KEY.get(key) ?? [])];
     for (const a of aliases) add(normalize(a), { answer: i, prio: Prio.Alias });
