@@ -2,18 +2,18 @@ import "server-only";
 import { q } from "../types";
 
 export const players = [
-  q("pl-gk-scored", "players", 3, "Name a goalkeeper who has scored a goal in a competitive senior match.", [
+  q("pl-gk-scored", "players", 3, "Which goalkeeper has scored a goal in a competitive senior match?", [
     "Rogério Ceni|Rogerio Ceni|Ceni", "José Luis Chilavert|Chilavert|Jose Luis Chilavert", "Alisson Becker|Alisson",
     "Peter Schmeichel", "René Higuita|Higuita|Rene Higuita", "Jorge Campos|Campos", "Hans-Jörg Butt|Butt|Hans Jorg Butt",
     "Tim Howard|Howard", "Paul Robinson", "Asmir Begović|Begovic|Asmir Begovic", "Ivan Provedel|Provedel",
     "Vincent Enyeama|Enyeama", "Jimmy Glass", "Brad Friedel|Friedel", "Jens Lehmann|Lehmann",
     "Pat Jennings|Jennings", "Peter Shilton|Shilton", "Edwin van der Sar|Van der Sar", "Sinan Bolat|Bolat",
   ]),
-  q("pl-england-centurions", "players", 2, "Name a man who has won 100 or more caps for England.", [
+  q("pl-england-centurions", "players", 2, "Who has won 100 or more caps for the England men's team?", [
     "Wayne Rooney", "David Beckham", "Steven Gerrard", "Harry Kane", "Peter Shilton|Shilton", "Frank Lampard",
     "Bobby Moore|Moore", "Ashley Cole", "Bobby Charlton", "Billy Wright",
   ]),
-  q("pl-wc-final-scorers", "players", 3, "Name a player who scored in a men's World Cup final (1930–2022; shootouts excluded).", [
+  q("pl-wc-final-scorers", "players", 3, "Who has scored in a men's World Cup final? (1930–2022, shootouts excluded)", [
     "Lionel Messi", "Kylian Mbappé", "Zinedine Zidane", "Pelé", "Geoff Hurst|Hurst|Sir Geoff Hurst", "Mario Götze",
     "Andrés Iniesta", "Ronaldo", "Ángel Di María", "Paul Pogba", "Antoine Griezmann", "Ivan Perišić|Perisic|Ivan Perisic",
     "Mario Mandžukić|Mandzukic|Mario Mandzukic", "Marco Materazzi", "Emmanuel Petit|Petit", "Mario Kempes", "Paolo Rossi",
@@ -30,14 +30,14 @@ export const players = [
     "Pablo Dorado|Dorado", "Pedro Cea|Cea", "Santos Iriarte|Iriarte", "Héctor Castro|Hector Castro",
     "Carlos Peucelle|Peucelle", "Guillermo Stábile|Stabile|Guillermo Stabile",
   ]),
-  q("pl-ucl-two-clubs", "players", 3, "Name a player who won the European Cup / Champions League with two or more different clubs.", [
+  q("pl-ucl-two-clubs", "players", 3, "Who has won the European Cup / Champions League with two or more different clubs?", [
     "Cristiano Ronaldo", "Clarence Seedorf", "Samuel Eto'o", "Toni Kroos", "Xabi Alonso", "Gerard Piqué",
     "Achraf Hakimi", "Mateo Kovačić", "Owen Hargreaves|Hargreaves", "Marcel Desailly|Desailly",
     "Didier Deschamps|Deschamps", "Frank Rijkaard|Rijkaard", "Ronald Koeman|Koeman", "Paulo Sousa",
     "Christian Panucci|Panucci", "Dejan Savićević|Savicevic|Dejan Savicevic", "Vladimir Jugović|Jugovic|Vladimir Jugovic",
     "Miodrag Belodedici|Belodedici",
   ]),
-  q("pl-france-wc-winners", "players", 2, "Name a player in France's World Cup-winning squad of 1998 or 2018.", [
+  q("pl-france-wc-winners", "players", 2, "France won the World Cup in 1998 and 2018. Give us a player from either squad.", [
     "Zinedine Zidane", "Kylian Mbappé", "Antoine Griezmann", "Thierry Henry", "Paul Pogba", "N'Golo Kanté",
     "Hugo Lloris", "Fabien Barthez|Barthez", "Didier Deschamps|Deschamps", "Raphaël Varane", "Olivier Giroud|Giroud",
     "Lilian Thuram|Thuram", "Marcel Desailly|Desailly", "David Trezeguet|Trezeguet", "Patrick Vieira|Vieira",
@@ -51,7 +51,7 @@ export const players = [
     "Bernard Lama|Lama", "Lionel Charbonnier|Charbonnier", "Vincent Candela|Candela", "Alain Boghossian|Boghossian",
     "Bernard Diomède|Diomede|Bernard Diomede",
   ]),
-  q("pl-argentina-2022", "players", 2, "Name a player in Argentina's 2022 World Cup-winning squad.", [
+  q("pl-argentina-2022", "players", 2, "Who was in Argentina's 2022 World Cup-winning squad?", [
     "Lionel Messi", "Ángel Di María", "Emiliano Martínez", "Julián Álvarez", "Lautaro Martínez", "Enzo Fernández",
     "Alexis Mac Allister", "Rodrigo De Paul", "Paulo Dybala", "Nicolás Otamendi|Otamendi|Nicolas Otamendi",
     "Cristian Romero|Cuti Romero|Romero", "Lisandro Martínez", "Nahuel Molina|Molina", "Leandro Paredes|Paredes",
@@ -60,14 +60,14 @@ export const players = [
     "Exequiel Palacios|Palacios", "Alejandro Gómez|Papu Gomez|Papu Gómez|Alejandro Gomez", "Thiago Almada|Almada",
     "Ángel Correa|Angel Correa", "Franco Armani|Armani", "Gerónimo Rulli|Rulli|Geronimo Rulli",
   ]),
-  q("pl-spain-2010", "players", 2, "Name a player in Spain's 2010 World Cup-winning squad.", [
+  q("pl-spain-2010", "players", 2, "Spain, world champions in 2010: who was in the squad?", [
     "Andrés Iniesta", "Xavi", "Iker Casillas", "Sergio Ramos", "David Villa", "Fernando Torres", "Carles Puyol",
     "Gerard Piqué", "Xabi Alonso", "Sergio Busquets", "Cesc Fàbregas", "David Silva|Silva", "Pedro",
     "Jesús Navas|Navas|Jesus Navas", "Joan Capdevila|Capdevila", "Álvaro Arbeloa", "Víctor Valdés|Valdes|Victor Valdes",
     "Pepe Reina|Reina|José Reina", "Raúl Albiol|Albiol|Raul Albiol", "Carlos Marchena|Marchena", "Javi Martínez|Javi Martinez",
     "Fernando Llorente|Llorente", "Juan Mata",
   ]),
-  q("pl-germany-2014", "players", 2, "Name a player in Germany's 2014 World Cup-winning squad.", [
+  q("pl-germany-2014", "players", 2, "Who was in Germany's 2014 World Cup-winning squad?", [
     "Thomas Müller", "Manuel Neuer", "Mario Götze", "Miroslav Klose", "Toni Kroos", "Philipp Lahm",
     "Bastian Schweinsteiger", "Mesut Özil", "Mats Hummels", "Jérôme Boateng", "Sami Khedira|Khedira",
     "André Schürrle|Schurrle|Andre Schurrle", "Lukas Podolski|Podolski|Poldi", "Per Mertesacker|Mertesacker",
@@ -75,7 +75,7 @@ export const players = [
     "Matthias Ginter|Ginter", "Kevin Großkreutz|Grosskreutz|Kevin Grosskreutz", "Erik Durm|Durm",
     "Shkodran Mustafi|Mustafi", "Roman Weidenfeller|Weidenfeller", "Ron-Robert Zieler|Zieler",
   ]),
-  q("pl-italy-2006", "players", 2, "Name a player in Italy's 2006 World Cup-winning squad.", [
+  q("pl-italy-2006", "players", 2, "Italy, 2006 world champions: give us a player from the squad.", [
     "Gianluigi Buffon", "Fabio Cannavaro", "Andrea Pirlo", "Francesco Totti", "Alessandro Del Piero",
     "Gennaro Gattuso", "Marco Materazzi", "Fabio Grosso|Grosso", "Luca Toni|Toni", "Alessandro Nesta|Nesta",
     "Gianluca Zambrotta|Zambrotta", "Daniele De Rossi|De Rossi", "Filippo Inzaghi", "Mauro Camoranesi|Camoranesi",
@@ -83,21 +83,21 @@ export const players = [
     "Massimo Oddo|Oddo", "Simone Barone|Barone", "Cristian Zaccardo|Zaccardo", "Angelo Peruzzi|Peruzzi",
     "Marco Amelia|Amelia",
   ]),
-  q("pl-brazil-2002", "players", 2, "Name a player in Brazil's 2002 World Cup-winning squad.", [
+  q("pl-brazil-2002", "players", 2, "Who was in Brazil's 2002 World Cup-winning squad?", [
     "Ronaldo", "Ronaldinho", "Rivaldo", "Roberto Carlos", "Cafu", "Kaká", "Lúcio|Lucio", "Gilberto Silva",
     "Marcos|Marcos Roberto Silveira Reis", "Rogério Ceni|Rogerio Ceni|Ceni", "Dida", "Roque Júnior|Roque Junior",
     "Edmílson|Edmilson", "Kléberson|Kleberson", "Denílson|Denilson", "Edílson|Edilson", "Juninho Paulista",
     "Belletti|Juliano Belletti", "Júnior|Junior", "Anderson Polga|Polga", "Luizão|Luizao", "Vampeta",
     "Ricardinho",
   ]),
-  q("pl-england-1966", "players", 3, "Name a player in England's 1966 World Cup-winning squad.", [
+  q("pl-england-1966", "players", 3, "1966 and all that: who was in England's World Cup-winning squad?", [
     "Bobby Moore|Moore", "Geoff Hurst|Hurst|Sir Geoff Hurst", "Bobby Charlton", "Gordon Banks|Banks",
     "Jack Charlton", "Nobby Stiles|Stiles", "Martin Peters|Peters", "Alan Ball|Ball", "Roger Hunt|Hunt",
     "Jimmy Greaves|Greaves", "George Cohen|Cohen", "Ray Wilson", "Jimmy Armfield|Armfield", "Peter Bonetti|Bonetti",
     "Ron Springett|Springett", "Gerry Byrne", "Ian Callaghan|Callaghan", "John Connelly|Connelly",
     "George Eastham|Eastham", "Ron Flowers|Flowers", "Norman Hunter|Hunter", "Terry Paine|Paine",
   ]),
-  q("pl-leicester-1516", "players", 2, "Name a player who played for Leicester City in their 2015–16 title-winning Premier League season.", [
+  q("pl-leicester-1516", "players", 2, "Leicester City, 2015–16 Premier League champions: who played for them that season?", [
     "Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Kasper Schmeichel", "Wes Morgan|Morgan",
     "Danny Drinkwater|Drinkwater", "Marc Albrighton|Albrighton", "Robert Huth|Huth", "Shinji Okazaki|Okazaki",
     "Christian Fuchs|Fuchs", "Danny Simpson|Simpson", "Leonardo Ulloa|Ulloa", "Andy King", "Jeffrey Schlupp|Schlupp",
@@ -105,21 +105,21 @@ export const players = [
     "Nathan Dyer|Dyer", "Andrej Kramarić|Kramaric|Andrej Kramaric", "Ritchie De Laet|De Laet",
     "Yohan Benalouane|Benalouane", "Mark Schwarzer|Schwarzer", "Nampalys Mendy",
   ]),
-  q("pl-invincibles", "players", 2, "Name a player who appeared for Arsenal in the unbeaten 2003–04 Premier League season.", [
+  q("pl-invincibles", "players", 2, "Arsenal's Invincibles: who appeared in the unbeaten 2003–04 Premier League season?", [
     "Thierry Henry", "Dennis Bergkamp", "Patrick Vieira|Vieira", "Robert Pires|Pires|Robert Pirès", "Sol Campbell|Campbell",
     "Ashley Cole", "Jens Lehmann|Lehmann", "Freddie Ljungberg|Ljungberg", "Kolo Touré", "Lauren",
     "Gilberto Silva|Gilberto", "Ray Parlour|Parlour", "Edu", "José Antonio Reyes|Reyes|Jose Antonio Reyes",
     "Sylvain Wiltord|Wiltord", "Nwankwo Kanu|Kanu", "Martin Keown|Keown", "Gaël Clichy|Clichy|Gael Clichy",
     "Pascal Cygan|Cygan", "Jérémie Aliadière|Aliadiere|Jeremie Aliadiere", "David Bentley|Bentley",
   ]),
-  q("pl-wc-captains", "players", 3, "Name a captain who lifted the men's World Cup (1930–2022).", [
+  q("pl-wc-captains", "players", 3, "Which captain has lifted the men's World Cup? (1930–2022)", [
     "Lionel Messi", "Diego Maradona", "Franz Beckenbauer", "Bobby Moore|Moore", "Cafu", "Iker Casillas",
     "Fabio Cannavaro", "Hugo Lloris", "Philipp Lahm", "Didier Deschamps|Deschamps", "Lothar Matthäus",
     "Dunga", "Carlos Alberto|Carlos Alberto Torres", "Dino Zoff|Zoff", "Daniel Passarella|Passarella",
     "Hilderaldo Bellini|Bellini", "Mauro Ramos|Mauro", "Fritz Walter", "Obdulio Varela|Varela",
     "Giuseppe Meazza|Meazza", "Gianpiero Combi|Combi", "José Nasazzi|Nasazzi|Jose Nasazzi",
   ]),
-  q("pl-wc-winning-gk", "players", 3, "Name the first-choice goalkeeper of a men's World Cup-winning team (1930–2022).", [
+  q("pl-wc-winning-gk", "players", 3, "Who was the first-choice goalkeeper of a men's World Cup-winning team? (1930–2022)", [
     "Emiliano Martínez", "Iker Casillas", "Gianluigi Buffon", "Manuel Neuer", "Hugo Lloris", "Fabien Barthez|Barthez",
     "Gordon Banks|Banks", "Dino Zoff|Zoff", "Sepp Maier|Maier", "Marcos|Marcos Roberto Silveira Reis",
     "Cláudio Taffarel|Taffarel|Claudio Taffarel", "Bodo Illgner|Illgner", "Nery Pumpido|Pumpido",
@@ -127,17 +127,17 @@ export const players = [
     "Toni Turek|Turek", "Roque Máspoli|Maspoli|Roque Maspoli", "Aldo Olivieri|Olivieri",
     "Gianpiero Combi|Combi", "Enrique Ballestrero|Ballestrero",
   ]),
-  q("pl-libertadores-ucl", "players", 3, "Name a player who has won both the Copa Libertadores and the European Cup / Champions League.", [
+  q("pl-libertadores-ucl", "players", 3, "Who has won both the Copa Libertadores and the European Cup / Champions League?", [
     "Neymar", "Ronaldinho", "Cafu", "Carlos Tevez|Tevez", "Marcelo|Marcelo Vieira", "Dida", "Danilo",
     "Walter Samuel|Samuel", "Roque Júnior|Roque Junior", "David Luiz",
   ]),
-  q("pl-argentine-ucl", "players", 3, "Name an Argentine-born player who has won the European Cup / Champions League.", [
+  q("pl-argentine-ucl", "players", 3, "Which Argentine-born player has won the European Cup / Champions League?", [
     "Lionel Messi", "Ángel Di María", "Alfredo Di Stéfano", "Javier Zanetti|Zanetti|Pupi", "Diego Milito|Milito|Il Principe",
     "Esteban Cambiasso|Cambiasso", "Javier Mascherano|Mascherano", "Carlos Tevez|Tevez", "Julián Álvarez",
     "Walter Samuel|Samuel", "Fernando Redondo|Redondo", "Santiago Solari|Solari", "Héctor Rial|Rial|Hector Rial",
     "Rogelio Domínguez|Rogelio Dominguez",
   ]),
-  q("pl-five-ucl", "players", 3, "Name a player who has won the European Cup / Champions League five or more times.", [
+  q("pl-five-ucl", "players", 3, "Five or more European Cups / Champions Leagues: who has won that many?", [
     "Cristiano Ronaldo", "Luka Modrić", "Toni Kroos", "Karim Benzema", "Dani Carvajal|Carvajal", "Nacho|Nacho Fernández|Nacho Fernandez",
     "Marcelo|Marcelo Vieira", "Gareth Bale", "Casemiro", "Isco", "Lucas Vázquez|Lucas Vazquez", "Paolo Maldini",
     "Alessandro Costacurta|Costacurta|Billy Costacurta", "Alfredo Di Stéfano", "Paco Gento|Gento|Francisco Gento",

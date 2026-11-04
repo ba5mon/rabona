@@ -92,7 +92,9 @@ Results still show what share of players gave each answer, for interest only. Re
 
 Add a `q(id, category, difficulty, text, answers)` entry. List answers most popular first, as
 `"Canonical|alias|alias"`. Bound time-sensitive questions ("up to 2025") so the answer set stays
-correct. Then run `npm run check:kb`.
+correct. Vary the wording ("Which club…?", "Who has…?", "…: pick one."): questions don't all start with
+"Name a". Add the question's kind (person, club, nation, stadium…) to `scripts/kinds.json`, run
+`npm run kb:familiarity -- <id>` for its tiers, then `npm run check:kb`.
 
 ## Moving to Supabase
 
@@ -105,7 +107,7 @@ correct. Then run `npm run check:kb`.
 
 ## Question harvesting (Wikidata)
 
-`src/server/harvest/` builds new "Name a…" questions from Wikidata (CC0): players who played for two
+`src/server/harvest/` builds new questions from Wikidata (CC0): players who played for two
 clubs, award winners, competition champions and club head coaches. Answer lists come ordered by fame
 (Wikipedia language editions) with aliases for matching; lists with too few or too many answers are
 skipped. Nothing goes live automatically: new questions and changed answers wait at `/admin/questions`

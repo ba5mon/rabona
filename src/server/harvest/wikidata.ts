@@ -3,7 +3,7 @@ import type { Category } from "@/lib/shared";
 import { normalize } from "../kb/normalize";
 
 /**
- * Question templates over Wikidata (CC0). Each template + parameters gives one "Name a…" question with
+ * Question templates over Wikidata (CC0). Each template + parameters gives one open question ("Which club…?") with
  * its full answer list, most famous first (by number of Wikipedia language editions), plus aliases
  * (alternative names and other-language spellings) for answer matching.
  *
@@ -27,6 +27,8 @@ const AWARDS: Record<string, string> = {
   Q166177: "Ballon d'Or", Q28156245: "The Best FIFA Men's Player award", Q182529: "FIFA World Player of the Year award",
   Q233454: "European Golden Shoe", Q794775: "Premier League Golden Boot",
 };
+/** "the Premier League" but "La Liga", "Serie A", "Ligue 1". */
+const the = (name: string) => (/^(La Liga|Serie A|Ligue 1)$/.test(name) ? name : `the ${name}`);
 const PAIR_CLUBS = Object.keys(CLUBS).slice(0, 16); // both-clubs pairs among the biggest 16 (120 pairs)
 
 export interface Candidate {
@@ -55,28 +57,28 @@ export function allCandidates(): Candidate[] {
     const [a, b] = [PAIR_CLUBS[i], PAIR_CLUBS[j]];
     both.push({
       id: `wd-both-${a}-${b}`, template: "both-clubs", params: [a, b], category: "players", min: 6, max: 150,
-      text: `Name a player who has played for both ${CLUBS[a]} and ${CLUBS[b]}.`,
+      text: `Who has played for both ${CLUBS[a]} and ${CLUBS[b]}?`,
       query: `${SELECT} WHERE { ?x wdt:P54 wd:${a}, wd:${b} ; wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl . ${LABELS} } GROUP BY ?x ?xLabel ?sl`,
     });
   }
   const awards = Object.entries(AWARDS).map(([q, name]): Candidate => ({
     id: `wd-award-${q}`, template: "award", params: [q], category: "awards", min: 6, max: 200,
-    text: `Name a winner of the ${name}.`,
+    text: `Who has won the ${name}?`,
     query: `${SELECT} WHERE { ?x wdt:P166 wd:${q} ; wikibase:sitelinks ?sl . ${LABELS} } GROUP BY ?x ?xLabel ?sl`,
   }));
   const champions = Object.entries(CLUB_COMPETITIONS).map(([q, name]): Candidate => ({
     id: `wd-champions-${q}`, template: "club-champions", params: [q], category: "competitions", min: 5, max: 120, sortByCount: true,
-    text: `Name a club that has won the ${name}.`,
+    text: `Which club has won ${the(name)}?`,
     query: `${SELECT} (COUNT(DISTINCT ?season) AS ?n) WHERE { ?season wdt:P3450 wd:${q} ; wdt:P1346 ?x . ?x wikibase:sitelinks ?sl . ${LABELS} } GROUP BY ?x ?xLabel ?sl`,
   }));
   const nations = Object.entries(NATIONAL_COMPETITIONS).map(([q, name]): Candidate => ({
     id: `wd-nations-${q}`, template: "national-champions", params: [q], category: "international", min: 4, max: 60, sortByCount: true,
-    text: `Name a country that has won the ${name}.`,
+    text: `Which country has won the ${name}?`,
     query: `${SELECT} (COUNT(DISTINCT ?edition) AS ?n) WHERE { ?edition wdt:P3450 wd:${q} ; wdt:P1346 ?x . ?x wikibase:sitelinks ?sl . ${LABELS} } GROUP BY ?x ?xLabel ?sl`,
   }));
   const managers = Object.entries(CLUBS).map(([q, name]): Candidate => ({
     id: `wd-managers-${q}`, template: "club-managers", params: [q], category: "managers", min: 8, max: 90,
-    text: `Name someone who has been head coach of ${name} (including caretaker spells).`,
+    text: `Who has been head coach of ${name}? Caretaker spells count.`,
     query: `${SELECT} WHERE { wd:${q} p:P286 ?st . ?st ps:P286 ?x . ?x wikibase:sitelinks ?sl . ${LABELS} } GROUP BY ?x ?xLabel ?sl`,
   }));
   // Interleave so each run gets a mix of templates.

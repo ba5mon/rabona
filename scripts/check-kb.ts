@@ -4,6 +4,8 @@ import { rotationFor as questionsFor, addDays, dateKey } from "../src/server/dai
 import { scoreFixed } from "../src/server/scoring";
 import { normalize } from "../src/server/kb/normalize";
 import { TIER_OVERRIDES } from "../src/server/kb/tier-overrides";
+import { answerKind } from "../src/server/kb/kinds";
+import KINDS from "./kinds.json";
 import { RARITY_TIERS } from "../src/lib/shared";
 
 let failures = 0;
@@ -86,6 +88,15 @@ for (const [qid, fixes] of Object.entries(TIER_OVERRIDES)) {
   for (const name of Object.keys(fixes)) {
     if (!q.answers.some((a) => a.key === normalize(name))) { console.log("TIER OVERRIDE for unknown answer", qid, name); failures++; }
   }
+}
+// What each question asks for (person, club, country…) decides which Wikipedia articles the familiarity script
+// looks for. A rewording must not change it; a new question needs its kind added to scripts/kinds.json.
+for (const q of COMPILED.values()) {
+  const want = (KINDS as Record<string, string>)[q.id];
+  const got = answerKind(q.text);
+  if (q.id.startsWith("wd-")) continue; // harvested: measured through Wikidata, not by kind
+  if (!want) { console.log(`KIND? ${q.id} is "${got}": add it to scripts/kinds.json if right`); failures++; }
+  else if (want !== got) { console.log(`KIND CHANGED ${q.id}: ${want} → ${got} ("${q.text}")`); failures++; }
 }
 for (const [t, n] of Object.entries(tierCount)) if (!n) { console.log("UNUSED TIER", t); failures++; }
 console.log("Tiers:", Object.entries(tierCount).map(([t, n]) => `${t} ${n}`).join(" · "));
