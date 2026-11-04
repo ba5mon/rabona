@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api, useApi } from "@/lib/api";
-import { CATEGORY_LABELS, type Category } from "@/lib/shared";
+import { CATEGORY_LABELS, RARITY_TIERS, TIER_BY_ID, type Category, type RarityId } from "@/lib/shared";
 
 interface GenQ {
   id: string;
@@ -15,6 +15,8 @@ interface GenQ {
   fetchedAt: number;
   reviewedBy: string | null;
   pendingUpdate: { answers: string[]; added: string[]; removed: string[] } | null;
+  tiers: RarityId[]; // fixed tier each answer would get, in list order
+  measured: number; // answers with Wikipedia readership data
 }
 interface Report { created: string[]; updated: string[]; unchanged: number; skipped: { id: string; reason: string }[]; failed: { id: string; error: string }[] }
 
@@ -146,16 +148,26 @@ function QuestionCard({ q, onDone }: { q: GenQ; onDone: () => void }) {
       )}
 
       <p className="mt-4 text-sm leading-relaxed text-muted">
-        <span className="text-dim">Accepted answers, most famous first: </span>
+        <span className="text-dim">Accepted answers, most famous first, coloured by rarity tier: </span>
         {(all ? names : names.slice(0, 25)).map(([name, ...aliases], i) => (
           <span key={i}>
             {i > 0 && " · "}
-            <span className="text-chalk">{name}</span>
+            <span style={{ color: TIER_BY_ID[q.tiers[i]]?.color }} title={TIER_BY_ID[q.tiers[i]]?.label}>{name}</span>
             {all && aliases.length > 0 && <span className="text-dim"> ({aliases.join(", ")})</span>}
           </span>
         ))}
         {names.length > 25 && !all && <span className="text-dim"> … +{names.length - 25} more</span>}
         <button className="ml-2 underline hover:text-chalk" onClick={() => setAll((v) => !v)}>{all ? "Show less" : "Show all with aliases"}</button>
+      </p>
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-dim">
+        {RARITY_TIERS.map((t) => {
+          const n = q.tiers.filter((x) => x === t.id).length;
+          return n ? <span key={t.id} style={{ color: t.color }}>{t.label} <span className="scoreboard">{n}</span></span> : null;
+        })}
+        <span>
+          · Wikipedia readership for <span className="scoreboard">{q.measured}</span>/<span className="scoreboard">{q.answers.length}</span>
+          {q.measured < q.answers.length && " (the rest go by list order)"}. Adjust tiers after approval at <Link href="/admin/tiers" className="underline">Rarity tiers</Link>.
+        </span>
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">

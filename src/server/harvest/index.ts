@@ -1,10 +1,12 @@
 import "server-only";
 import { normalize } from "../kb/normalize";
 import { syncGenerated } from "../kb/generated";
-import { COMPILED } from "../kb/matcher";
+import { COMPILED, compile } from "../kb/matcher";
+import type { Category, RarityId } from "@/lib/shared";
 import { GameError } from "../service";
 import { mutate, read, type GeneratedQuestionRec } from "../store";
-import { allCandidates, difficultyFor, fetchAnswers } from "./wikidata";
+import { viewsFor } from "../kb/pageviews";
+import { allCandidates, difficultyFor, fetchAnswers, type Fetched } from "./wikidata";
 
 /** How often an approved question is re-checked against Wikidata for new answers (e.g. a new winner). */
 const REFRESH_AFTER_MS = 30 * 86_400_000;
@@ -18,6 +20,21 @@ export interface HarvestReport {
 }
 
 const display = (answer: string) => answer.split("|")[0];
+
+/**
+ * Familiarity data for a fetched answer list: yearly English Wikipedia views per answer (normalized key), so
+ * harvested questions get fixed tiers from readership like the hand-written bank (kb/tiers.ts). Answers
+ * without an article, or whose views can't be fetched, fall back to their place in the list.
+ */
+async function measure(f: Fetched): Promise<Record<string, number>> {
+  const views = await viewsFor(Object.values(f.titles));
+  const out: Record<string, number> = {};
+  for (const [key, title] of Object.entries(f.titles)) {
+    const v = views.get(title);
+    if (v) out[key] = v;
+  }
+  return out;
+}
 
 /**
  * Does this answer list mostly repeat a question already in the bank? (e.g. a Ballon d'Or list when a
@@ -47,13 +64,16 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
   const existing = await read((db) => ({ ...db.generatedQuestions }));
   const candidates = allCandidates();
   const fresh = candidates.filter((c) => !existing[c.id] && !COMPILED.has(c.id)).slice(0, limitNew);
+  // Approved questions are re-checked monthly, and straight away if they were harvested before readership was
+  // measured (no familiarity data yet).
   const due = candidates
-    .filter((c) => existing[c.id]?.status === "approved" && Date.now() - existing[c.id].fetchedAt > REFRESH_AFTER_MS)
+    .filter((c) => existing[c.id]?.status === "approved" && (!existing[c.id].familiarity || Date.now() - existing[c.id].fetchedAt > REFRESH_AFTER_MS))
     .slice(0, limitRefresh);
 
   for (const c of [...fresh, ...due]) {
     try {
-      const { answers, count } = await fetchAnswers(c);
+      const fetched = await fetchAnswers(c);
+      const { answers, count } = fetched;
       const prev = existing[c.id];
       if (!prev) {
         // Out of range: remember it as rejected so later runs move on to other candidates.
@@ -70,6 +90,11 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
             reviewedAt: reason ? Date.now() : null, reviewedBy: reason ? `auto: ${reason}` : null, pendingUpdate: null,
           };
         });
+        if (!reason) {
+          // Readership only for questions that will be reviewed: it takes a request per answer.
+          const familiarity = await measure(fetched);
+          await mutate((db) => { if (db.generatedQuestions[c.id]) db.generatedQuestions[c.id].familiarity = familiarity; });
+        }
         if (reason) report.skipped.push({ id: c.id, reason });
         else report.created.push(c.id);
         continue;
@@ -79,11 +104,15 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
       const after = new Map(answers.map((a) => [normalize(display(a)), display(a)]));
       const added = [...after].filter(([k]) => !before.has(k)).map(([, v]) => v);
       const removed = [...before].filter(([k]) => !after.has(k)).map(([, v]) => v);
+      const familiarity = await measure(fetched);
       await mutate((db) => {
         const q = db.generatedQuestions[c.id];
         if (!q) return;
         q.fetchedAt = Date.now();
-        q.pendingUpdate = added.length || removed.length ? { answers, added, removed, fetchedAt: Date.now() } : null;
+        // Fresh readership applies to the live answers at once (tiers only affect answers given from now on);
+        // new answers' figures wait in the pending update with them.
+        q.familiarity = { ...(q.familiarity ?? {}), ...familiarity };
+        q.pendingUpdate = added.length || removed.length ? { answers, added, removed, fetchedAt: Date.now(), familiarity } : null;
       });
       if (added.length || removed.length) report.updated.push(c.id);
       else report.unchanged++;
@@ -120,6 +149,7 @@ export async function reviewQuestion(
       if (action === "approve-update") {
         q.answers = q.pendingUpdate.answers;
         q.difficulty = difficultyFor(q.answers.length);
+        if (q.pendingUpdate.familiarity) q.familiarity = q.pendingUpdate.familiarity;
       }
       q.pendingUpdate = null;
     }
@@ -129,11 +159,18 @@ export async function reviewQuestion(
   });
 }
 
-export async function listGenerated(): Promise<GeneratedQuestionRec[]> {
-  return read((db) =>
+export type ListedQuestion = GeneratedQuestionRec & { tiers: RarityId[]; measured: number };
+
+/** Generated questions for review, each with the fixed tier its answers would get (in list order). */
+export async function listGenerated(): Promise<ListedQuestion[]> {
+  const qs = await read((db) =>
     Object.values(db.generatedQuestions).sort((a, b) =>
       // Needs-review first, then newest.
       Number(!(a.status === "pending" || a.pendingUpdate)) - Number(!(b.status === "pending" || b.pendingUpdate)) || b.fetchedAt - a.fetchedAt,
     ),
   );
+  return qs.map((q) => {
+    const compiled = compile({ id: q.id, category: q.category as Category, difficulty: q.difficulty, text: q.text, answers: q.answers, views: q.familiarity });
+    return { ...q, tiers: compiled.answers.map((a) => a.tier), measured: compiled.answers.filter((a) => a.views !== null).length };
+  });
 }

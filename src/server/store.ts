@@ -116,7 +116,9 @@ export interface GeneratedQuestionRec {
   fetchedAt: number;
   reviewedAt: number | null;
   reviewedBy: string | null;
-  pendingUpdate: { answers: string[]; added: string[]; removed: string[]; fetchedAt: number } | null;
+  pendingUpdate: { answers: string[]; added: string[]; removed: string[]; fetchedAt: number; familiarity?: Record<string, number> } | null;
+  /** Yearly English Wikipedia views per answer (normalized key), measured at harvest; drives fixed tiers. */
+  familiarity?: Record<string, number>;
 }
 
 /** A browser/phone that opted in to the daily reminder (Web Push), keyed by a hash of its endpoint. */

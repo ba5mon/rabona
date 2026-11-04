@@ -9,7 +9,7 @@ import { TIER_OVERRIDES } from "./tier-overrides";
  * every day, from three sources:
  *
  * 1. Familiarity data: how often the answer's English Wikipedia article is read (median month over the last
- *    year, from scripts/familiarity.ts → familiarity.json). Football fans think first of what they read about.
+ *    year, from scripts/familiarity.ts → familiarity.json; harvested questions are measured when fetched). Football fans think first of what they read about.
  * 2. The curated answer list: each question's answers are ordered by the author (or by Wikidata fame for
  *    harvested questions), most familiar first. The order counts for a fifth of the score, and is all there is
  *    when an answer has no article (nicknames, questions not yet measured).
@@ -48,11 +48,13 @@ const REVIEWED = new Map(Object.entries(TIER_OVERRIDES).map(([q, m]) => [q, new 
 const tierFor = (d: number): RarityId => STEPS.find(([max]) => d <= max)?.[1] ?? "legendary";
 
 /** Tiers for a question's answers, in list order. `answers` are the compiled answers (normalized keys). */
-export function computeTiers(qid: string, answers: { key: string }[]): AnswerTier[] {
+export function computeTiers(qid: string, answers: { key: string }[], measured?: Record<string, number>): AnswerTier[] {
   const n = answers.length;
   if (!n) return [];
-  const data = FAM[qid] ?? {};
-  const views = answers.map((a) => (data[a.key]?.views ?? 0) > 0 ? data[a.key].views : null);
+  // Hand-written questions: familiarity.json. Harvested ones bring their own, measured at harvest time.
+  const data = FAM[qid];
+  const viewsOf = (key: string) => data?.[key]?.views ?? measured?.[key] ?? 0;
+  const views = answers.map((a) => (viewsOf(a.key) > 0 ? viewsOf(a.key) : null));
   const known = views.filter((v): v is number => v !== null);
   const top = known.length ? Math.log10(Math.max(...known)) : 0;
   const byOrder = answers.map((_, i) => top - ZIPF * Math.log10(i + 1));

@@ -90,7 +90,7 @@ export function compile(def: QuestionDef): CompiledQuestion {
     if (set.size === 1) add(s, { answer: [...set][0], prio: Prio.Surname });
   }
 
-  computeTiers(def.id, answers).forEach((t, i) => {
+  computeTiers(def.id, answers, def.views).forEach((t, i) => {
     answers[i].tier = t.tier;
     answers[i].views = t.views;
     answers[i].tierSource = t.source;

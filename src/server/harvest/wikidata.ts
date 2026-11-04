@@ -44,8 +44,9 @@ export interface Candidate {
 const LABELS = `
   OPTIONAL { ?x skos:altLabel ?alt FILTER(lang(?alt) = "en") }
   OPTIONAL { ?x rdfs:label ?ol FILTER(lang(?ol) IN ("es", "pt", "fr", "it", "de", "nl")) }
+  OPTIONAL { ?article schema:about ?x ; schema:isPartOf <https://en.wikipedia.org/> }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }`;
-const SELECT = `SELECT ?x ?xLabel ?sl (GROUP_CONCAT(DISTINCT ?alt; separator="|") AS ?alts) (GROUP_CONCAT(DISTINCT ?ol; separator="|") AS ?other)`;
+const SELECT = `SELECT ?x ?xLabel ?sl (SAMPLE(?article) AS ?enwiki) (GROUP_CONCAT(DISTINCT ?alt; separator="|") AS ?alts) (GROUP_CONCAT(DISTINCT ?ol; separator="|") AS ?other)`;
 
 /** Every question the templates can make, in a stable order that interleaves templates. */
 export function allCandidates(): Candidate[] {
@@ -126,7 +127,19 @@ function cleanName(s: string): string {
 
 const NOISY_ALIAS = /national|nazionale|nationale|selecci[oó]n|sele[cç][aã]o|fu(ß|ss)ball|f[uú]tbol|voetbal|calcio|football|soccer|club de|team of/i;
 
-export interface Fetched { answers: string[]; count: number }
+export interface Fetched {
+  answers: string[];
+  count: number;
+  /** English Wikipedia article of each answer (normalized answer key → title), for familiarity data. */
+  titles: Record<string, string>;
+}
+
+/** "https://en.wikipedia.org/wiki/Lionel_Messi" → "Lionel Messi" */
+function articleTitle(url: string | undefined): string | null {
+  const m = url?.match(/\/wiki\/(.+)$/);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]).replace(/_/g, " "); } catch { return null; }
+}
 
 /** Run a candidate's query and turn the rows into answer strings ("Canonical|alias|…", most famous first). */
 export async function fetchAnswers(c: Candidate): Promise<Fetched> {
@@ -138,6 +151,7 @@ export async function fetchAnswers(c: Candidate): Promise<Fetched> {
       fame: Number(r.sl?.value ?? 0),
       count: Number(r.n?.value ?? 0),
       aliases: [...(r.alts?.value ?? "").split("|"), ...(r.other?.value ?? "").split("|")].map(cleanName),
+      article: articleTitle(r.enwiki?.value),
     }))
     // An item with no English label comes back as its id ("Q12345"): unusable as an answer.
     .filter((x) => x.label && !/^Q\d+$/.test(x.label))
@@ -145,10 +159,12 @@ export async function fetchAnswers(c: Candidate): Promise<Fetched> {
 
   const seen = new Set<string>();
   const answers: string[] = [];
+  const titles: Record<string, string> = {};
   for (const it of items) {
     const key = normalize(it.label);
     if (!key || seen.has(key)) continue; // same name twice (rare): keep the more famous one
     seen.add(key);
+    if (it.article) titles[key] = it.article;
     const aliasKeys = new Set([key]);
     const aliases: string[] = [];
     for (const a of it.aliases) {
@@ -169,7 +185,7 @@ export async function fetchAnswers(c: Candidate): Promise<Fetched> {
     const [label, ...aliases] = a.split("|");
     return [label, ...aliases.filter((x) => uses.get(normalize(x)) === 1)].join("|");
   });
-  return { answers: clean, count: clean.length };
+  return { answers: clean, count: clean.length, titles };
 }
 
 /** Easier when there are many accepted answers. */

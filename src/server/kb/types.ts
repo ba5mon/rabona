@@ -11,6 +11,8 @@ export interface QuestionDef {
    * Format: "Canonical Name|alias|alias". Global aliases are merged in automatically.
    */
   answers: string[];
+  /** Familiarity data (normalized answer key → yearly Wikipedia views) for questions not in familiarity.json. */
+  views?: Record<string, number>;
 }
 
 export const q = (

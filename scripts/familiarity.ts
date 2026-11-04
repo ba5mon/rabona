@@ -15,6 +15,7 @@ import path from "path";
 import { COMPILED } from "../src/server/kb/matcher";
 import { normalize } from "../src/server/kb/normalize";
 import { answerKind, type AnswerKind } from "../src/server/kb/kinds";
+import { monthRange, yearlyViews } from "../src/server/kb/pageviews";
 
 const UA = "RABONA-familiarity/1.0 (https://github.com/ba5mon/rabona; football quiz question bank)";
 const OUT = path.join(process.cwd(), "src/server/kb/familiarity.json");
@@ -108,34 +109,6 @@ async function searchPage(name: string, kind: AnswerKind): Promise<Page | null> 
     ?? fits.find((h) => t(h).startsWith(n)) ?? fits[0] ?? null;
 }
 
-function monthRange(): [string, string] {
-  const now = new Date();
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)); // last day of the previous month
-  const start = new Date(Date.UTC(end.getUTCFullYear() - 1, end.getUTCMonth() + 1, 1));
-  const f = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
-  return [`${f(start)}00`, `${f(end)}00`];
-}
-
-/**
- * Typical yearly views: the median month × 12 (or of the last three months, if higher). A median ignores one-off spikes (a death, a transfer saga,
- * a viral moment) that would otherwise make an answer look far more familiar than it is.
- */
-async function views(title: string, [a, b]: [string, string]): Promise<number> {
-  const t = encodeURIComponent(title.replace(/ /g, "_"));
-  const r = (await getJson(
-    `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${t}/monthly/${a}/${b}`,
-  )) as { items?: { views: number }[] } | null;
-  const months = (r?.items ?? []).map((x) => x.views);
-  if (!months.length) return 0;
-  const median = (xs: number[]) => {
-    const v = [...xs].sort((x, y) => x - y), mid = v.length >> 1;
-    return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
-  };
-  // An article renamed during the year only collects views under its new title from the move on,
-  // so the median of the last three months counts too.
-  return Math.round(Math.max(median(months), median(months.slice(-3))) * 12);
-}
-
 async function readJson<T>(file: string, fallback: T): Promise<T> {
   try { return JSON.parse(await fs.readFile(file, "utf8")) as T; } catch { return fallback; }
 }
@@ -200,7 +173,7 @@ async function main() {
   const viewsBy = new Map<string, number>();
   console.error(`fetching pageviews for ${titles.length} articles (${range.join("–")})…`);
   for (let i = 0; i < titles.length; i += 3) {
-    await Promise.all(titles.slice(i, i + 3).map(async (t) => viewsBy.set(t, await views(t, range).catch(() => 0))));
+    await Promise.all(titles.slice(i, i + 3).map(async (t) => viewsBy.set(t, await yearlyViews(t, range).catch(() => 0))));
     await sleep(150);
   }
 

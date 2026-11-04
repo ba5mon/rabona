@@ -70,8 +70,10 @@ Every accepted answer has a fixed rarity tier, decided in advance and the same f
    last 12, so one-off spikes don't count), measured by `npm run kb:familiarity` into
    `src/server/kb/familiarity.json`. Wrong article matches are corrected in `scripts/familiarity-titles.json`
    (`npm run kb:familiarity -- --review` lists doubtful ones).
+   Harvested questions are measured by the harvest itself (each Wikidata answer's English Wikipedia
+   article), stored with the question, and refreshed with it monthly.
 2. **The curated answer list:** answers are listed most familiar first; the order counts for a fifth, and is
-   all there is for answers without an article (nicknames, newly harvested questions).
+   all there is for answers without an article (nicknames, answers added before they are measured).
 3. **Review:** editorial corrections in `src/server/kb/tier-overrides.ts`, and admin corrections at
    `/admin/tiers` (stored in the database, applied to answers given from then on).
 
