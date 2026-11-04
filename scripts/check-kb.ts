@@ -15,6 +15,15 @@ failures += problems.length;
 
 const cases: [string, string, string | null][] = [
   ["aw-ballon-dor", "CR7", "Cristiano Ronaldo"],
+  // One typo in short names, but a real name is never "corrected" into a different answer.
+  ["cl-ucl-winners", "ajac", "Ajax"],
+  ["cl-ucl-winners", "Ajx", null],
+  ["in-wc-2022-teams", "Iraq", null],
+  ["in-wc-2022-teams", "Irn", null],
+  ["in-wc-2022-teams", "Iram", "Iran"],
+  ["pl-spain-2010", "Xavy", "Xavi"],
+  ["aw-ballon-dor", "Kaka", "Kaká"],
+  ["aw-ballon-dor", "Kakq", "Kaká"],
   ["aw-ballon-dor", "messi", "Lionel Messi"],
   ["aw-ballon-dor", "Zizou", "Zinedine Zidane"],
   ["aw-ballon-dor", "  luka   MODRIC ", "Luka Modrić"],

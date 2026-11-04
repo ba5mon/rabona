@@ -96,11 +96,22 @@ export function compile(def: QuestionDef): CompiledQuestion {
     answers[i].tierSource = t.source;
   });
 
-  const fuzzyKeys = [...lookup.keys()].filter((k) => k.length >= 5);
+  const fuzzyKeys = [...lookup.keys()].filter((k) => k.length >= 4);
   return { ...def, answers, lookup, fuzzyKeys, tokenSets };
 }
 
 export const COMPILED: Map<string, CompiledQuestion> = new Map(QUESTION_BANK.map((d) => [d.id, compile(d)]));
+
+/** Every name and alias accepted by any question (hand-written or approved harvest), rebuilt when the bank grows. */
+let known: { size: number; keys: Set<string> } | null = null;
+function knownName(n: string): boolean {
+  if (!known || known.size !== COMPILED.size) {
+    const keys = new Set<string>();
+    for (const q of COMPILED.values()) for (const k of q.lookup.keys()) keys.add(k);
+    known = { size: COMPILED.size, keys };
+  }
+  return known.keys.has(n);
+}
 
 export interface MatchResult {
   answerIndex: number;
@@ -130,9 +141,10 @@ export function matchAnswer(q: CompiledQuestion, input: string): MatchResult | n
     return toResult(hit.answer, hit.prio === Prio.Canonical ? "exact" : hit.prio === Prio.Alias ? "alias" : "surname");
   }
 
-  // Typo tolerance: unique closest key within the allowed edit distance.
+  // Typo tolerance: unique closest key within the allowed edit distance. Never for an input that is itself an
+  // accepted name somewhere in the bank: "Iraq" is a real country, not a typo for Iran.
   const max = allowedDistance(n.length);
-  if (max > 0) {
+  if (max > 0 && !knownName(n)) {
     let best = max + 1;
     let answersAtBest = new Set<number>();
     for (const k of q.fuzzyKeys) {

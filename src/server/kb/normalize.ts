@@ -39,9 +39,12 @@ export function levenshtein(a: string, b: string, max: number): number {
   return prev[b.length];
 }
 
-/** Typo tolerance scales with length; short names must be exact. */
+/**
+ * Typo tolerance scales with length: one slip from 4 letters ("ajac" → Ajax), two from 9. Three letters and
+ * fewer must be exact. A typo is only corrected when the input isn't itself another real name (see matcher).
+ */
 export function allowedDistance(len: number): number {
-  if (len < 5) return 0;
+  if (len < 4) return 0;
   if (len < 9) return 1;
   return 2;
 }
