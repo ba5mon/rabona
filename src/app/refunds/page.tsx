@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/LegalPage";
 import { LEGAL, contactLine } from "@/lib/legal";
-import { PLANS } from "@/lib/shared";
+import { FOUNDER, PLANS } from "@/lib/shared";
 
 export const metadata = { title: "Refund Policy · RABONA" };
 
@@ -10,13 +10,14 @@ export default function RefundsPage() {
     <LegalPage title="Refund Policy" effective={LEGAL.effective}>
       <p>
         The daily RABONA challenge is free. This policy covers RABONA Unlimited, the {PLANS.monthly.price} USD per month
-        or {PLANS.yearly.price} USD per year subscription. Our order process is conducted by our online reseller Paddle.com, the Merchant of Record for all our
+        or {PLANS.yearly.price} USD per year subscription, and the one-time {FOUNDER.price} USD Founder&apos;s Pass. Our order process is conducted by our online reseller Paddle.com, the Merchant of Record for all our
         orders, so refunds are paid out by Paddle.
       </p>
 
       <Section title="14-day money-back guarantee">
         <ul className="list-disc space-y-1.5 pl-5">
-          <li><b className="text-chalk">You can get a full refund of any RABONA Unlimited payment within 14 days of that payment.</b> This applies to your first payment and to each renewal, monthly or yearly.</li>
+          <li><b className="text-chalk">You can get a full refund of any RABONA Unlimited payment within 14 days of that payment.</b> This applies to your first payment and to each renewal, monthly or yearly, and to the Founder&apos;s Pass.</li>
+          <li>When a Founder&apos;s Pass is refunded, its lifetime Unlimited ends.</li>
           <li>You don&apos;t need to give a reason.</li>
           <li>The refund goes back to the payment method you used, in the currency you paid. Most banks show it within 5 to 10 business days.</li>
           <li>When a payment is refunded, Unlimited access for that billing period ends and the subscription is cancelled, so you won&apos;t be charged again.</li>

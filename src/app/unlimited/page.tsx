@@ -6,7 +6,7 @@ import { GameRunner } from "@/components/game/GameRunner";
 import { openPaddleCheckout } from "@/components/PaddleCheckout";
 import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
-import { PLANS, type Plan, type UnlimitedInfo, type VoucherInfo } from "@/lib/shared";
+import { FOUNDER, PLANS, type CheckoutPlan, type UnlimitedInfo, type VoucherInfo } from "@/lib/shared";
 
 export default function UnlimitedPage() {
   return (
@@ -31,11 +31,14 @@ function Unlimited() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [picked, setPicked] = useState<Plan | null>(null);
+  const [picked, setPicked] = useState<CheckoutPlan | null>(null);
   const checkout = sp.get("checkout");
   const yearlyOn = !!account.data?.billing.yearly;
   // Yearly is pre-selected when it's offered (it's the better deal); the player can switch.
-  const plan: Plan = picked ?? (yearlyOn ? "yearly" : "monthly");
+  const founder = account.data?.billing.founder;
+  const founderOn = !!founder?.enabled && founder.left > 0;
+  const fallback: CheckoutPlan = sp.get("founder") === "1" && founderOn ? "lifetime" : yearlyOn ? "yearly" : "monthly";
+  const plan: CheckoutPlan = picked === "lifetime" && !founderOn ? (yearlyOn ? "yearly" : "monthly") : picked ?? fallback;
 
   async function subscribe() {
     setBusy(true);
@@ -73,9 +76,10 @@ function Unlimited() {
   if (info.error) return <p className="text-danger">{info.error.message} <button className="underline" onClick={info.reload}>Retry</button></p>;
   const u = info.data!;
 
-  if (u.subscribed) return <GameRunner key="unlimited" mode="unlimited" unlimited={u} />;
-
   const a = account.data;
+  // Subscribers normally go straight to the game; ?founder=1 (from the profile) shows the Founder's Pass to them.
+  const wantsFounder = sp.get("founder") === "1" && founderOn && !a?.lifetime;
+  if (u.subscribed && !wantsFounder) return <GameRunner key="unlimited" mode="unlimited" unlimited={u} />;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {a?.subscription?.paymentFailed && !a.subscription.active && (
@@ -110,8 +114,22 @@ function Unlimited() {
             );
           })}
         </div>
+        {founderOn && (
+          <button role="radio" aria-checked={plan === "lifetime"} onClick={() => setPicked("lifetime")}
+            className={`relative mx-auto mt-3 block w-full max-w-md border-4 px-4 pb-3 pt-5 text-center ${plan === "lifetime" ? "border-gold bg-gold/10" : "border-edge bg-[#0b0822] hover:border-line-strong"}`}>
+            <span className="pixel absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap border-2 border-edge bg-pink px-1.5 py-1 text-[8px] text-edge">
+              Only {founder!.left} of {FOUNDER.limit} left
+            </span>
+            <span className={`pixel block text-[9px] uppercase ${plan === "lifetime" ? "text-gold" : "text-muted"}`}>Founder&apos;s Pass · lifetime</span>
+            <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{FOUNDER.price}</span><span className="text-muted"> once</span></span>
+            <span className="mt-1 block text-xs text-dim">One payment, Unlimited for life. For the first {FOUNDER.limit} only.</span>
+          </button>
+        )}
         <p className="mt-4 text-xs text-dim">
-          Renews every {PLANS[plan].per} until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
+          {plan === "lifetime"
+            ? <>One payment, no renewals: Unlimited for as long as RABONA runs. 14-day money-back guarantee. Billed in USD. </>
+            : <>Renews every {PLANS[plan].per} until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. </>}
+          See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
         </p>
 
         <div className="mt-7">
@@ -125,7 +143,9 @@ function Unlimited() {
           ) : (
             <>
               <button className="btn-primary text-lg" onClick={subscribe} disabled={busy}>
-                {confirming ? "Activating your subscription…" : busy ? "Opening secure checkout…" : `Subscribe for ${PLANS[plan].price}/${PLANS[plan].per} →`}
+                {confirming ? (plan === "lifetime" ? "Activating your Founder's Pass…" : "Activating your subscription…")
+                  : busy ? "Opening secure checkout…"
+                  : plan === "lifetime" ? `Get the Founder's Pass for ${FOUNDER.price} →` : `Subscribe for ${PLANS[plan].price}/${PLANS[plan].per} →`}
               </button>
               {a.billing.paddle && <p className="mt-2 text-xs text-dim">Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile.</p>}
               {a.billing.test && (

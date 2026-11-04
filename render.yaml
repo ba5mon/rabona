@@ -33,6 +33,9 @@ services:
         sync: false
       - key: PADDLE_PRICE_ID_YEARLY
         sync: false
+      # Founder's Pass: one-time $30 price (no billing cycle), lifetime Unlimited for the first 50 buyers
+      - key: PADDLE_PRICE_ID_LIFETIME
+        sync: false
       - key: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
         sync: false
       - key: PADDLE_WEBHOOK_SECRET

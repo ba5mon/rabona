@@ -5,7 +5,7 @@ import { KitAvatar } from "@/components/KitAvatar";
 import { signOut } from "next-auth/react";
 import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
-import { KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
+import { FOUNDER, KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { Reminders } from "@/components/Reminders";
 import { FriendRequestsList, FriendSearch } from "@/components/FriendFinder";
@@ -69,7 +69,18 @@ function AccountPanel() {
             <button className="ml-1 font-semibold underline" onClick={manage} disabled={busy}>Update payment method</button>
           </div>
         )}
-        {sub?.active ? (
+        {a.lifetime ? (
+          <>
+            <p className="mt-1 font-semibold text-gold">Founder&apos;s Pass · lifetime</p>
+            <p className="text-sm text-muted">Unlimited for life. Thanks for being one of the first {FOUNDER.limit}!</p>
+            {sub?.active && !sub.cancelAtPeriodEnd && !sub.test && (
+              <p className="mt-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-gold">
+                You still have a {sub.plan} subscription. <button className="font-semibold underline" onClick={manage} disabled={busy}>Cancel it in Manage billing</button> so you aren&apos;t charged again.
+              </p>
+            )}
+            <Link href="/unlimited" className="btn-primary mt-3 !py-2 text-sm">Play Unlimited</Link>
+          </>
+        ) : sub?.active ? (
           <>
             <p className="mt-1 font-semibold text-gold">Active{sub.test ? " (test, no charge)" : ""}</p>
             <p className="text-sm text-muted">{sub.cancelAtPeriodEnd ? `Ends ${renews}` : `Renews ${renews}`} · {PLANS[sub.plan].price}/{PLANS[sub.plan].per}</p>
@@ -77,6 +88,11 @@ function AccountPanel() {
               <Link href="/unlimited" className="btn-primary !py-2 text-sm">Play Unlimited</Link>
               <button className="btn-ghost !py-2 text-sm" onClick={manage} disabled={busy}>{sub.test ? "Cancel test subscription" : "Manage billing"}</button>
             </div>
+            {a.billing.founder.enabled && a.billing.founder.left > 0 && (
+              <p className="mt-3 text-sm text-muted">
+                <Link href="/unlimited?founder=1" className="font-semibold text-gold underline">Switch to the Founder&apos;s Pass</Link>: {FOUNDER.price} once for lifetime Unlimited, only {a.billing.founder.left} of {FOUNDER.limit} left.
+              </p>
+            )}
           </>
         ) : a.voucherUntil ? (
           <>

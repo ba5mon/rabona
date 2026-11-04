@@ -86,6 +86,7 @@ export async function redeemVoucher(playerId: string, raw: unknown): Promise<Vou
     if (v.redeemedBy) return fail(409, v.redeemedBy === playerId ? "You've already used this code." : "This code has already been used.");
     if (v.revokedAt) return fail(410, "This code is no longer valid.");
     if (v.expiresAt !== null && v.expiresAt < now) return fail(410, "This code has expired.");
+    if (p.lifetime) throw new GameError(409, "You already have lifetime Unlimited with your Founder's Pass. Give this code to a friend!");
     if (isActive(p.subscription) && !p.subscription!.test) {
       // Paid Unlimited already: keep the code unused, for later or for a friend.
       throw new GameError(409, "You already have Unlimited through your subscription. Keep this code for later or give it to a friend.");

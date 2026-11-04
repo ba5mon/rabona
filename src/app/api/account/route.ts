@@ -1,6 +1,6 @@
 import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
 import type { AccountInfo } from "@/lib/shared";
-import { isActive, PADDLE_ENABLED, TEST_BILLING, YEARLY_ENABLED } from "@/server/billing";
+import { FOUNDER_ENABLED, foundersLeft, isActive, PADDLE_ENABLED, TEST_BILLING, YEARLY_ENABLED } from "@/server/billing";
 import { voucherActive } from "@/server/access";
 import { handle, playerId } from "@/server/http";
 import { needsName } from "@/server/service";
@@ -27,6 +27,10 @@ export const GET = () =>
         : null,
       voucherUntil: p && voucherActive(p.voucher) ? new Date(p.voucher!.until).toISOString() : null,
       providers: { google: GOOGLE_ENABLED, dev: DEV_LOGIN_ENABLED },
-      billing: { paddle: PADDLE_ENABLED, test: TEST_BILLING, yearly: YEARLY_ENABLED || TEST_BILLING },
+      billing: {
+        paddle: PADDLE_ENABLED, test: TEST_BILLING, yearly: YEARLY_ENABLED || TEST_BILLING,
+        founder: { enabled: FOUNDER_ENABLED, left: FOUNDER_ENABLED ? await foundersLeft() : 0 },
+      },
+      lifetime: !!p?.lifetime,
     };
   });

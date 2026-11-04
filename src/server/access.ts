@@ -15,7 +15,7 @@ export function isActive(s: Subscription | undefined): boolean {
 /** Is a voucher's free Unlimited time still running? */
 export const voucherActive = (v: { until: number } | undefined) => !!v && v.until > Date.now();
 
-/** Does this player have RABONA Unlimited (and the VIP badge) right now: a paid subscription or a voucher? */
-export function hasUnlimited(p: { subscription?: Subscription; voucher?: { until: number } } | undefined): boolean {
-  return !!p && (isActive(p.subscription) || voucherActive(p.voucher));
+/** Does this player have RABONA Unlimited (and the VIP badge) right now: Founder's Pass, subscription or voucher? */
+export function hasUnlimited(p: { subscription?: Subscription; voucher?: { until: number }; lifetime?: unknown } | undefined): boolean {
+  return !!p && (!!p.lifetime || isActive(p.subscription) || voucherActive(p.voucher));
 }

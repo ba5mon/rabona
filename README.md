@@ -32,7 +32,8 @@ production builds (`NODE_ENV=production`) and can be hidden with `RABONA_DEV_LOG
 Checkout opens in Paddle.js (`src/components/PaddleCheckout.tsx`, overlay); the server supplies the price
 and the player id (`custom_data.playerId`), confirms the transaction on completion, and keeps the
 subscription in sync from signed webhooks (`/api/billing/webhook`). "Manage billing" opens Paddle's
-customer portal. Configure `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `PADDLE_PRICE_ID_YEARLY`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`
+customer portal. Configure `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `PADDLE_PRICE_ID_YEARLY`, `PADDLE_PRICE_ID_LIFETIME` (the one-time $30
+Founder's Pass, lifetime Unlimited for the first 50 buyers), `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`
 and `PADDLE_WEBHOOK_SECRET` (see `.env.example`). Without Paddle keys in development, subscribing grants a
 labelled no-charge test subscription.
 

@@ -23,6 +23,8 @@ export interface PlayerRec {
   account?: { key: string; provider: string; email: string | null; name: string | null; image: string | null; linkedAt: number };
   nameChosen?: boolean; // set once the player picks or confirms a name (ends the first-visit name prompt)
   subscription?: Subscription;
+  /** Founder's Pass: lifetime Unlimited bought with one payment (Paddle transaction), or a local test one. */
+  lifetime?: { transactionId: string | null; purchasedAt: number; test: boolean };
   /** Unlimited granted by a voucher code (no billing): active until `until`. Separate from the Paddle subscription. */
   voucher?: { code: string; until: number; redeemedAt: number };
   unlimited?: UnlimitedState;
@@ -173,6 +175,8 @@ interface DB {
   generatedQuestions: Record<string, GeneratedQuestionRec>;
   pushSubs: Record<string, PushSubRec>;
   instagram: InstagramState;
+  /** Founder's Passes sold: Paddle transaction id (or "test:<player>") → buyer. Its size is the number sold. */
+  lifetimePasses: Record<string, { playerId: string; at: number }>;
   /** Single-use voucher codes for free Unlimited time: code → record. */
   vouchers: Record<string, VoucherRec>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
@@ -282,7 +286,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -328,6 +332,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.pushSubs ??= {};
   g.__rabonaDb.tierOverrides ??= {};
   g.__rabonaDb.vouchers ??= {};
+  g.__rabonaDb.lifetimePasses ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

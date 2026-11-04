@@ -45,6 +45,7 @@ git push -u origin main
 | `PADDLE_API_KEY` | Paddle server API key: sandbox `pdl_sdbx_apikey_…` first, live `pdl_live_apikey_…` at launch |
 | `PADDLE_PRICE_ID` | the $5/month price `pri_…` **in the same environment** as the keys |
 | `PADDLE_PRICE_ID_YEARLY` | the $45/year price `pri_…`, same environment. Leave unset to offer monthly only |
+| `PADDLE_PRICE_ID_LIFETIME` | the Founder's Pass: a **one-time** $30 price `pri_…` (no billing cycle, quantity 1–1), same environment. Lifetime Unlimited for the first 50 buyers. Leave unset to hide it |
 | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Paddle client-side token: `test_…` (sandbox), later `live_…` |
 | `PADDLE_WEBHOOK_SECRET` | from the notification destination (step 5) |
 | `NEXT_PUBLIC_LEGAL_NAME` | your company's legal name, e.g. `Rabona Games LLC` |

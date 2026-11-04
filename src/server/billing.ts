@@ -8,8 +8,9 @@ import {
   type Subscription as PaddleSubscription,
   type SubscriptionNotification,
   type TransactionNotification,
+  type AdjustmentNotification,
 } from "@paddle/paddle-node-sdk";
-import type { Plan } from "@/lib/shared";
+import { FOUNDER, type CheckoutPlan } from "@/lib/shared";
 import { GameError } from "./service";
 import { hasUnlimited, isActive } from "./access";
 import { mutate, read, type PaddleSubscriptionRec, type Subscription } from "./store";
@@ -25,9 +26,12 @@ export { isActive };
 const API_KEY = process.env.PADDLE_API_KEY ?? "";
 const PRICE_ID = process.env.PADDLE_PRICE_ID ?? ""; // $5 / month
 const PRICE_ID_YEARLY = process.env.PADDLE_PRICE_ID_YEARLY ?? ""; // $45 / year
+const PRICE_ID_LIFETIME = process.env.PADDLE_PRICE_ID_LIFETIME ?? ""; // $30 once: Founder's Pass (a one-time price)
 /** Yearly is offered only once its price is configured. */
 export const YEARLY_ENABLED = !!PRICE_ID_YEARLY;
 export const PADDLE_ENABLED = !!(API_KEY && PRICE_ID);
+/** The Founder's Pass is offered once its one-time price is configured (or in local test billing). */
+export const FOUNDER_ENABLED = !!PRICE_ID_LIFETIME || (!(API_KEY && PRICE_ID) && process.env.NODE_ENV !== "production");
 /** Sandbox keys contain "_sdbx_"; PADDLE_ENVIRONMENT overrides. */
 const ENVIRONMENT =
   (process.env.PADDLE_ENVIRONMENT ?? (API_KEY.includes("_sdbx_") ? "sandbox" : "production")) === "sandbox"
@@ -149,9 +153,54 @@ export type CheckoutStart =
   | { url: string }
   | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } };
 
-export async function createCheckout(playerId: string, origin: string, plan: Plan): Promise<CheckoutStart> {
+/** Founder's Passes still for sale. */
+export async function foundersLeft(): Promise<number> {
+  return read((db) => Math.max(0, FOUNDER.limit - Object.keys(db.lifetimePasses).length));
+}
+
+/**
+ * Record a Founder's Pass sale once (idempotent by transaction id) and give the buyer lifetime Unlimited.
+ * Sales are counted when paid, so if two people pay for the very last pass at the same moment, both keep it.
+ */
+async function grantLifetime(playerId: string, transactionId: string, test: boolean) {
+  await mutate((db) => {
+    if (db.lifetimePasses[transactionId]) return;
+    const p = db.players[playerId];
+    if (!p) return;
+    db.lifetimePasses[transactionId] = { playerId, at: Date.now() };
+    p.lifetime ??= { transactionId: test ? null : transactionId, purchasedAt: Date.now(), test };
+  });
+}
+
+/** A refunded Founder's Pass: lifetime Unlimited ends and the pass goes back on sale. */
+async function revokeLifetime(transactionId: string) {
+  await mutate((db) => {
+    const sale = db.lifetimePasses[transactionId];
+    if (!sale) return;
+    delete db.lifetimePasses[transactionId];
+    const p = db.players[sale.playerId];
+    if (p?.lifetime?.transactionId === transactionId) delete p.lifetime;
+  });
+}
+
+const isLifetimeTxn = (txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }) =>
+  !!PRICE_ID_LIFETIME && (txn.items ?? []).some((i) => (i.price?.id ?? i.priceId) === PRICE_ID_LIFETIME);
+
+export async function createCheckout(playerId: string, origin: string, plan: CheckoutPlan): Promise<CheckoutStart> {
   const player = await read((db) => db.players[playerId]);
   if (!player?.account) throw new GameError(401, "Sign in first so your subscription is tied to your account.");
+  if (plan === "lifetime") {
+    if (player.lifetime) return { url: `${origin}/unlimited` };
+    if (!FOUNDER_ENABLED) throw new GameError(503, "The Founder's Pass isn't available.");
+    if ((await foundersLeft()) <= 0) throw new GameError(410, "All 50 Founder's Passes have been claimed. Monthly and yearly plans are still available.");
+    if (TEST_BILLING) {
+      await grantLifetime(playerId, `test:${playerId}`, true);
+      return { url: `${origin}/unlimited?checkout=success` };
+    }
+    if (!PADDLE_ENABLED) throw new GameError(503, "Payments aren't configured yet.");
+    return { paddle: { priceId: PRICE_ID_LIFETIME, email: player.account.email, customData: { playerId } } };
+  }
+  if (player.lifetime) return { url: `${origin}/unlimited` }; // lifetime already: no subscription needed
   // One subscription per player: an active one (monthly or yearly) never opens a second checkout.
   if (isActive(player.subscription)) return { url: `${origin}/unlimited` };
 
@@ -183,6 +232,15 @@ export async function syncCheckout(playerId: string, transactionId: string) {
     const txn = await api.transactions.get(transactionId).catch(() => null);
     if (!txn) throw new GameError(404, "Checkout not found.");
     if ((txn.customData as { playerId?: unknown } | null)?.playerId !== playerId) throw new GameError(403, "That checkout belongs to another player.");
+    if (isLifetimeTxn(txn as never)) {
+      // One-time Founder's Pass: no subscription follows; grant once the payment is through.
+      if (txn.status === "completed" || txn.status === "paid") {
+        await grantLifetime(playerId, txn.id, false);
+        return;
+      }
+      await sleep(1000);
+      continue;
+    }
     if (txn.subscriptionId) {
       await upsertSubscription(await api.subscriptions.get(txn.subscriptionId));
       return;
@@ -278,6 +336,18 @@ export async function handleWebhook(rawBody: string, signature: string | null) {
     case EventName.TransactionPaymentFailed: {
       const txn = event.data as TransactionNotification;
       if (txn.subscriptionId) await markPayment(txn.subscriptionId, event.eventType === EventName.TransactionPaymentFailed);
+      // A paid Founder's Pass (one-time price, no subscription).
+      const buyer = (txn.customData as { playerId?: unknown } | null)?.playerId;
+      if (event.eventType === EventName.TransactionCompleted && !txn.subscriptionId && typeof buyer === "string" && isLifetimeTxn(txn as never)) {
+        await grantLifetime(buyer, txn.id, false);
+      }
+      break;
+    }
+    case EventName.AdjustmentCreated:
+    case EventName.AdjustmentUpdated: {
+      // An approved refund of a Founder's Pass ends its lifetime Unlimited and frees the spot (Refund Policy).
+      const adj = event.data as AdjustmentNotification;
+      if (adj.action === "refund" && adj.status === "approved") await revokeLifetime(adj.transactionId);
       break;
     }
     default:

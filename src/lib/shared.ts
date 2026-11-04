@@ -262,6 +262,11 @@ export const PLANS: Record<Plan, { price: string; per: string; short: string; pe
   yearly: { price: "$45", per: "year", short: "/yr", perMonth: "$3.75", save: "25%" },
 };
 
+/** Founder's Pass: one payment for lifetime Unlimited, only for the first FOUNDER_LIMIT buyers. */
+export const FOUNDER = { price: "$30", limit: 50 } as const;
+/** What a checkout sells: a subscription plan, or the one-time Founder's Pass. */
+export type CheckoutPlan = Plan | "lifetime";
+
 export interface AccountInfo {
   signedIn: boolean;
   /** The current player, guest or signed in. needsName: show the first-visit "pick your name" prompt. */
@@ -274,7 +279,9 @@ export interface AccountInfo {
   /** Unlimited from a voucher (no billing): ends on this date. null when none is running. */
   voucherUntil: string | null;
   providers: { google: boolean; dev: boolean };
-  billing: { paddle: boolean; test: boolean; yearly: boolean };
+  billing: { paddle: boolean; test: boolean; yearly: boolean; founder: { enabled: boolean; left: number } };
+  /** Owns the lifetime Founder's Pass. */
+  lifetime: boolean;
 }
 
 /** A redeemed voucher: Unlimited until this date. */
