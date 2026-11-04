@@ -174,6 +174,10 @@ export interface QuestionResult {
   realValidCount: number;
   topAnswers: TopAnswer[];
   validAnswerPool: number;
+  /** The most obscure correct answer any player gave that day (even outside the most given). */
+  rarestGiven: { answer: string; rarity: RarityId; real: number } | null;
+  /** Up to three top-tier answers nobody gave. null while the day is still being played (they unlock at the reset). */
+  deepCuts: { answer: string; rarity: RarityId }[] | null;
 }
 
 export interface ResultsPayload {

@@ -27,6 +27,8 @@ export function scoreFixed(q: CompiledQuestion, key: string, overrides?: TierOve
 
 // ---------------- What players answered (display only) ----------------
 
+const RANK: Record<RarityId, number> = { common: 0, unusual: 1, rare: 2, very_rare: 3, legendary: 4, one_in_a_million: 5 };
+
 export interface Crowd {
   real: Map<string, number>;
   realTotal: number;
@@ -62,4 +64,30 @@ export function topAnswers(crowd: Crowd, q: CompiledQuestion, overrides?: TierOv
     .filter((a) => a.real > 0)
     .sort((a, b) => b.real - a.real)
     .slice(0, limit);
+}
+
+/** The rarest answer players actually gave: highest tier, then fewest players, then furthest down the list. */
+export function rarestGiven(crowd: Crowd, q: CompiledQuestion, overrides?: TierOverrides) {
+  let best: { answer: string; rarity: RarityId; real: number; i: number } | null = null;
+  q.answers.forEach((a, i) => {
+    const real = crowd.real.get(a.key) ?? 0;
+    if (!real) return;
+    const rarity = tierOf(q, a.key, overrides);
+    if (!best || RANK[rarity] > RANK[best.rarity] || (RANK[rarity] === RANK[best.rarity] && (real < best.real || (real === best.real && i > best.i)))) {
+      best = { answer: a.display, rarity, real, i };
+    }
+  });
+  if (!best) return null;
+  const { answer, rarity, real } = best;
+  return { answer, rarity, real };
+}
+
+/** Up to `limit` answers from the top tiers (Rare and above) that nobody gave, rarest first. */
+export function deepCuts(crowd: Crowd, q: CompiledQuestion, overrides?: TierOverrides, limit = 3) {
+  return q.answers
+    .map((a, i) => ({ answer: a.display, rarity: tierOf(q, a.key, overrides), i, given: crowd.real.get(a.key) ?? 0 }))
+    .filter((a) => !a.given && RANK[a.rarity] >= RANK.rare)
+    .sort((a, b) => RANK[b.rarity] - RANK[a.rarity] || b.i - a.i)
+    .slice(0, limit)
+    .map(({ answer, rarity }) => ({ answer, rarity }));
 }

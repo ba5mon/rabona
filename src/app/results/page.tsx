@@ -207,6 +207,34 @@ function Results() {
                   ))}
                 </ul>
               </div>
+              {(q.rarestGiven || q.deepCuts !== undefined) && (
+                <div className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+                  {q.rarestGiven && (
+                    <p>
+                      <span className="text-[.7rem] font-bold uppercase tracking-[.16em] text-dim">Rarest answer {r.isToday ? "today" : "that day"} · </span>
+                      <span className={`font-semibold ${q.rarestGiven.answer === q.matched ? "text-pitch" : ""}`}>{q.rarestGiven.answer}</span>{" "}
+                      <RarityChip rarity={q.rarestGiven.rarity} small />{" "}
+                      <span className="text-xs text-muted">
+                        {q.rarestGiven.answer === q.matched
+                          ? q.rarestGiven.real === 1 ? "That was you!" : `You and ${q.rarestGiven.real - 1} other${q.rarestGiven.real === 2 ? "" : "s"} found it`
+                          : q.rarestGiven.real === 1 ? "one player found it" : `${q.rarestGiven.real} players found it`}
+                      </span>
+                    </p>
+                  )}
+                  {q.deepCuts === null ? (
+                    <p className="text-xs text-dim">🔒 Deep cuts nobody found unlock after the reset at 00:00 UTC.</p>
+                  ) : q.deepCuts.length > 0 && (
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-[.7rem] font-bold uppercase tracking-[.16em] text-dim">Deep cuts nobody found · </span>
+                      {q.deepCuts.map((c) => (
+                        <span key={c.answer} className="inline-flex items-center gap-1.5">
+                          <span className="font-semibold">{c.answer}</span><RarityChip rarity={c.rarity} small />
+                        </span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
             </article>
           );
         })}

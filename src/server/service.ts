@@ -7,7 +7,7 @@ import {
 import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
-import { crowdFor, crowdShare, scoreFixed, topAnswers } from "./scoring";
+import { crowdFor, crowdShare, deepCuts, rarestGiven, scoreFixed, topAnswers } from "./scoring";
 import { isActive } from "./access";
 import { clearRequests, requestsFor } from "./friends";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
@@ -298,6 +298,9 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
         rarity: scored[i]?.rarity ?? null, points: scored[i]?.points ?? 0,
         realValidCount: crowd.realTotal,
         topAnswers: topAnswers(crowd, q, db.tierOverrides), validAnswerPool: q.answers.length,
+        rarestGiven: rarestGiven(crowd, q, db.tierOverrides),
+        // Today's deep cuts stay hidden until the reset, so they can't be passed to players still playing.
+        deepCuts: isToday ? null : deepCuts(crowd, q, db.tierOverrides),
       };
     });
     const totals = done.map((p) => ({ id: p.playerId, total: totalFor(p) })).sort((a, b) => b.total - a.total);

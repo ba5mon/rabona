@@ -71,6 +71,7 @@ export default function HowToPlay() {
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
             <li>Your points are locked in the moment you answer. Nothing other players do changes them.</li>
             <li>Results show what other fans answered, for fun. It doesn't affect anyone's score.</li>
+            <li>Each question also shows the rarest answer anyone gave that day, and once the day is over, a few deep cuts nobody found.</li>
             <li>Tiers are relative to the question: an answer is compared with the other right answers to that question.</li>
             <li>Leaving mid-question doesn't pause the clock. That question expires.</li>
           </ul>
