@@ -9,7 +9,8 @@
     "lint": "eslint",
     "check:kb": "tsx --conditions=react-server scripts/check-kb.ts",
     "check:daily": "tsx --conditions=react-server scripts/check-daily.ts",
-    "kb:familiarity": "tsx --conditions=react-server scripts/familiarity.ts"
+    "kb:familiarity": "tsx --conditions=react-server scripts/familiarity.ts",
+    "kb:unlimited": "tsx --conditions=react-server scripts/unlimited/build.ts"
   },
   "dependencies": {
     "@neon/config": "^1.10.0",

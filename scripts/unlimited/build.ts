@@ -261,7 +261,7 @@ async function main() {
   const missing = titles.filter((t) => !(t in views));
   console.error(`readership: ${titles.length} articles, ${missing.length} to fetch`);
   for (let i = 0; i < missing.length; i += 400) {
-    const got = await viewsFor(missing.slice(i, i + 400), 6);
+    const got = await viewsFor(missing.slice(i, i + 400), 14);
     for (const t of missing.slice(i, i + 400)) views[t] = got.get(t) ?? 0;
     await fs.writeFile(viewsFile, JSON.stringify(views));
     console.error(`  views ${Math.min(i + 400, missing.length)}/${missing.length}`);
