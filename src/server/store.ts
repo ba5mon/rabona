@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import postgres from "postgres";
@@ -156,8 +157,10 @@ export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd()
 const FILE = DATA_FILE;
 
 /**
- * With DATABASE_URL set (e.g. a free Neon Postgres), the same document is kept in one jsonb row instead of
- * the file. The app holds it in memory and writes it back after every mutation, so run a single instance.
+ * With DATABASE_URL set (e.g. a free Neon Postgres), the document is kept in the table rabona_parts, split so a
+ * save only rewrites what changed: one row per top-level section ("k:players", "k:challenges", ...) and one row
+ * per day of games ("plays:2026-11-04"). The app holds everything in memory and runs as a single instance.
+ * The original single-row table rabona_state is only read once, to convert it, and is then left untouched.
  */
 const DATABASE_URL = process.env.DATABASE_URL || "";
 export const STORAGE: "postgres" | "file" = DATABASE_URL ? "postgres" : "file";
@@ -172,7 +175,7 @@ if (process.env.NODE_ENV === "production" && !PERSISTENT_STORAGE) {
 }
 
 type Sql = postgres.Sql;
-type G = { __rabonaDb?: DB; __rabonaQueue?: Promise<unknown>; __rabonaSql?: Sql; __rabonaTable?: Promise<unknown> };
+type G = { __rabonaDb?: DB; __rabonaQueue?: Promise<unknown>; __rabonaSql?: Sql; __rabonaTable?: Promise<unknown>; __rabonaLoading?: Promise<DB> };
 const g = globalThis as G;
 
 function sql(): Sql {
@@ -182,8 +185,69 @@ function sql(): Sql {
   return g.__rabonaSql;
 }
 async function ensureTable() {
-  g.__rabonaTable ??= sql()`create table if not exists rabona_state (id int primary key, data jsonb not null, updated_at timestamptz not null default now())`;
+  g.__rabonaTable ??= (async () => {
+    await sql()`create table if not exists rabona_state (id int primary key, data jsonb not null, updated_at timestamptz not null default now())`;
+    await sql()`create table if not exists rabona_parts (key text primary key, data jsonb not null, updated_at timestamptz not null default now())`;
+  })();
   await g.__rabonaTable;
+}
+
+// ---------- split storage ----------
+const PLAYS = "plays:";
+// Shared through globalThis like the document itself: Next.js can load this module more than once (one copy
+// per route bundle), and every copy must agree on what has been saved.
+type SaveState = { saved: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean };
+const SV = ((globalThis as { __rabonaSave?: SaveState }).__rabonaSave ??= { saved: new Map(), touchedDays: new Set(), writeAllDays: false });
+/** What each part looked like when last saved (sha1 of its JSON), so unchanged parts are skipped. */
+const saved = SV.saved;
+/** Days of games to check on the next save besides today and yesterday (e.g. after deleting an account). */
+const touchedDays = SV.touchedDays;
+
+const sha = (s: string) => createHash("sha1").update(s).digest("hex");
+const asObj = <T,>(v: unknown): T => (typeof v === "string" ? JSON.parse(v) : v) as T;
+
+/** Mark days of games whose rows must be rewritten on the next save (they're normally left alone once past). */
+export function touchPlayDays(days: Iterable<string>) { for (const d of days) touchedDays.add(d); }
+
+async function loadParts(): Promise<DB | null> {
+  const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_parts`;
+  if (!rows.length) return null;
+  const db = { ...emptyDb(), plays: {} } as unknown as Record<string, unknown> & DB;
+  for (const r of rows) {
+    const data = asObj<unknown>(r.data);
+    if (r.key.startsWith(PLAYS)) db.plays[r.key.slice(PLAYS.length)] = data as Record<string, PlayRec>;
+    else if (r.key.startsWith("k:")) (db as Record<string, unknown>)[r.key.slice(2)] = data;
+    saved.set(r.key, sha(JSON.stringify(data)));
+  }
+  return db;
+}
+
+async function savePartsNow(db: DB) {
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
+  const changed: { key: string; json: string }[] = [];
+  const consider = (key: string, value: unknown) => {
+    const json = JSON.stringify(value ?? null);
+    const h = sha(json);
+    if (saved.get(key) !== h) changed.push({ key, json });
+    return h;
+  };
+  const hashes = new Map<string, string>();
+  for (const [k, v] of Object.entries(db)) if (k !== "plays") hashes.set(`k:${k}`, consider(`k:${k}`, v));
+  const days = SV.writeAllDays ? Object.keys(db.plays) : [...new Set([today, yesterday, ...touchedDays])];
+  for (const d of days) if (db.plays[d]) hashes.set(PLAYS + d, consider(PLAYS + d, db.plays[d]));
+  if (!changed.length) { touchedDays.clear(); SV.writeAllDays = false; return; }
+  const s = sql();
+  await s.begin(async (tx) => {
+    for (const c of changed) {
+      // Sent as text and cast, so Postgres parses it into a JSON object (a bare ::jsonb would store a JSON string).
+      await tx`insert into rabona_parts (key, data, updated_at) values (${c.key}, (${c.json}::text)::jsonb, now())
+        on conflict (key) do update set data = excluded.data, updated_at = excluded.updated_at`;
+    }
+  });
+  for (const c of changed) saved.set(c.key, hashes.get(c.key)!);
+  touchedDays.clear();
+  SV.writeAllDays = false;
 }
 
 const emptyDb = (): DB => ({
@@ -200,18 +264,29 @@ async function readFileDb(): Promise<DB | null> {
   }
 }
 
+async function loadFromStorage(): Promise<DB> {
+  if (STORAGE !== "postgres") return (await readFileDb()) ?? emptyDb();
+  await ensureTable();
+  const parts = await loadParts();
+  if (parts) return parts;
+  // First start on split storage: convert the old single row (kept as it is, as a fallback) and save every part.
+  const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
+  const stored = rows[0]?.data;
+  // An empty database starts empty: never copy a local data file into it (that would push local test
+  // players into a shared or production branch).
+  const db = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? emptyDb();
+  if (stored) {
+    SV.writeAllDays = true;
+    await savePartsNow(db);
+    console.log(`[rabona] converted the single-row data to split storage (${Object.keys(db.plays).length} days of games)`);
+  }
+  return db;
+}
+
 async function load(): Promise<DB> {
   if (!g.__rabonaDb) {
-    if (STORAGE === "postgres") {
-      await ensureTable();
-      const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
-      const stored = rows[0]?.data;
-      // An empty database starts empty: never copy a local data file into it (that would push local test
-      // players into a shared or production branch).
-      g.__rabonaDb = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? emptyDb();
-    } else {
-      g.__rabonaDb = (await readFileDb()) ?? emptyDb();
-    }
+    g.__rabonaLoading ??= loadFromStorage();
+    g.__rabonaDb = await g.__rabonaLoading;
   }
   // Fill collections added in later versions (also for a server whose data was loaded before an upgrade).
   g.__rabonaDb.accounts ??= {};
@@ -228,9 +303,7 @@ async function load(): Promise<DB> {
 
 async function persist(db: DB) {
   if (STORAGE === "postgres") {
-    const s = sql();
-    await s`insert into rabona_state (id, data, updated_at) values (1, ${s.json(db as unknown as postgres.JSONValue)}, now())
-      on conflict (id) do update set data = excluded.data, updated_at = excluded.updated_at`;
+    await savePartsNow(db);
     return;
   }
   await fs.mkdir(path.dirname(FILE), { recursive: true });

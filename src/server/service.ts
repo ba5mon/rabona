@@ -9,7 +9,7 @@ import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
 import { buildPool, scoreAnswer, SIMULATED_SIZE, topAnswers, type Pool } from "./scoring";
 import { isActive } from "./access";
-import { mutate, read, type PlayerRec, type PlayRec } from "./store";
+import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
 const GRACE_MS = 2500; // network latency allowance
@@ -225,7 +225,7 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
       raw, key: match?.key ?? null, display: match?.display ?? null, at: now, timedOut: late || !raw,
     };
     const done = play.answers.every(Boolean);
-    if (done) play.finishedAt = now;
+    if (done) { play.finishedAt = now; BOARD_CACHE.clear(); } // a finished game shows on the tables straight away
 
     const plays = poolPlays(db.plays[date]);
     const pool = buildPool(date, index, qs[index], plays);
@@ -311,6 +311,10 @@ function weekDates(today: string): string[] {
   return Array.from({ length: dow + 1 }, (_, i) => addDays(today, -dow + i));
 }
 
+const BOARD_TTL_MS = 30_000;
+// On globalThis so every copy of this module (one per route bundle) shares it, and finishing a game clears it.
+const BOARD_CACHE = ((globalThis as { __rabonaBoards?: Map<string, { at: number; agg: Map<string, { score: number; games: number }> }> }).__rabonaBoards ??= new Map());
+
 export async function leaderboard(playerId: string, period: Period, friendsOnly: boolean): Promise<{ rows: LeaderboardRow[]; range: string }> {
   const me = await ensurePlayer(playerId);
   const today = dateKey();
@@ -321,16 +325,22 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
       : period === "weekly" ? weekDates(today)
       : period === "monthly" ? monthDates(today)
       : Object.keys(db.plays).sort();
-    const cache: PoolCache = new Map();
-    const agg = new Map<string, { score: number; games: number }>();
-    for (const d of dates) {
-      const all = poolPlays(db.plays[d]);
-      for (const p of completedPlays(db.plays[d])) {
-        const cur = agg.get(p.playerId) ?? { score: 0, games: 0 };
-        cur.score += totalFor(p, all, cache);
-        cur.games++;
-        agg.set(p.playerId, cur);
+    // The totals are the same for everyone, so they're computed at most every 30 s per table.
+    const ck = `${period}:${today}`, hit = BOARD_CACHE.get(ck);
+    let agg = hit && Date.now() - hit.at < BOARD_TTL_MS ? hit.agg : null;
+    if (!agg) {
+      agg = new Map<string, { score: number; games: number }>();
+      const cache: PoolCache = new Map();
+      for (const d of dates) {
+        const all = poolPlays(db.plays[d]);
+        for (const p of completedPlays(db.plays[d])) {
+          const cur = agg.get(p.playerId) ?? { score: 0, games: 0 };
+          cur.score += totalFor(p, all, cache);
+          cur.games++;
+          agg.set(p.playerId, cur);
+        }
       }
+      BOARD_CACHE.set(ck, { at: Date.now(), agg });
     }
     const allowed = friendsOnly ? new Set([playerId, ...me.friends]) : null;
     const rows = [...agg.entries()]
@@ -464,6 +474,7 @@ export async function deleteAccount(playerId: string, confirm: unknown) {
       throw new GameError(409, "Cancel your Unlimited subscription first (Manage billing), then delete your account.");
     }
     const anon = crypto.randomUUID();
+    touchPlayDays(Object.keys(db.plays).filter((d) => db.plays[d][playerId])); // past days change too
     for (const day of Object.values(db.plays)) {
       const play = day[playerId];
       if (!play) continue;
