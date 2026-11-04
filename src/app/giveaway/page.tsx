@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   ["Follow", <>Follow <b className="text-chalk">RABONA</b> and <b className="text-chalk">@ba5mon</b> on Instagram.</>],
-  ["Play", <>Either have an active <b className="text-chalk">RABONA Unlimited</b> subscription when the giveaway closes and at the draw, <b className="text-chalk">or enter free</b>: play at least one daily game before the giveaway closes.</>],
+  ["Play", <>Either have an active <b className="text-chalk">RABONA Unlimited</b> subscription when the giveaway closes and at the draw, <b className="text-chalk">or enter free</b>: play at least 5 daily games before the giveaway closes (one game a day, so start by 26 November).</>],
   ["Comment", <>Comment your <b className="text-chalk">RABONA username</b> on the giveaway post or reel and <b className="text-chalk">tag 2 friends</b> in the same comment.</>],
   ["Share", <>Share the post to your story. It&apos;s encouraged, but we can&apos;t check stories, so it isn&apos;t required.</>],
 ] as const;
@@ -74,8 +74,8 @@ export default function GiveawayPage() {
       <Section title="4. How to enter">
         <p>
           Follow our Instagram account and @ba5mon. Then either have an active RABONA Unlimited subscription when the giveaway closes
-          and when the winner is drawn, or enter free by playing at least one daily game on RABONA between the giveaway post going live
-          and the closing time (playing the daily game is free and needs no subscription, purchase or payment). Comment your RABONA
+          and when the winner is drawn, or enter free by playing at least 5 daily games on RABONA between the giveaway post going live
+          and the closing time (each daily game can be played once a day, so this takes at least 5 different days) (playing the daily game is free and needs no subscription, purchase or payment). Comment your RABONA
           username on the giveaway post or reel and tag 2 friends in the same comment. Sharing the post to your story is encouraged,
           but we can&apos;t verify it, so it isn&apos;t required.
         </p>
@@ -90,7 +90,7 @@ export default function GiveawayPage() {
         <p>
           One winner, picked at random from all valid entries on 1 December 2026. The draw is screen-recorded and shared afterwards.
           We check the conditions above, including that the RABONA username is a real account that either has an active Unlimited
-          subscription or played at least one daily game during the giveaway. If they don&apos;t hold, we draw again.
+          subscription or played at least 5 daily games during the giveaway. If they don&apos;t hold, we draw again.
         </p>
       </Section>
 
