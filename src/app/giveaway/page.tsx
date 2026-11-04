@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   ["Follow", <>Follow <b className="text-chalk">RABONA</b> and <b className="text-chalk">@ba5mon</b> on Instagram.</>],
-  ["Subscribe", <>Have an active <b className="text-chalk">RABONA Unlimited</b> subscription when the giveaway closes and when the winner is drawn.</>],
+  ["Play", <>Either have an active <b className="text-chalk">RABONA Unlimited</b> subscription when the giveaway closes and at the draw, <b className="text-chalk">or enter free</b>: play at least one daily game before the giveaway closes.</>],
   ["Comment", <>Comment your <b className="text-chalk">RABONA username</b> on the giveaway post or reel and <b className="text-chalk">tag 2 friends</b> in the same comment.</>],
   ["Share", <>Share the post to your story. It&apos;s encouraged, but we can&apos;t check stories, so it isn&apos;t required.</>],
 ] as const;
@@ -41,7 +41,8 @@ export default function GiveawayPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-dim">Winner drawn and announced on 1 December 2026.</p>
+        <p className="mt-4 text-sm text-pitch">No purchase necessary. Free entries and Unlimited subscribers have exactly the same chance of winning.</p>
+        <p className="mt-1 text-sm text-dim">Winner drawn and announced on 1 December 2026.</p>
       </div>
 
       <div className="card border-danger/40 p-4">
@@ -72,18 +73,24 @@ export default function GiveawayPage() {
 
       <Section title="4. How to enter">
         <p>
-          Follow our Instagram account and @ba5mon. Have an active RABONA Unlimited subscription when the giveaway closes and when
-          the winner is drawn. Comment your RABONA username on the giveaway post or reel and tag 2 friends in the same comment.
-          Sharing the post to your story is encouraged, but we can&apos;t verify it, so it isn&apos;t required. One entry per person;
-          extra comments don&apos;t add entries.
+          Follow our Instagram account and @ba5mon. Then either have an active RABONA Unlimited subscription when the giveaway closes
+          and when the winner is drawn, or enter free by playing at least one daily game on RABONA between the giveaway post going live
+          and the closing time (playing the daily game is free and needs no subscription, purchase or payment). Comment your RABONA
+          username on the giveaway post or reel and tag 2 friends in the same comment. Sharing the post to your story is encouraged,
+          but we can&apos;t verify it, so it isn&apos;t required.
+        </p>
+        <p>
+          <b className="text-chalk">No purchase necessary.</b> Free entries and entries from Unlimited subscribers are treated exactly the same:
+          one entry per person whichever way they enter, with the same chance of winning. Subscribing doesn&apos;t improve your chances.
+          Extra comments don&apos;t add entries.
         </p>
       </Section>
 
       <Section title="5. Choosing the winner">
         <p>
           One winner, picked at random from all valid entries on 1 December 2026. The draw is screen-recorded and shared afterwards.
-          We check the conditions above, including that the RABONA username is a real account with an active Unlimited subscription
-          (shown by the gold VIP badge). If they don&apos;t hold, we draw again.
+          We check the conditions above, including that the RABONA username is a real account that either has an active Unlimited
+          subscription or played at least one daily game during the giveaway. If they don&apos;t hold, we draw again.
         </p>
       </Section>
 
