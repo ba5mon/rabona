@@ -6,7 +6,7 @@ import { GameRunner } from "@/components/game/GameRunner";
 import { openPaddleCheckout } from "@/components/PaddleCheckout";
 import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
-import { PLANS, type Plan, type UnlimitedInfo } from "@/lib/shared";
+import { PLANS, type Plan, type UnlimitedInfo, type VoucherInfo } from "@/lib/shared";
 
 export default function UnlimitedPage() {
   return (
@@ -140,6 +140,8 @@ function Unlimited() {
         </div>
       </section>
 
+      <RedeemVoucher signedIn={!!a?.signedIn} onRedeemed={() => { info.reload(); account.reload(); }} />
+
       <section className="grid gap-3 sm:grid-cols-2">
         {PERKS.map(([icon, title, body]) => (
           <div key={title} className="card p-5">
@@ -153,5 +155,44 @@ function Unlimited() {
         Why unranked? Daily tables compare everyone on the same seven questions. Unlimited is practice, so it never affects rankings, streaks or daily stats.
       </p>
     </div>
+  );
+}
+
+/** "Redeem a voucher": a code gives free Unlimited time, no payment. Each code works once. */
+function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed: () => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  async function redeem(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<VoucherInfo>("/api/vouchers/redeem", { method: "POST", json: { code } });
+      const until = new Date(r.until).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+      setMsg({ ok: true, text: `Voucher redeemed: Unlimited is yours until ${until}. Kick off!` });
+      setCode("");
+      onRedeemed();
+    } catch (err) {
+      setMsg({ ok: false, text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="card p-5">
+      <p className="pixel text-[10px] uppercase leading-relaxed text-gold">Redeem a voucher</p>
+      <p className="mt-1 text-sm text-muted">Got a RABONA voucher code? It unlocks Unlimited for free until its end date. No card needed.</p>
+      {signedIn ? (
+        <form onSubmit={redeem} className="mt-3 flex flex-wrap gap-2">
+          <input className="input-pitch !w-60 !py-2 font-mono !text-2xl uppercase tracking-wider" placeholder="RAB-XXXX-XXXX" value={code} maxLength={20}
+            onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Voucher code" autoComplete="off" />
+          <button className="btn-primary !py-2" disabled={busy || code.replace(/[^A-Z0-9]/gi, "").length < 8}>{busy ? "Checking…" : "Redeem"}</button>
+        </form>
+      ) : (
+        <Link href="/login?callbackUrl=/unlimited" className="btn-ghost mt-3 !py-2 text-sm">Sign in to redeem a voucher</Link>
+      )}
+      {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
+    </section>
   );
 }

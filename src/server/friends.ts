@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "crypto";
 import type { FriendCandidate, FriendRequests } from "@/lib/shared";
-import { isActive } from "./access";
+import { hasUnlimited } from "./access";
 import { normalize } from "./kb/normalize";
 import { GameError, ensurePlayer, needsName } from "./service";
 import { mutate, read, type PlayerRec } from "./store";
@@ -24,7 +24,7 @@ export function playerTag(id: string): string {
 }
 
 const lite = (p: PlayerRec, status: FriendCandidate["status"]): FriendCandidate => ({
-  id: p.id, name: p.name, avatar: p.avatar, tag: playerTag(p.id), vip: isActive(p.subscription), status,
+  id: p.id, name: p.name, avatar: p.avatar, tag: playerTag(p.id), vip: hasUnlimited(p), status,
 });
 
 function statusFor(me: PlayerRec, other: PlayerRec): FriendCandidate["status"] {

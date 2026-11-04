@@ -271,9 +271,14 @@ export interface AccountInfo {
   image: string | null;
   provider: string | null;
   subscription: { active: boolean; status: string; renewsAt: string | null; cancelAtPeriodEnd: boolean; test: boolean; paymentFailed: boolean; plan: Plan } | null;
+  /** Unlimited from a voucher (no billing): ends on this date. null when none is running. */
+  voucherUntil: string | null;
   providers: { google: boolean; dev: boolean };
   billing: { paddle: boolean; test: boolean; yearly: boolean };
 }
+
+/** A redeemed voucher: Unlimited until this date. */
+export interface VoucherInfo { until: string; days: number }
 
 export interface UnlimitedInfo {
   subscribed: boolean;

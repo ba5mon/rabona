@@ -11,7 +11,7 @@ import {
 } from "@paddle/paddle-node-sdk";
 import type { Plan } from "@/lib/shared";
 import { GameError } from "./service";
-import { isActive } from "./access";
+import { hasUnlimited, isActive } from "./access";
 import { mutate, read, type PaddleSubscriptionRec, type Subscription } from "./store";
 
 export { isActive };
@@ -53,8 +53,8 @@ function requireApi() {
 // ---------- access ----------
 
 export async function requireSubscriber(playerId: string) {
-  const sub = await read((db) => db.players[playerId]?.subscription);
-  if (!isActive(sub)) throw new GameError(402, "Unlimited mode needs an active RABONA Unlimited subscription.");
+  const player = await read((db) => db.players[playerId]);
+  if (!hasUnlimited(player)) throw new GameError(402, "Unlimited mode needs an active RABONA Unlimited subscription or voucher.");
 }
 
 // ---------- mirroring ----------

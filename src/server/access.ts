@@ -11,3 +11,11 @@ export function isActive(s: Subscription | undefined): boolean {
   const granted = s.status === "active" || s.status === "trialing";
   return s.test ? granted && s.currentPeriodEnd > Date.now() : granted;
 }
+
+/** Is a voucher's free Unlimited time still running? */
+export const voucherActive = (v: { until: number } | undefined) => !!v && v.until > Date.now();
+
+/** Does this player have RABONA Unlimited (and the VIP badge) right now: a paid subscription or a voucher? */
+export function hasUnlimited(p: { subscription?: Subscription; voucher?: { until: number } } | undefined): boolean {
+  return !!p && (isActive(p.subscription) || voucherActive(p.voucher));
+}

@@ -78,6 +78,12 @@ function AccountPanel() {
               <button className="btn-ghost !py-2 text-sm" onClick={manage} disabled={busy}>{sub.test ? "Cancel test subscription" : "Manage billing"}</button>
             </div>
           </>
+        ) : a.voucherUntil ? (
+          <>
+            <p className="mt-1 font-semibold text-gold">Active (voucher)</p>
+            <p className="text-sm text-muted">Free until {new Date(a.voucherUntil).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}. Nothing to cancel: it simply ends then.</p>
+            <Link href="/unlimited" className="btn-primary mt-3 !py-2 text-sm">Play Unlimited</Link>
+          </>
         ) : (
           <>
             <p className="mt-1 text-sm text-muted">{sub ? `Subscription ${sub.status}.` : "Not subscribed."} Endless unranked sets for {PLANS.monthly.price}/month or {PLANS.yearly.price}/year.</p>

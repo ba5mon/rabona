@@ -8,7 +8,7 @@ import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
 import { crowdFor, crowdShare, deepCuts, rarestGiven, scoreFixed, topAnswers } from "./scoring";
-import { isActive } from "./access";
+import { hasUnlimited, isActive } from "./access";
 import { clearRequests, requestsFor } from "./friends";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
@@ -55,7 +55,7 @@ export async function ensurePlayer(id: string): Promise<PlayerRec> {
   });
 }
 
-const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode, vip: isActive(p.subscription) });
+const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode, vip: hasUnlimited(p) });
 
 // ---------------- Scoring helpers ----------------
 
@@ -389,7 +389,7 @@ export async function leaderboard(
       const p = db.players[id];
       return {
         rank: ranks[i], playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
-        streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: isActive(p.subscription),
+        streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: hasUnlimited(p),
       };
     };
     const rows = ranked.slice(0, BOARD_ROWS).map((_, i) => row(i));

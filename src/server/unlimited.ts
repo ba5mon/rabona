@@ -2,7 +2,8 @@ import "server-only";
 import {
   QUESTION_SECONDS, QUESTIONS_PER_DAY, type AnswerReveal, type Category, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
-import { requireSubscriber, isActive } from "./billing";
+import { requireSubscriber } from "./billing";
+import { hasUnlimited } from "./access";
 import { countsAsUsed, loadChallenges } from "./challenges";
 import { dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
@@ -58,7 +59,7 @@ export async function unlimitedInfo(playerId: string): Promise<UnlimitedInfo> {
     const p = db.players[playerId];
     const u = p.unlimited ?? fresh();
     return {
-      subscribed: isActive(p.subscription),
+      subscribed: hasUnlimited(p),
       signedIn: !!p.account,
       setIndex: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setIndex,
       setPoints: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setPoints,

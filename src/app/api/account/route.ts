@@ -1,6 +1,7 @@
 import { auth, DEV_LOGIN_ENABLED, GOOGLE_ENABLED } from "@/auth";
 import type { AccountInfo } from "@/lib/shared";
 import { isActive, PADDLE_ENABLED, TEST_BILLING, YEARLY_ENABLED } from "@/server/billing";
+import { voucherActive } from "@/server/access";
 import { handle, playerId } from "@/server/http";
 import { needsName } from "@/server/service";
 import { read } from "@/server/store";
@@ -24,6 +25,7 @@ export const GET = () =>
       subscription: s
         ? { active: isActive(s), status: s.status, renewsAt: s.currentPeriodEnd ? new Date(s.currentPeriodEnd).toISOString() : null, cancelAtPeriodEnd: s.cancelAtPeriodEnd, test: s.test, paymentFailed: !!s.paymentFailedAt, plan: s.plan ?? "monthly" }
         : null,
+      voucherUntil: p && voucherActive(p.voucher) ? new Date(p.voucher!.until).toISOString() : null,
       providers: { google: GOOGLE_ENABLED, dev: DEV_LOGIN_ENABLED },
       billing: { paddle: PADDLE_ENABLED, test: TEST_BILLING, yearly: YEARLY_ENABLED || TEST_BILLING },
     };

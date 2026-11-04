@@ -23,6 +23,8 @@ export interface PlayerRec {
   account?: { key: string; provider: string; email: string | null; name: string | null; image: string | null; linkedAt: number };
   nameChosen?: boolean; // set once the player picks or confirms a name (ends the first-visit name prompt)
   subscription?: Subscription;
+  /** Unlimited granted by a voucher code (no billing): active until `until`. Separate from the Paddle subscription. */
+  voucher?: { code: string; until: number; redeemedAt: number };
   unlimited?: UnlimitedState;
 }
 
@@ -49,6 +51,18 @@ export interface UnlimitedState {
   points: number;
   sets: number;
   bestSet: number;
+}
+
+export interface VoucherRec {
+  code: string; // e.g. "RAB-7K2Q-M9XD"
+  days: number; // Unlimited time it grants
+  createdAt: number;
+  createdBy: string;
+  note: string; // what it's for, e.g. "Giveaway winner"
+  expiresAt: number | null; // last moment it can be redeemed
+  revokedAt: number | null;
+  redeemedBy: string | null; // player id: a code works once, for one player
+  redeemedAt: number | null;
 }
 
 export interface AnswerRec {
@@ -159,6 +173,8 @@ interface DB {
   generatedQuestions: Record<string, GeneratedQuestionRec>;
   pushSubs: Record<string, PushSubRec>;
   instagram: InstagramState;
+  /** Single-use voucher codes for free Unlimited time: code → record. */
+  vouchers: Record<string, VoucherRec>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
   tierOverrides: Record<string, Record<string, RarityId>>;
   /** 3 once games from the old crowd scoring have been rescored with fixed tiers (service.ts). */
@@ -266,7 +282,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {},
+  tierOverrides: {}, vouchers: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -311,6 +327,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.generatedQuestions ??= {};
   g.__rabonaDb.pushSubs ??= {};
   g.__rabonaDb.tierOverrides ??= {};
+  g.__rabonaDb.vouchers ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }
