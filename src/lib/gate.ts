@@ -2,12 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * Pre-launch gate. With COMING_SOON=on, visitors only see /coming-soon (plus the legal pages, which
- * Paddle's reviewers read). Whoever opens any page with ?preview=<PREVIEW_KEY> gets a cookie that lets
+ * Paddle's reviewers read, and the giveaway rules linked from Instagram). Whoever opens any page with ?preview=<PREVIEW_KEY> gets a cookie that lets
  * them use the whole site; ?preview=off drops it again.
  */
 export const COMING_SOON_PATH = "/coming-soon";
 const PREVIEW_COOKIE = "rb_preview";
-const OPEN_PAGES = [COMING_SOON_PATH, "/privacy", "/terms", "/refunds"];
+const OPEN_PAGES = [COMING_SOON_PATH, "/privacy", "/terms", "/refunds", "/giveaway"];
 // Machine-to-machine routes keep working while the game is closed.
 const OPEN_API = ["/api/health", "/api/billing/webhook", "/api/cron/", "/api/auth/", "/api/move"];
 

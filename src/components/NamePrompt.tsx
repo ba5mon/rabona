@@ -6,7 +6,7 @@ import { useAccount } from "@/lib/account";
 import { randomName } from "@/lib/names";
 
 /** Pages that should never be covered (legal pages are read by reviewers; login has its own flow). */
-const QUIET = ["/privacy", "/terms", "/refunds", "/login", "/admin"];
+const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"];
 
 /**
  * First visit: ask once for a player name (or roll a random one). Shown while the player is still on the
