@@ -9,6 +9,7 @@ import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
 import { crowdFor, crowdShare, scoreFixed, topAnswers } from "./scoring";
 import { isActive } from "./access";
+import { clearRequests, requestsFor } from "./friends";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
@@ -186,6 +187,7 @@ export async function dailyInfo(playerId: string): Promise<DailyInfo> {
       streak: streaks(completedDates(db, playerId)).current,
       scoreSoFar: play ? totalFor(play) : 0,
       goalsSoFar: play ? play.answers.filter((a) => a?.key).length : 0,
+      friendRequests: Object.keys(db.players[playerId]?.friendRequestsIn ?? {}).length,
     };
   });
 }
@@ -436,6 +438,7 @@ export async function profile(playerId: string): Promise<ProfilePayload> {
       },
       history: history.reverse().slice(0, 60),
       friends: me.friends.map((id) => db.players[id]).filter(Boolean).map(pub),
+      friendRequests: requestsFor(db, me),
       unlimited: me.unlimited
         ? { answered: me.unlimited.answered, correct: me.unlimited.correct, points: me.unlimited.points, sets: me.unlimited.sets, bestSet: me.unlimited.bestSet }
         : null,
@@ -475,6 +478,7 @@ export async function addFriend(playerId: string, code: unknown) {
     const me = db.players[playerId];
     if (!me.friends.includes(friend.id)) me.friends.push(friend.id);
     if (!friend.friends.includes(playerId)) friend.friends.push(playerId); // mutual
+    clearRequests(me, friend); // a code settles any pending request between them
     return pub(friend);
   });
 }
@@ -514,7 +518,11 @@ export async function deleteAccount(playerId: string, confirm: unknown) {
       day[anon] = { ...play, playerId: anon };
     }
     for (const [key, id] of Object.entries(db.accounts)) if (id === playerId) delete db.accounts[key];
-    for (const p of Object.values(db.players)) if (p.friends.includes(playerId)) p.friends = p.friends.filter((f) => f !== playerId);
+    for (const p of Object.values(db.players)) {
+      if (p.friends.includes(playerId)) p.friends = p.friends.filter((f) => f !== playerId);
+      delete p.friendRequestsIn?.[playerId];
+      delete p.friendRequestsOut?.[playerId];
+    }
     for (const [k, sub] of Object.entries(db.pushSubs)) if (sub.playerId === playerId) delete db.pushSubs[k];
     delete db.players[playerId];
     return { ok: true };

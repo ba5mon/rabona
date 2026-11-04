@@ -16,6 +16,9 @@ export interface PlayerRec {
   avatar: string;
   friendCode: string;
   friends: string[];
+  /** Friend requests from name search: player id → when it was sent. Codes add instantly and skip these. */
+  friendRequestsIn?: Record<string, number>;
+  friendRequestsOut?: Record<string, number>;
   createdAt: number;
   account?: { key: string; provider: string; email: string | null; name: string | null; image: string | null; linkedAt: number };
   nameChosen?: boolean; // set once the player picks or confirms a name (ends the first-visit name prompt)

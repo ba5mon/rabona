@@ -104,6 +104,22 @@ export interface DailyInfo {
   streak: number;
   scoreSoFar: number; // live points from questions already answered today
   goalsSoFar: number; // correct answers so far today
+  friendRequests: number; // requests waiting for this player to accept
+}
+
+/** A player found by name search, or in a friend request. Never carries the friend code. */
+export interface FriendCandidate {
+  id: string;
+  name: string;
+  avatar: string;
+  tag: string; // short public tag to tell apart players with the same name
+  vip: boolean;
+  status: "none" | "requested" | "incoming" | "friend";
+}
+
+export interface FriendRequests {
+  incoming: FriendCandidate[]; // waiting for you to accept
+  outgoing: FriendCandidate[]; // you asked, waiting for them
 }
 
 export interface PublicPlayer {
@@ -206,6 +222,7 @@ export interface ProfilePayload {
   };
   history: { date: string; number: number; score: number }[];
   friends: PublicPlayer[];
+  friendRequests: FriendRequests;
   unlimited: { answered: number; correct: number; points: number; sets: number; bestSet: number } | null;
 }
 

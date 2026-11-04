@@ -37,6 +37,14 @@ export default function Home() {
 
   return (
     <div className="space-y-12">
+      {!!d?.friendRequests && (
+        <Link href="/profile#friends" className="card flex items-center justify-between gap-3 px-4 py-3 text-sm hover:text-chalk">
+          <span><span className="pixel text-[9px] uppercase text-gold">Friend {d.friendRequests === 1 ? "request" : "requests"}</span>{" "}
+            <span className="text-muted">{d.friendRequests === 1 ? "Someone wants" : `${d.friendRequests} players want`} to be friends.</span></span>
+          <span className="text-pitch">Answer ▶</span>
+        </Link>
+      )}
+
       {/* Title screen */}
       <section className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="text-center lg:text-left anim-rise">

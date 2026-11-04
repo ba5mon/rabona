@@ -26,6 +26,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>To run the game: serve the daily questions, check answers, calculate rarity scores, keep streaks and stats.</li>
           <li>To show leaderboards. Your username, avatar, scores and streak are visible to other players.</li>
+          <li>To let friends find you. Once you've chosen a username, other players can search for it and send you a friend request; search shows your username, avatar and a short player tag, never your friend code.</li>
           <li>To provide RABONA Unlimited and manage your subscription.</li>
           <li>To keep the game fair and secure, for example to prevent cheating and abuse.</li>
         </ul>

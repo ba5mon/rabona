@@ -8,6 +8,7 @@ import { api, useApi } from "@/lib/api";
 import { KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { Reminders } from "@/components/Reminders";
+import { FriendRequestsList, FriendSearch } from "@/components/FriendFinder";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
@@ -259,16 +260,19 @@ export default function ProfilePage() {
         </section>
       )}
 
-      <section className="card p-5">
+      <section id="friends" className="card scroll-mt-24 p-5">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-muted">Friends</p>
-        <form onSubmit={addFriend} className="mt-3 flex flex-wrap gap-2">
+        <FriendRequestsList requests={data.friendRequests} onChange={reload} />
+        <FriendSearch onChange={reload} />
+        <p className="mt-4 text-xs uppercase tracking-[.16em] text-dim">Or add instantly with a friend code</p>
+        <form onSubmit={addFriend} className="mt-2 flex flex-wrap gap-2">
           <input className="input-pitch !w-48 !py-2 !text-base uppercase" placeholder="Friend code" value={code} maxLength={6}
             onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Friend code" />
           <button className="btn-primary !py-2" disabled={code.length < 6}>Add friend</button>
         </form>
         {friendMsg && <p className={`mt-2 text-sm ${friendMsg.ok ? "text-pitch" : "text-danger"}`}>{friendMsg.text}</p>}
         <ul className="mt-4 divide-y divide-line">
-          {data.friends.length === 0 && <li className="py-2 text-sm text-muted">No friends yet. Swap codes and compete on the Friends table.</li>}
+          {data.friends.length === 0 && <li className="py-2 text-sm text-muted">No friends yet. Find them by name or swap codes, then compete on the Friends table.</li>}
           {data.friends.map((f) => (
             <li key={f.id} className="flex items-center gap-3 py-2">
               <KitAvatar avatar={f.avatar} size={30} />
