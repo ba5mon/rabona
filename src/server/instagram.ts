@@ -12,14 +12,18 @@ import { mutate, read } from "./store";
  * Instagram auto-replies. Comments on a post that's linked to a quiz question (admin page) are checked with
  * the game's own answer matcher and answered with the result and its rarity, plus an invite to play.
  *
- * Uses the Instagram API with Instagram Login (graph.instagram.com):
- *   IG_ACCESS_TOKEN  long-lived token of the RABONA Instagram professional account (refreshed automatically)
- *   IG_APP_SECRET    the Meta app's Instagram app secret, to verify webhook signatures
+ * Works with either Meta setup, picked from the token:
+ *   - "API setup with Facebook login" (graph.facebook.com): IG_ACCESS_TOKEN is the long-lived Page access token of
+ *     the Facebook Page linked to the Instagram account (doesn't expire); IG_APP_SECRET is the app secret
+ *     (App settings → Basic).
+ *   - "API setup with Instagram login" (graph.instagram.com): a token starting with "IG", refreshed weekly here;
+ *     IG_APP_SECRET is the Instagram app secret.
  *   IG_VERIFY_TOKEN  any random string, typed into Meta's webhook setup too
  * Off until all three are set. Replies are queued and spaced out, at most one per comment.
  */
-const GRAPH = "https://graph.instagram.com/v23.0";
 const ENV_TOKEN = process.env.IG_ACCESS_TOKEN ?? "";
+const VIA_FACEBOOK = !ENV_TOKEN.startsWith("IG");
+const GRAPH = VIA_FACEBOOK ? "https://graph.facebook.com/v23.0" : "https://graph.instagram.com/v23.0";
 const APP_SECRET = process.env.IG_APP_SECRET ?? "";
 export const VERIFY_TOKEN = process.env.IG_VERIFY_TOKEN ?? "";
 export const IG_ENABLED = !!(ENV_TOKEN && APP_SECRET && VERIFY_TOKEN);
@@ -149,15 +153,37 @@ async function token(): Promise<string> {
   return (await read((db) => db.instagram.token?.value)) || ENV_TOKEN;
 }
 
-let me: { id: string; username: string } | null = null;
-/** Our own account (user_id + username), to recognise comments and replies we wrote ourselves. */
-async function whoAmI(): Promise<{ id: string; username: string }> {
+let me: { id: string; username: string; pageId: string } | null = null;
+/** Our own Instagram account (id + username), to recognise comments and replies we wrote ourselves. */
+async function whoAmI(): Promise<{ id: string; username: string; pageId: string }> {
   if (me) return me;
-  const res = await fetch(`${GRAPH}/me?fields=user_id,username&access_token=${encodeURIComponent(await token())}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Instagram ${res.status} on /me`);
-  const d = (await res.json()) as { user_id?: string | number; username?: string };
-  me = { id: String(d.user_id ?? ""), username: (d.username ?? "").toLowerCase() };
+  const t = encodeURIComponent(await token());
+  if (VIA_FACEBOOK) {
+    // The token belongs to the Facebook Page; the Instagram account hangs off it.
+    const res = await fetch(`${GRAPH}/me?fields=id,instagram_business_account{id,username}&access_token=${t}`, { cache: "no-store" });
+    if (!res.ok) throw new GameError(502, `Instagram ${res.status}: check that IG_ACCESS_TOKEN is the Page access token.`);
+    const d = (await res.json()) as { id?: string; instagram_business_account?: { id?: string; username?: string } };
+    if (!d.instagram_business_account?.id) throw new GameError(502, "This Facebook Page has no Instagram professional account linked to it.");
+    me = { id: d.instagram_business_account.id, username: (d.instagram_business_account.username ?? "").toLowerCase(), pageId: d.id ?? "" };
+  } else {
+    const res = await fetch(`${GRAPH}/me?fields=user_id,username&access_token=${t}`, { cache: "no-store" });
+    if (!res.ok) throw new GameError(502, `Instagram ${res.status}: check IG_ACCESS_TOKEN.`);
+    const d = (await res.json()) as { user_id?: string | number; username?: string };
+    me = { id: String(d.user_id ?? ""), username: (d.username ?? "").toLowerCase(), pageId: "" };
+  }
   return me;
+}
+
+let subscribed = false;
+/** With Facebook login, comment webhooks only arrive once the app is subscribed to the linked Page. */
+async function ensurePageSubscribed(): Promise<string | null> {
+  if (!VIA_FACEBOOK || subscribed) return null;
+  const { pageId } = await whoAmI();
+  const body = new URLSearchParams({ subscribed_fields: "feed", access_token: await token() });
+  const res = await fetch(`${GRAPH}/${pageId}/subscribed_apps`, { method: "POST", body });
+  if (!res.ok) return `Couldn't subscribe the app to your Facebook Page (${res.status}). Webhooks may not arrive.`;
+  subscribed = true;
+  return null;
 }
 
 /** True when our account already replied to this comment (e.g. by hand in the Instagram app). */
@@ -273,7 +299,8 @@ export interface IgMedia { id: string; caption: string; permalink: string; thumb
 
 export async function recentMedia(): Promise<IgMedia[]> {
   if (!IG_ENABLED) return [];
-  const url = `${GRAPH}/me/media?fields=id,caption,permalink,media_type,media_url,thumbnail_url,timestamp&limit=30&access_token=${encodeURIComponent(await token())}`;
+  const owner = VIA_FACEBOOK ? (await whoAmI()).id : "me";
+  const url = `${GRAPH}/${owner}/media?fields=id,caption,permalink,media_type,media_url,thumbnail_url,timestamp&limit=30&access_token=${encodeURIComponent(await token())}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new GameError(502, `Couldn't load Instagram posts (${res.status}). Check IG_ACCESS_TOKEN.`);
   const data = (await res.json()) as { data?: { id: string; caption?: string; permalink?: string; media_type?: string; media_url?: string; thumbnail_url?: string; timestamp?: string }[] };
@@ -288,7 +315,7 @@ export async function adminState() {
   const ig = await read((db) => db.instagram);
   let media: IgMedia[] = [];
   let mediaError: string | null = null;
-  try { media = await recentMedia(); } catch (e) { mediaError = (e as Error).message; }
+  try { media = await recentMedia(); mediaError = await ensurePageSubscribed(); } catch (e) { mediaError = (e as Error).message; }
   return {
     enabled: IG_ENABLED, paused: ig.paused, media, mediaError,
     posts: ig.posts, log: ig.log, queue: queue.length,
@@ -326,7 +353,7 @@ export async function previewReply(questionId: unknown, comment: unknown) {
 
 /** Long-lived tokens last 60 days; refresh weekly (called by the server's timer). */
 export async function refreshTokenIfDue() {
-  if (!IG_ENABLED) return;
+  if (!IG_ENABLED || VIA_FACEBOOK) return; // Page tokens made from a long-lived user token don't expire
   const last = await read((db) => db.instagram.token?.refreshedAt ?? 0);
   if (Date.now() - last < 7 * 86400_000) return;
   const res = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(await token())}`);
