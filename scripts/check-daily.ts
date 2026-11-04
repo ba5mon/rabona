@@ -72,9 +72,11 @@ async function main() {
 
   // 7. Long run: the schedule rolls forward on its own, never repeats a question while never-used ones remain,
   //    and mixes categories and kinds of question.
-  const { unusedDailyIds } = await import("../src/server/challenges");
+  const { unusedDailyIds, FINAL_LAP_FROM } = await import("../src/server/challenges");
+  const { QUESTION_BANK } = await import("../src/server/kb/questions");
+  const hand = new Set(QUESTION_BANK.map((q) => q.id));
   const { familyOf } = await import("../src/server/kb/bank");
-  const start = "2026-11-04";
+  const start = FINAL_LAP_FROM; // hand-written questions used before it get one final turn, so start there
   const unused = await read((db) => unusedDailyIds(db.challenges).length);
   const days: string[] = [];
   for (let i = 0; i < 120; i++) {
@@ -102,6 +104,9 @@ async function main() {
     for (const q of qs) n.set(familyOf(q.id, q.category), (n.get(familyOf(q.id, q.category)) ?? 0) + 1);
     if (Math.max(...n.values()) > 4) console.log("DAY", d, qs.map((q) => `${q.id}[${q.category}]`).join(" "));
   }
+  const maxHand = Math.max(...ids.map((d) => d.filter((q) => hand.has(q)).length));
+  const handUsed = new Set(ids.flat().filter((q) => hand.has(q))).size;
+  check(maxHand <= 1, `hand-written questions' final lap: at most one a day (most: ${maxHand}; ${handUsed} of ${hand.size} used in 120 days)`);
   check(!freshDays.length || maxKind <= 4, `no more than 4 questions of one kind on a fresh day (most: ${maxKind})`);
 
   console.log(failures ? `\n${failures} failure(s)` : "\nAll daily checks passed");

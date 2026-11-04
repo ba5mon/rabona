@@ -3,7 +3,7 @@ import {
   QUESTION_SECONDS, QUESTIONS_PER_DAY, type AnswerReveal, type Category, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
 import { requireSubscriber, isActive } from "./billing";
-import { loadChallenges } from "./challenges";
+import { countsAsUsed, loadChallenges } from "./challenges";
 import { dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
 import { COMPILED, matchAnswer } from "./kb/matcher";
@@ -31,7 +31,8 @@ async function unlimitedPool(): Promise<{ id: string; category: Category }[]> {
   await loadChallenges([today]);
   const playedDays = await read((db) => {
     const ids = new Set<string>();
-    for (const [d, rec] of Object.entries(db.challenges)) if (d < today) rec.questionIds.forEach((id) => ids.add(id));
+    // Hand-written questions retire only after their final daily turn (challenges.ts: FINAL_LAP_FROM).
+    for (const [d, rec] of Object.entries(db.challenges)) if (d < today) rec.questionIds.filter((id) => countsAsUsed(id, d)).forEach((id) => ids.add(id));
     return ids;
   });
   const retired = [...COMPILED.values(), ...RESERVE_META].filter((q) => playedDays.has(q.id));

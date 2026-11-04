@@ -65,6 +65,10 @@ never shown in Unlimited, so practice can't spoil a matchday. `/admin/questions`
 never-used questions are left and warns below 60. If the pool ever ran dry, days would fall back to the
 least-recently-used questions rather than fail.
 
+The hand-written bank was used in rotation before this. Each of its questions gets **one final daily turn**
+from 5 November 2026 (`FINAL_LAP_FROM`), one a day mixed in with the reserve, and retires to Unlimited
+after that turn.
+
 ### Question banks from Wikidata (`npm run kb:unlimited`)
 
 `scripts/unlimited/build.ts` builds two banks from Wikidata (CC0): players who played for two of ~90 big

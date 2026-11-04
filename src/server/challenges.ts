@@ -4,6 +4,7 @@ import { addDays, challengeNumber, dateKey, rng, rotationFor } from "./daily";
 import { syncGenerated } from "./kb/generated";
 import { RESERVE_META, familyOf, getQuestion } from "./kb/bank";
 import { COMPILED, type CompiledQuestion } from "./kb/matcher";
+import { QUESTION_BANK } from "./kb/questions";
 import { mutate, read, type ChallengeRec } from "./store";
 
 /**
@@ -23,19 +24,29 @@ export const SCHEDULE_AHEAD = 3;
 export const GENERATOR_VERSION = 3; // 3: never repeat; unplayed future days from older versions are rebuilt
 const CANDIDATE_POOL = QUESTIONS_PER_DAY * 3;
 
-interface PoolQuestion { id: string; category: string; difficulty: number; family: string; curated: boolean }
+/**
+ * The hand-written bank had been used in rotation before daily questions became never-repeated. Each of its
+ * questions gets one final daily turn from this date (one a day, mixed in with the reserve), then retires.
+ */
+export const FINAL_LAP_FROM = "2026-11-05";
+
+interface PoolQuestion { id: string; category: string; difficulty: number; family: string; curated: boolean; hand: boolean }
+
+const HAND = new Set(QUESTION_BANK.map((q) => q.id));
+/** Has this question had its (last) daily turn on day `d`? Hand-written ones count only from FINAL_LAP_FROM. */
+export const countsAsUsed = (id: string, d: string) => !HAND.has(id) || d >= FINAL_LAP_FROM;
 
 /** Every question that may be a daily question, with what's needed to choose (no compiling). */
 function dailyPool(): PoolQuestion[] {
   return [
-    ...[...COMPILED.values()].map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true })),
-    ...RESERVE_META.map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false })),
+    ...[...COMPILED.values()].map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true, hand: HAND.has(q.id) })),
+    ...RESERVE_META.map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false, hand: false })),
   ];
 }
 
 /** Ids that have never been a daily question, given the schedule. */
 export function unusedDailyIds(challenges: Challenges): string[] {
-  const used = new Set(Object.values(challenges).flatMap((c) => c.questionIds));
+  const used = new Set(Object.entries(challenges).flatMap(([d, c]) => c.questionIds.filter((id) => countsAsUsed(id, d))));
   return dailyPool().filter((q) => !used.has(q.id)).map((q) => q.id);
 }
 
@@ -51,7 +62,7 @@ function generate(challenges: Challenges, date: string): string[] {
   for (const [d, rec] of Object.entries(challenges)) {
     if (d === date) continue;
     for (const id of rec.questionIds) {
-      used.add(id);
+      if (countsAsUsed(id, d)) used.add(id);
       if ((lastUsed.get(id) ?? "") < d) lastUsed.set(id, d);
     }
   }
@@ -59,7 +70,10 @@ function generate(challenges: Challenges, date: string): string[] {
   const all = dailyPool().map((q) => ({ q, r: rand() }));
   let ranked = all
     .filter(({ q }) => !used.has(q.id))
-    .sort((a, b) => Number(b.q.curated) - Number(a.q.curated) || a.r - b.r) // hand-picked first, then the reserve
+    // Hand-picked first (the hand-written bank's final lap in least-recently-used order), then the reserve.
+    .sort((a, b) => Number(b.q.curated) - Number(a.q.curated)
+      || (a.q.hand && b.q.hand ? ((lastUsed.get(a.q.id) ?? "") < (lastUsed.get(b.q.id) ?? "") ? -1 : (lastUsed.get(a.q.id) ?? "") > (lastUsed.get(b.q.id) ?? "") ? 1 : 0) : 0)
+      || a.r - b.r)
     .map((x) => x.q);
   if (ranked.length < QUESTIONS_PER_DAY) {
     // Out of never-used questions (the reserve needs a refill): least recently used instead of no game.
@@ -90,12 +104,14 @@ function generate(challenges: Challenges, date: string): string[] {
       if (picked.filter((p) => p.category === q.category).length >= perCategory) continue;
       if (sameFamily >= perFamily) continue;
       if (rationed && !q.curated && sameFamily >= (ration.get(q.family) ?? 0)) continue;
+      if (q.hand && date >= FINAL_LAP_FROM && picked.some((p) => p.hand)) continue; // final lap: one a day
       picked.push(q);
     }
   }
   // Still short (rounding left the rations under seven): take the kind with the fewest so far that day.
   while (picked.length < QUESTIONS_PER_DAY) {
-    const rest = ranked.filter((q) => !picked.includes(q));
+    const handFull = date >= FINAL_LAP_FROM && picked.some((p) => p.hand);
+    const rest = ranked.filter((q) => !picked.includes(q) && !(handFull && q.hand));
     if (!rest.length) break;
     const count = (q: PoolQuestion) => picked.filter((p) => p.family === q.family).length;
     picked.push(rest.reduce((best, q) => (count(q) < count(best) ? q : best)));
