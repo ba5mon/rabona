@@ -2,6 +2,8 @@ import "server-only";
 import { GLOBAL_ALIASES } from "./aliases";
 import { allowedDistance, levenshtein, normalize } from "./normalize";
 import { QUESTION_BANK } from "./questions";
+import { computeTiers, type TierSource } from "./tiers";
+import type { RarityId } from "@/lib/shared";
 import type { QuestionDef } from "./types";
 
 /** Priority of a lookup key: canonical names beat explicit aliases, which beat generated surnames. */
@@ -12,7 +14,10 @@ interface KeyHit { answer: number; prio: Prio }
 export interface CompiledAnswer {
   key: string; // stable id for counting (normalized canonical)
   display: string;
-  weight: number; // popularity weight for the simulated baseline
+  weight: number; // list-position popularity (legacy crowd scoring of old games)
+  tier: RarityId; // fixed rarity tier (tiers.ts); admin corrections are applied on top at scoring time
+  views: number | null; // yearly English Wikipedia views behind the tier, when measured
+  tierSource: TierSource;
 }
 
 export interface CompiledQuestion extends Omit<QuestionDef, "answers"> {
@@ -69,7 +74,7 @@ export function compile(def: QuestionDef): CompiledQuestion {
     const [display, ...inline] = raw.split("|").map((s) => s.trim());
     const key = normalize(display);
     // Zipf-like popularity by list position.
-    answers.push({ key, display, weight: 1 / Math.pow(i + 1, 1.15) });
+    answers.push({ key, display, weight: 1 / Math.pow(i + 1, 1.15), tier: "common", views: null, tierSource: "list" });
     add(key, { answer: i, prio: Prio.Canonical });
     const aliases = [...inline, ...(GLOBAL_BY_KEY.get(key) ?? [])];
     for (const a of aliases) add(normalize(a), { answer: i, prio: Prio.Alias });
@@ -85,6 +90,12 @@ export function compile(def: QuestionDef): CompiledQuestion {
   for (const [s, set] of surnameCandidates) {
     if (set.size === 1) add(s, { answer: [...set][0], prio: Prio.Surname });
   }
+
+  computeTiers(def.id, answers).forEach((t, i) => {
+    answers[i].tier = t.tier;
+    answers[i].views = t.views;
+    answers[i].tierSource = t.source;
+  });
 
   const fuzzyKeys = [...lookup.keys()].filter((k) => k.length >= 5);
   return { ...def, answers, lookup, fuzzyKeys, tokenSets };

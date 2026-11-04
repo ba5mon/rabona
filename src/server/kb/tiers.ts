@@ -1,6 +1,7 @@
 import "server-only";
 import type { RarityId } from "@/lib/shared";
 import FAMILIARITY from "./familiarity.json";
+import { normalize } from "./normalize";
 import { TIER_OVERRIDES } from "./tier-overrides";
 
 /**
@@ -36,10 +37,13 @@ const OIAM_MIN_DISTANCE = 1.5;
 /** … and to be among the least familiar answers of the question: this share of it, at least one, at most three. */
 const OIAM_SHARE = 0.08;
 const ORDER_WEIGHT = 0.2; // how much the curated list order counts next to Wikipedia views
-const ZIPF = 1.15; // familiarity drop per list position, as in the simulated crowd
+const ZIPF = 1.15; // familiarity drop per list position (log10 units per decade of positions)
 
 type FamFile = Record<string, Record<string, { views: number }>>;
 const FAM = FAMILIARITY as FamFile;
+
+/** tier-overrides.ts names answers as listed; matched by normalized key. */
+const REVIEWED = new Map(Object.entries(TIER_OVERRIDES).map(([q, m]) => [q, new Map(Object.entries(m).map(([a, t]) => [normalize(a), t]))]));
 
 const tierFor = (d: number): RarityId => STEPS.find(([max]) => d <= max)?.[1] ?? "legendary";
 
@@ -78,7 +82,7 @@ export function computeTiers(qid: string, answers: { key: string }[]): AnswerTie
     .filter((i) => dist[i] >= OIAM_MIN_DISTANCE)
     .forEach((i) => (out[i].tier = "one_in_a_million"));
 
-  const fixes = TIER_OVERRIDES[qid];
-  if (fixes) answers.forEach((a, i) => { if (fixes[a.key]) out[i] = { ...out[i], tier: fixes[a.key], source: "review" }; });
+  const fixes = REVIEWED.get(qid);
+  if (fixes) answers.forEach((a, i) => { const t = fixes.get(a.key); if (t) out[i] = { ...out[i], tier: t, source: "review" }; });
   return out;
 }

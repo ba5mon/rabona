@@ -44,7 +44,7 @@ labelled no-charge test subscription.
 | Global aliases (CR7, Man Utd, PSG, FC Bayern…) | `src/server/kb/aliases.ts` |
 | Answer validation: normalisation, aliases, unique surnames, typo tolerance | `src/server/kb/matcher.ts` |
 | Daily schedule: saved per day, 3 days ahead, least-recently-used questions | `src/server/challenges.ts` |
-| Rarity scoring (frequency based) + labelled simulated baseline | `src/server/scoring.ts` |
+| Fixed rarity tiers: familiarity data, list order, review | `src/server/kb/tiers.ts`, `src/server/scoring.ts` |
 | Game rules: server clock, one answer per question, in order | `src/server/service.ts` |
 | Persistence (swap for Supabase) | `src/server/store.ts`, `supabase/schema.sql` |
 
@@ -61,16 +61,30 @@ nothing repeats for about 16 days. A game in progress at the reset can be finish
 questions for 10 minutes. Editing the bank never changes an already-scheduled day; don't delete a
 question until its scheduled days have passed.
 
-### Rarity
+### Rarity (fixed tiers)
 
-For each question, rarity = your answer's share of all valid answers that day:
-≥20% Common (10) · 8–20% Unusual (15) · 3–8% Rare (30) · 1–3% Very Rare (60) · <1% Legendary (85) ·
-nobody else gave it: One in a Million (100). Wrong answers score 0.
+Every accepted answer has a fixed rarity tier, decided in advance and the same for every player
+(`src/server/kb/tiers.ts`). What players type never changes a tier. It combines:
 
-**Simulated baseline:** while a day has fewer than 100 real players (`RABONA_SIMULATED_UNTIL`), the
-pool also includes 400 deterministic simulated answers per question, drawn from each question's
-popularity curve (list order). They're labelled in the UI, never count as players and never appear
-on leaderboards. Turn them off with `RABONA_SIMULATED_BASELINE=off`.
+1. **Familiarity data:** yearly readership of the answer's English Wikipedia article (median month over the
+   last 12, so one-off spikes don't count), measured by `npm run kb:familiarity` into
+   `src/server/kb/familiarity.json`. Wrong article matches are corrected in `scripts/familiarity-titles.json`
+   (`npm run kb:familiarity -- --review` lists doubtful ones).
+2. **The curated answer list:** answers are listed most familiar first; the order counts for a fifth, and is
+   all there is for answers without an article (nicknames, newly harvested questions).
+3. **Review:** editorial corrections in `src/server/kb/tier-overrides.ts`, and admin corrections at
+   `/admin/tiers` (stored in the database, applied to answers given from then on).
+
+Tiers are relative to the question: an answer is compared with its question's most familiar answers
+(the 3rd most read, so one superstar doesn't push everyone else down). Within 2× of that: Common (10) ·
+4×: Unusual (15) · 10×: Rare (30) · ~32×: Very Rare (60) · beyond: Legendary (85). One in a Million (100) goes
+to a question's least familiar answers (up to 8% of them, at most 3) when they are also that obscure.
+Wrong answers score 0.
+
+A daily answer's tier is saved with it when submitted, so tier corrections never change past scores. Games
+played under the old crowd-based scoring were frozen with the tiers they had at the upgrade
+(`freezeLegacyScores` in `src/server/service.ts`). Results still show what share of players gave each
+answer, for interest only. Re-run `npm run kb:familiarity` every few months.
 
 ### Adding questions
 

@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import postgres from "postgres";
+import type { RarityId } from "@/lib/shared";
 
 /**
  * Persistence for the prototype: a single JSON document, in a file or in one Postgres row.
@@ -53,6 +54,8 @@ export interface AnswerRec {
   display: string | null;
   at: number;
   timedOut: boolean;
+  /** Tier awarded when the answer was given (fixed tiers); kept so later tier corrections don't change it. */
+  rarity?: RarityId | null;
 }
 
 export interface PlayRec {
@@ -151,6 +154,10 @@ interface DB {
   generatedQuestions: Record<string, GeneratedQuestionRec>;
   pushSubs: Record<string, PushSubRec>;
   instagram: InstagramState;
+  /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
+  tierOverrides: Record<string, Record<string, RarityId>>;
+  /** 2 once games scored by the old crowd system have had their tiers frozen into their answers. */
+  scoringVersion?: number;
 }
 
 export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd(), ".data", "rabona.json");
@@ -254,6 +261,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
+  tierOverrides: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -297,6 +305,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.paddleEvents ??= [];
   g.__rabonaDb.generatedQuestions ??= {};
   g.__rabonaDb.pushSubs ??= {};
+  g.__rabonaDb.tierOverrides ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

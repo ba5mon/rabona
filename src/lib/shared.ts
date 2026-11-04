@@ -37,12 +37,12 @@ export interface RarityTier {
 }
 
 export const RARITY_TIERS: RarityTier[] = [
-  { id: "common", label: "Common", points: 10, emoji: "⚪", color: "#d9d4ff", blurb: "20% or more of valid answers" },
-  { id: "unusual", label: "Unusual", points: 15, emoji: "🟢", color: "#7cf03d", blurb: "8% to 20% of valid answers" },
-  { id: "rare", label: "Rare", points: 30, emoji: "🔵", color: "#3ee6ff", blurb: "3% to 8% of valid answers" },
-  { id: "very_rare", label: "Very Rare", points: 60, emoji: "🟣", color: "#c77dff", blurb: "1% to 3% of valid answers" },
-  { id: "legendary", label: "Legendary", points: 85, emoji: "🟠", color: "#ff9f1c", blurb: "Under 1%, but someone else found it too" },
-  { id: "one_in_a_million", label: "One in a Million", points: 100, emoji: "🌟", color: "#ffd23f", blurb: "Nobody else gave this answer" },
+  { id: "common", label: "Common", points: 10, emoji: "⚪", color: "#d9d4ff", blurb: "The obvious answers most fans reach for" },
+  { id: "unusual", label: "Unusual", points: 15, emoji: "🟢", color: "#7cf03d", blurb: "Well known, just past the first names" },
+  { id: "rare", label: "Rare", points: 30, emoji: "🔵", color: "#3ee6ff", blurb: "A good answer beyond the usual suspects" },
+  { id: "very_rare", label: "Very Rare", points: 60, emoji: "🟣", color: "#c77dff", blurb: "Uncommon, for fans who know their football" },
+  { id: "legendary", label: "Legendary", points: 85, emoji: "🟠", color: "#ff9f1c", blurb: "A real deep cut" },
+  { id: "one_in_a_million", label: "One in a Million", points: 100, emoji: "🌟", color: "#ffd23f", blurb: "The most obscure answers to a question" },
 ];
 
 export const TIER_BY_ID = Object.fromEntries(RARITY_TIERS.map((t) => [t.id, t])) as Record<RarityId, RarityTier>;
@@ -131,17 +131,15 @@ export interface AnswerReveal {
   matched: string | null;
   rarity: RarityId | null;
   points: number;
-  sameRealCount: number; // other real players with the same answer
+  sameRealCount: number; // other players with the same answer (shown for interest; it doesn't change points)
   realValidCount: number;
-  simulatedIncluded: boolean;
-  share: number; // fraction of the pool that gave this answer (0..1)
+  share: number; // fraction of players' correct answers that were this one (0..1)
   done: boolean;
 }
 
 export interface TopAnswer {
   answer: string;
   real: number;
-  simulated: number;
   share: number;
   rarity: RarityId;
 }
@@ -158,7 +156,6 @@ export interface QuestionResult {
   rarity: RarityId | null;
   points: number;
   realValidCount: number;
-  simulatedCount: number;
   topAnswers: TopAnswer[];
   validAnswerPool: number;
 }
@@ -176,8 +173,6 @@ export interface ResultsPayload {
     averageScore: number | null;
     highestScore: number | null;
     rank: number | null;
-    simulatedBaseline: boolean;
-    simulatedPerQuestion: number;
   };
   streak: number;
   personalBest: number | null;

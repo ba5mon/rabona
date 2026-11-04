@@ -7,7 +7,7 @@ import { SCHEDULE_AHEAD, loadChallenges, questionsFor } from "./challenges";
 import { addDays, dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
 import { COMPILED, matchAnswer } from "./kb/matcher";
-import { SIMULATED_SIZE, SIMULATED_UNTIL, SIMULATION_ENABLED, scoreAnswer, simulatedCounts, type Pool } from "./scoring";
+import { crowdShare, scoreFixed, type Crowd } from "./scoring";
 import { GameError, ensurePlayer } from "./service";
 import { mutate, read, type UnlimitedState } from "./store";
 
@@ -47,15 +47,10 @@ async function protectedIds(): Promise<Set<string>> {
   return blocked;
 }
 
-function pool(qid: string, counts: Record<string, number> | undefined): Pool {
+/** What subscribers have answered to a question in Unlimited (display only; points come from fixed tiers). */
+function crowd(counts: Record<string, number> | undefined): Crowd {
   const real = new Map(Object.entries(counts ?? {}));
-  const realTotal = [...real.values()].reduce((a, b) => a + b, 0);
-  const simIncluded = SIMULATION_ENABLED && realTotal < SIMULATED_UNTIL;
-  return {
-    real, realTotal, simIncluded,
-    sim: simIncluded ? simulatedCounts("unlimited", COMPILED.get(qid)!) : new Map(),
-    simTotal: simIncluded ? SIMULATED_SIZE : 0,
-  };
+  return { real, realTotal: [...real.values()].reduce((a, b) => a + b, 0) };
 }
 
 export async function unlimitedInfo(playerId: string): Promise<UnlimitedInfo> {
@@ -146,14 +141,13 @@ export async function unlimitedAnswer(playerId: string, rawInput: string): Promi
     const late = Date.now() - u.current.servedAt > DURATION_MS + GRACE_MS;
     const match = !late && raw ? matchAnswer(q, raw) : null;
 
-    let s: ReturnType<typeof scoreAnswer> | null = null;
-    let pl = pool(q.id, db.unlimitedAnswers[q.id]);
+    const s = match ? scoreFixed(q, match.key, db.tierOverrides) : null;
     if (match) {
       const counts = (db.unlimitedAnswers[q.id] ??= {});
       counts[match.key] = (counts[match.key] ?? 0) + 1;
-      pl = pool(q.id, counts);
-      s = scoreAnswer(pl, match.key);
     }
+    const cr = crowd(db.unlimitedAnswers[q.id]);
+    const c = match ? crowdShare(cr, match.key) : null;
     u.answered++;
     if (match) {
       u.correct++;
@@ -163,8 +157,8 @@ export async function unlimitedAnswer(playerId: string, rawInput: string): Promi
     advance(u, s?.points ?? 0);
     return {
       index, submitted: raw, correct: !!match, timedOut: late || !raw, matched: match?.display ?? null,
-      rarity: s?.rarity ?? null, points: s?.points ?? 0, sameRealCount: s?.realSame ?? 0,
-      realValidCount: pl.realTotal, simulatedIncluded: pl.simIncluded, share: s?.share ?? 0,
+      rarity: s?.rarity ?? null, points: s?.points ?? 0, sameRealCount: c?.realSame ?? 0,
+      realValidCount: cr.realTotal, share: c?.share ?? 0,
       done: u.setIndex >= QUESTIONS_PER_DAY,
     };
   });

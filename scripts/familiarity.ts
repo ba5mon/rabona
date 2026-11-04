@@ -43,7 +43,9 @@ const DESCRIBES: Record<AnswerKind, RegExp> = {
   football: /football|soccer|national|club/i,
   none: /$^/,
 };
-const BAD_TITLE = /rivalry|trophy|award|^list of|season|squad|derby|supercup|super cup|^\d{4}/i;
+/** Other sports called football (or sharing a name with a footballer): never the right page. */
+const OTHER_SPORT = /american football|australian rules|gridiron|rugby|basketball|ice hockey|cricket|baseball|college/i;
+const BAD_TITLE = /rivalry|trophy|award|^list of|season|squad|derby|supercup|super cup|^\d{4}|in international football|reserves|youth|under-\d|\bu-?\d\d\b| (ii|b)$/i;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -69,7 +71,8 @@ const API = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatv
 /** `exact`: the page was asked for by title, so a missing short description is accepted (many team pages have none). */
 const usable = (p: Page | undefined, kind: AnswerKind, exact = false): p is Page =>
   !!p && p.missing === undefined && !p.pageprops?.disambiguation && !BAD_TITLE.test(p.title) &&
-  (DESCRIBES[kind].test(p.description ?? "") || (exact && !p.description)) && (kind !== "women" || /women/i.test(p.title)) && (kind !== "nation" || /national/i.test(p.title));
+  (DESCRIBES[kind].test(p.description ?? "") || (exact && !p.description)) && !OTHER_SPORT.test(`${p.title} ${p.description ?? ""}`) &&
+  (kind === "women" ? /women/i.test(p.title) : !/women|ladies|femenino|feminile/i.test(p.title)) && (kind !== "nation" || /national/i.test(p.title));
 
 /** Exact-title lookups, 50 per request. Returns requested title → final page (after normalisation and redirects). */
 async function exactPages(titles: string[]): Promise<Map<string, Page>> {
@@ -97,8 +100,12 @@ async function searchPage(name: string, kind: AnswerKind): Promise<Page | null> 
   const hits = Object.values(r?.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   const want = normalize(name).split(" ").filter((t) => t.length >= 3);
   const fits = hits.filter((h) => usable(h, kind) && (want.length === 0 || want.some((w) => normalize(h.title).includes(w))));
-  // Prefer a title that starts with the answer ("Arsenal F.C." for "Arsenal").
-  return fits.find((h) => normalize(h.title).startsWith(normalize(name))) ?? fits[0] ?? null;
+  // Search order decides between equals: the exact title, then "Ronaldo (Brazilian footballer)"-style titles,
+  // then any title starting with the answer ("Arsenal F.C." for "Arsenal"), then the best fitting hit.
+  const n = normalize(name);
+  const t = (h: Page) => normalize(h.title);
+  return fits.find((h) => t(h) === n) ?? fits.find((h) => h.title.toLowerCase().startsWith(`${name.toLowerCase()} (`))
+    ?? fits.find((h) => t(h).startsWith(n)) ?? fits[0] ?? null;
 }
 
 function monthRange(): [string, string] {

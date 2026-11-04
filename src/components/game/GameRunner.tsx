@@ -358,7 +358,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
               </div>
               <p className="mx-auto mt-4 max-w-md text-muted">
                 Every right answer is a shot on goal. Common answer: scrappy goal. Rare answer: top bins.
-                One nobody else gives: <span className="text-gold">a rabona</span>. Wrong answer: saved.
+                The most obscure answers: <span className="text-gold">a rabona</span>. Wrong answer: saved.
               </p>
               {phase.daily.status === "in_progress" && (
                 <p className="mt-3 text-gold">{answeredSoFar} of 7 taken. A shot you left mid-clock may have expired.</p>
@@ -418,7 +418,7 @@ const FINISH_TEXT: Record<RarityId, string> = {
   rare: "Absolute rocket",
   very_rare: "Top bins!",
   legendary: "What a worldie!",
-  one_in_a_million: "A RABONA. Nobody else found that!",
+  one_in_a_million: "A RABONA. One in a million!",
 };
 
 function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, resultsHref }: {
@@ -452,8 +452,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
               <p className="scoreboard mt-2 text-6xl leading-none" style={{ color: tier.color }}>+<CountUp to={r.points} /></p>
               <p className="pixel mt-2 text-[9px] uppercase text-chalk">{FINISH_TEXT[r.rarity]}</p>
               <p className="mt-2 text-sm text-muted">
-                {r.sameRealCount === 0 ? "No other real fan gave this answer today." : `${r.sameRealCount} other real fan${r.sameRealCount === 1 ? "" : "s"} gave this answer.`}{" "}
-                {(r.share * 100).toFixed(1)}% of answers{r.simulatedIncluded ? " (incl. simulated baseline)" : ""}.
+                {r.sameRealCount === 0 ? "No other fan has given this answer yet." : `${r.sameRealCount} other fan${r.sameRealCount === 1 ? "" : "s"} gave this answer too.`}
               </p>
             </>
           )}

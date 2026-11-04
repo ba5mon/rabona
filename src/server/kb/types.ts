@@ -7,7 +7,7 @@ export interface QuestionDef {
   difficulty: 1 | 2 | 3;
   text: string;
   /**
-   * Accepted answers, ordered roughly from most to least popular (drives the simulated baseline).
+   * Accepted answers, ordered roughly from most to least familiar (counts toward the fixed rarity tiers, see tiers.ts).
    * Format: "Canonical Name|alias|alias". Global aliases are merged in automatically.
    */
   answers: string[];

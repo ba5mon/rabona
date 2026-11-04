@@ -1,13 +1,13 @@
 import "server-only";
 import {
-  KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, encodeAvatar,
+  KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
   type AnswerReveal, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
   type QuestionResult, type RarityId, type ResultsPayload, type ServedQuestion,
 } from "@/lib/shared";
 import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
 import { matchAnswer } from "./kb/matcher";
-import { buildPool, scoreAnswer, SIMULATED_SIZE, topAnswers, type Pool } from "./scoring";
+import { crowdFor, crowdShare, legacyTiers, scoreFixed, topAnswers } from "./scoring";
 import { isActive } from "./access";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
@@ -58,36 +58,60 @@ const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p
 
 // ---------------- Scoring helpers ----------------
 
-type PoolCache = Map<string, Pool>;
-
 function completedPlays(plays: Record<string, PlayRec> | undefined): PlayRec[] {
   return Object.values(plays ?? {}).filter((p) => p.finishedAt);
 }
 
-/** Every real player who has submitted at least one answer counts toward the rarity pool. */
+/** Every real player who has submitted at least one answer counts toward the "what players answered" stats. */
 function poolPlays(plays: Record<string, PlayRec> | undefined): PlayRec[] {
   return Object.values(plays ?? {}).filter((p) => p.answers.some(Boolean));
 }
 
-function getPool(cache: PoolCache, date: string, i: number, plays: PlayRec[]): Pool {
-  const k = `${date}:${i}`;
-  let pool = cache.get(k);
-  if (!pool) {
-    pool = buildPool(date, i, questionsFor(date)[i], plays);
-    cache.set(k, pool);
-  }
-  return pool;
-}
-
-function scorePlay(play: PlayRec, allPlays: PlayRec[], cache: PoolCache) {
-  return play.answers.map((a, i) => {
-    if (!a?.key) return { rarity: null as RarityId | null, points: 0, share: 0, realSame: 0 };
-    return scoreAnswer(getPool(cache, play.date, i, allPlays), a.key);
+/** Points per question: the tier saved with each answer when it was given. */
+function scorePlay(play: PlayRec) {
+  return play.answers.map((a) => {
+    const rarity = a?.key ? a.rarity ?? null : null;
+    return { rarity, points: rarity ? TIER_BY_ID[rarity].points : 0 };
   });
 }
 
-function totalFor(play: PlayRec, allPlays: PlayRec[], cache: PoolCache) {
-  return scorePlay(play, allPlays, cache).reduce((s, x) => s + x.points, 0);
+function totalFor(play: PlayRec) {
+  return scorePlay(play).reduce((s, x) => s + x.points, 0);
+}
+
+/**
+ * Games played before fixed tiers were scored by the crowd, live. On the first request after the upgrade,
+ * every such answer gets the tier it had at that moment written into it, so past results, personal bests
+ * and leaderboards keep their scores. Runs once per database (db.scoringVersion).
+ */
+const FZ = globalThis as { __rabonaFrozen?: Promise<void> };
+export function freezeLegacyScores(): Promise<void> {
+  FZ.__rabonaFrozen ??= (async () => {
+    if (await read((db) => db.scoringVersion === 2)) return;
+    await loadChallenges(await read((db) => Object.keys(db.plays)));
+    await mutate((db) => {
+      if (db.scoringVersion === 2) return;
+      const days = Object.keys(db.plays);
+      for (const d of days) {
+        const plays = Object.values(db.plays[d]);
+        const pool = poolPlays(db.plays[d]);
+        questionsFor(d).forEach((q, i) => {
+          const tierFor = legacyTiers(d, i, q, pool);
+          for (const p of plays) {
+            const a = p.answers[i];
+            if (a && a.rarity === undefined) a.rarity = a.key ? tierFor(a.key) : null;
+          }
+        });
+      }
+      touchPlayDays(days);
+      db.scoringVersion = 2;
+      console.log(`[rabona] froze crowd-scored answers on ${days.length} days; fixed tiers from now on`);
+    });
+  })().catch((e) => {
+    FZ.__rabonaFrozen = undefined; // try again on the next request
+    throw e;
+  });
+  return FZ.__rabonaFrozen;
 }
 
 // ---------------- Streaks ----------------
@@ -141,6 +165,7 @@ async function loadPlayerDates(playerId: string) {
 }
 
 export async function dailyInfo(playerId: string): Promise<DailyInfo> {
+  await freezeLegacyScores();
   const player = await ensurePlayer(playerId);
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
@@ -157,7 +182,7 @@ export async function dailyInfo(playerId: string): Promise<DailyInfo> {
       realPlayersToday: poolPlays(db.plays[date]).length,
       player: pub(player),
       streak: streaks(completedDates(db, playerId)).current,
-      scoreSoFar: play ? totalFor(play, poolPlays(db.plays[date]), new Map()) : 0,
+      scoreSoFar: play ? totalFor(play) : 0,
       goalsSoFar: play ? play.answers.filter((a) => a?.key).length : 0,
     };
   });
@@ -204,6 +229,7 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
 }
 
 export async function submitAnswer(playerId: string, index: number, rawInput: string): Promise<AnswerReveal> {
+  await freezeLegacyScores();
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
   const qs = questionsFor(date);
@@ -227,13 +253,14 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
     const done = play.answers.every(Boolean);
     if (done) { play.finishedAt = now; BOARD_CACHE.clear(); } // a finished game shows on the tables straight away
 
-    const plays = poolPlays(db.plays[date]);
-    const pool = buildPool(date, index, qs[index], plays);
-    const s = match ? scoreAnswer(pool, match.key) : null;
+    const s = match ? scoreFixed(qs[index], match.key, db.tierOverrides) : null;
+    play.answers[index]!.rarity = s?.rarity ?? null;
+    const crowd = crowdFor(index, poolPlays(db.plays[date]));
+    const c = match ? crowdShare(crowd, match.key) : null;
     return {
       index, submitted: raw, correct: !!match, timedOut: late || !raw, matched: match?.display ?? null,
-      rarity: s?.rarity ?? null, points: s?.points ?? 0, sameRealCount: s?.realSame ?? 0,
-      realValidCount: pool.realTotal, simulatedIncluded: pool.simIncluded, share: s?.share ?? 0, done,
+      rarity: s?.rarity ?? null, points: s?.points ?? 0, sameRealCount: c?.realSame ?? 0,
+      realValidCount: crowd.realTotal, share: c?.share ?? 0, done,
     };
   });
 }
@@ -241,6 +268,7 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
 // ---------------- Results ----------------
 
 export async function results(playerId: string, date: string): Promise<ResultsPayload> {
+  await freezeLegacyScores();
   const player = await ensurePlayer(playerId);
   const today = dateKey();
   if (date > today) throw new GameError(404, "That challenge hasn't kicked off yet.");
@@ -256,28 +284,26 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
     // Today's questions and answers stay hidden until you've finished.
     if (isToday && !mine?.finishedAt) throw new GameError(403, "Finish today's challenge to see the results.");
 
-    const cache: PoolCache = new Map();
-    const scored = mine ? scorePlay(mine, all, cache) : [];
+    const scored = mine ? scorePlay(mine) : [];
     const questions: QuestionResult[] = qs.map((q, i) => {
-      const pool = getPool(cache, date, i, all);
+      const crowd = crowdFor(i, all);
       const a = mine?.answers[i] ?? null;
       return {
         index: i, text: q.text, category: q.category, difficulty: q.difficulty,
         submitted: a ? a.raw : null, matched: a?.display ?? null, correct: !!a?.key, timedOut: !!a?.timedOut,
         rarity: scored[i]?.rarity ?? null, points: scored[i]?.points ?? 0,
-        realValidCount: pool.realTotal, simulatedCount: pool.simTotal,
-        topAnswers: topAnswers(pool, q), validAnswerPool: q.answers.length,
+        realValidCount: crowd.realTotal,
+        topAnswers: topAnswers(crowd, q, db.tierOverrides), validAnswerPool: q.answers.length,
       };
     });
-    const totals = done.map((p) => ({ id: p.playerId, total: totalFor(p, all, cache) })).sort((a, b) => b.total - a.total);
+    const totals = done.map((p) => ({ id: p.playerId, total: totalFor(p) })).sort((a, b) => b.total - a.total);
     const myTotal = scored.reduce((s, x) => s + x.points, 0);
     const rankIdx = totals.findIndex((t) => t.id === playerId);
     const myDates = completedDates(db, playerId);
     const best = myDates.reduce<number | null>((m, d) => {
-      const t = totalFor(db.plays[d][playerId], poolPlays(db.plays[d]), cache);
+      const t = totalFor(db.plays[d][playerId]);
       return m === null || t > m ? t : m;
     }, null);
-    const pool0 = getPool(cache, date, 0, all);
     return {
       date, number: challengeNumber(date), isToday, played: !!mine, completed: !!mine?.finishedAt,
       total: myTotal, questions,
@@ -286,8 +312,6 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
         averageScore: totals.length ? Math.round(totals.reduce((s, t) => s + t.total, 0) / totals.length) : null,
         highestScore: totals.length ? totals[0].total : null,
         rank: rankIdx >= 0 ? rankIdx + 1 : null,
-        simulatedBaseline: pool0.simIncluded,
-        simulatedPerQuestion: pool0.simIncluded ? SIMULATED_SIZE : 0,
       },
       streak: streaks(myDates, today).current,
       personalBest: best,
@@ -315,7 +339,13 @@ const BOARD_TTL_MS = 30_000;
 // On globalThis so every copy of this module (one per route bundle) shares it, and finishing a game clears it.
 const BOARD_CACHE = ((globalThis as { __rabonaBoards?: Map<string, { at: number; agg: Map<string, { score: number; games: number }> }> }).__rabonaBoards ??= new Map());
 
-export async function leaderboard(playerId: string, period: Period, friendsOnly: boolean): Promise<{ rows: LeaderboardRow[]; range: string }> {
+/** Only this many rows are sent; a player further down still gets their own position (`you`). */
+const BOARD_ROWS = 100;
+
+export async function leaderboard(
+  playerId: string, period: Period, friendsOnly: boolean,
+): Promise<{ rows: LeaderboardRow[]; range: string; you: LeaderboardRow | null; totalPlayers: number }> {
+  await freezeLegacyScores();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadChallenges(await read((db) => Object.keys(db.plays)));
@@ -330,12 +360,10 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
     let agg = hit && Date.now() - hit.at < BOARD_TTL_MS ? hit.agg : null;
     if (!agg) {
       agg = new Map<string, { score: number; games: number }>();
-      const cache: PoolCache = new Map();
       for (const d of dates) {
-        const all = poolPlays(db.plays[d]);
         for (const p of completedPlays(db.plays[d])) {
           const cur = agg.get(p.playerId) ?? { score: 0, games: 0 };
-          cur.score += totalFor(p, all, cache);
+          cur.score += totalFor(p);
           cur.games++;
           agg.set(p.playerId, cur);
         }
@@ -343,44 +371,46 @@ export async function leaderboard(playerId: string, period: Period, friendsOnly:
       BOARD_CACHE.set(ck, { at: Date.now(), agg });
     }
     const allowed = friendsOnly ? new Set([playerId, ...me.friends]) : null;
-    const rows = [...agg.entries()]
+    const ranked = [...agg.entries()]
       .filter(([id]) => (!allowed || allowed.has(id)) && db.players[id])
-      .sort((a, b) => b[1].score - a[1].score || a[1].games - b[1].games)
-      .slice(0, 100)
-      .map(([id, v], i, arr) => {
-        const p = db.players[id];
-        const rank = i > 0 && arr[i - 1][1].score === v.score ? -1 : i + 1;
-        return {
-          rank, playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
-          streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: isActive(p.subscription),
-        };
-      });
-    // Shared ranks for ties.
-    for (let i = 0; i < rows.length; i++) if (rows[i].rank === -1) rows[i].rank = rows[i - 1].rank;
+      .sort((a, b) => b[1].score - a[1].score || a[1].games - b[1].games);
+    // Shared ranks for ties: a player's rank is one more than the number of players strictly ahead.
+    const ranks: number[] = [];
+    ranked.forEach(([, v], i) => { ranks[i] = i > 0 && ranked[i - 1][1].score === v.score ? ranks[i - 1] : i + 1; });
+    const row = (i: number): LeaderboardRow => {
+      const [id, v] = ranked[i];
+      const p = db.players[id];
+      return {
+        rank: ranks[i], playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
+        streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: isActive(p.subscription),
+      };
+    };
+    const rows = ranked.slice(0, BOARD_ROWS).map((_, i) => row(i));
+    const mine = ranked.findIndex(([id]) => id === playerId);
     const range =
       period === "daily" ? today
       : period === "weekly" ? `${dates[0]} → ${today}`
       : period === "monthly" ? new Date(`${today}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
       : "All time";
-    return { rows, range };
+    return { rows, range, you: mine >= 0 ? row(mine) : null, totalPlayers: ranked.length };
   });
 }
 
 // ---------------- Profile & friends ----------------
 
 export async function profile(playerId: string): Promise<ProfilePayload> {
+  await freezeLegacyScores();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadPlayerDates(playerId);
   return read((db) => {
     const dates = completedDates(db, playerId);
-    const cache: PoolCache = new Map();
     const rarityCounts = Object.fromEntries([...RARITY_TIERS.map((t) => [t.id, 0]), ["wrong", 0]]) as Record<RarityId | "wrong", number>;
     let correct = 0;
     let answered = 0;
     const history = dates.map((d) => {
       const play = db.plays[d][playerId];
-      const s = scorePlay(play, poolPlays(db.plays[d]), cache);
+      const s = scorePlay(play);
       s.forEach((x) => {
         answered++;
         if (x.rarity) {

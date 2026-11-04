@@ -164,14 +164,6 @@ function Results() {
         </section>
       )}
 
-      {r.stats.simulatedBaseline && (
-        <p className="rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gold/90">
-          <b>Demo crowd active.</b> With fewer than 100 real players this day, rarity is calculated against a labelled, simulated
-          baseline of {r.stats.simulatedPerQuestion} answers per question, built from each question's popularity curve, plus every real answer.
-          Simulated answers never count as players and never appear on tables.
-        </p>
-      )}
-
       {/* Per-question report */}
       <section className="space-y-3">
         {r.questions.map((q) => {
@@ -199,7 +191,7 @@ function Results() {
               )}
               <div className="mt-4">
                 <p className="mb-2 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim">
-                  Most given answers · {q.realValidCount} real{q.simulatedCount ? ` + ${q.simulatedCount} simulated` : ""} · {q.validAnswerPool} accepted answers exist
+                  What players answered · {q.realValidCount} correct answer{q.realValidCount === 1 ? "" : "s"} · {q.validAnswerPool} accepted answers exist
                 </p>
                 <ul className="space-y-1.5">
                   {q.topAnswers.map((a) => (

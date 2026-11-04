@@ -16,7 +16,7 @@ const PERIODS = [
 export default function LeaderboardPage() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("daily");
   const [friends, setFriends] = useState(false);
-  const { data, loading, error, reload } = useApi<{ rows: LeaderboardRow[]; range: string }>(
+  const { data, loading, error, reload } = useApi<{ rows: LeaderboardRow[]; range: string; you: LeaderboardRow | null; totalPlayers: number }>(
     `/api/leaderboard?period=${period}${friends ? "&friends=1" : ""}`,
   );
 
@@ -43,6 +43,18 @@ export default function LeaderboardPage() {
         </div>
       </div>
 
+      {data && (
+        <p className="card px-4 py-3 text-muted" aria-live="polite">
+          {data.you ? (
+            <>You&apos;re <span className="scoreboard text-pitch">{ordinal(data.you.rank)}</span> of{" "}
+              <span className="scoreboard text-chalk">{data.totalPlayers}</span> with{" "}
+              <span className="scoreboard text-gold">{data.you.score}</span> pts.</>
+          ) : (
+            <>You&apos;re not on this table yet. <Link href="/play" className="text-pitch underline">Play today&apos;s game</Link> to get a rank.</>
+          )}
+        </p>
+      )}
+
       <div className="card overflow-hidden">
         <div className="grid grid-cols-[3rem_1fr_4.5rem_4.5rem] gap-2 border-b border-line px-4 py-3 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem]">
           <span>Pos</span><span>Player</span><span className="text-right">{period === "daily" ? "Games" : "Played"}</span><span className="text-right">Streak</span><span className="hidden text-right sm:block">Points</span>
@@ -57,31 +69,45 @@ export default function LeaderboardPage() {
           </div>
         )}
         <ol>
-          {data?.rows.map((r) => (
-            <li key={r.playerId}
-              className={`grid grid-cols-[3rem_1fr_4.5rem_4.5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
-              <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : "text-dim"}`}>
-                {r.rank}{r.rank % 10 === 1 && r.rank !== 11 ? "ST" : r.rank % 10 === 2 && r.rank !== 12 ? "ND" : r.rank % 10 === 3 && r.rank !== 13 ? "RD" : "TH"}
-              </span>
-              <span className="flex min-w-0 items-center gap-3">
-                <KitAvatar avatar={r.avatar} size={34} />
-                <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
-                    {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
-                  </span>
-                  {/* Phones: the badge sits under the name so it doesn't squeeze it. */}
-                  <span className="scoreboard flex items-center gap-1.5 text-xs text-muted sm:hidden"><span className="whitespace-nowrap">{r.score} pts</span>{r.vip && <VipBadge />}</span>
-                </span>
-              </span>
-              <span className="scoreboard text-right text-muted">{r.games}</span>
-              <span className="scoreboard text-right">{r.streak > 0 ? `${r.streak}🔥` : "–"}</span>
-              <span className="scoreboard hidden text-right text-3xl leading-none text-gold sm:block">{String(r.score).padStart(3, "0")}</span>
-            </li>
-          ))}
+          {data?.rows.map((r) => <Row key={r.playerId} r={r} />)}
         </ol>
+        {/* Outside the top 100: the player's own row, after a gap, so they always see where they stand. */}
+        {data?.you && !data.rows.some((r) => r.isYou) && (
+          <div className="border-t-4 border-edge bg-[#0b0822]">
+            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim">Your position</p>
+            <ol><Row r={data.you} /></ol>
+          </div>
+        )}
       </div>
-      <p className="text-xs text-dim">Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's points are live until the reset.</p>
+      <p className="text-xs text-dim">Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's table fills in as players finish.</p>
     </div>
+  );
+}
+
+const ordinal = (n: number) =>
+  `${n}${n % 10 === 1 && n % 100 !== 11 ? "ST" : n % 10 === 2 && n % 100 !== 12 ? "ND" : n % 10 === 3 && n % 100 !== 13 ? "RD" : "TH"}`;
+
+function Row({ r }: { r: LeaderboardRow }) {
+  return (
+    <li
+      className={`grid grid-cols-[3rem_1fr_4.5rem_4.5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
+      <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : r.isYou ? "text-pitch" : "text-dim"}`}>
+        {ordinal(r.rank)}
+      </span>
+      <span className="flex min-w-0 items-center gap-3">
+        <KitAvatar avatar={r.avatar} size={34} />
+        <span className="min-w-0">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+            {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
+          </span>
+          {/* Phones: the badge sits under the name so it doesn't squeeze it. */}
+          <span className="scoreboard flex items-center gap-1.5 text-xs text-muted sm:hidden"><span className="whitespace-nowrap">{r.score} pts</span>{r.vip && <VipBadge />}</span>
+        </span>
+      </span>
+      <span className="scoreboard text-right text-muted">{r.games}</span>
+      <span className="scoreboard text-right">{r.streak > 0 ? `${r.streak}🔥` : "–"}</span>
+      <span className="scoreboard hidden text-right text-3xl leading-none text-gold sm:block">{String(r.score).padStart(3, "0")}</span>
+    </li>
   );
 }

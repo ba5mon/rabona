@@ -4,7 +4,7 @@ import { TIER_BY_ID, type RarityId } from "@/lib/shared";
 import { COMPILED, matchAnswer, type CompiledQuestion } from "./kb/matcher";
 import { syncGenerated } from "./kb/generated";
 import { normalize } from "./kb/normalize";
-import { scoreAnswer, simulatedCounts, SIMULATED_SIZE, type Pool } from "./scoring";
+import { scoreFixed, type TierOverrides } from "./scoring";
 import { GameError } from "./service";
 import { mutate, read } from "./store";
 
@@ -77,7 +77,7 @@ const TIER_LINES: Record<RarityId, string[]> = {
   rare: ["🔵 {a}? Correct, and RARE! Nice one 👏", "✅ {a} is right, and RARE 🔵 Good football brain!"],
   very_rare: ["🟣 {a}?! Correct and VERY RARE! That's elite 🔥", "✅ {a}, VERY RARE 🟣 Hardly anyone thought of that!"],
   legendary: ["🟠 {a}! LEGENDARY answer ✅ Almost nobody gets that one 🤯", "✅ {a} is correct and LEGENDARY 🟠 Respect!"],
-  one_in_a_million: ["🌟 {a}! ONE IN A MILLION ✅ Nobody else here said it 🤯", "✅ {a}: nobody else gave that answer. ONE IN A MILLION 🌟"],
+  one_in_a_million: ["🌟 {a}! ONE IN A MILLION ✅ Hardly anyone knows that one 🤯", "✅ {a}: the deepest cut there is. ONE IN A MILLION 🌟"],
 };
 const WRONG = [
   "Hmm, \"{g}\" isn't one of the answers for this one 🙈 Have another go!",
@@ -86,16 +86,10 @@ const WRONG = [
 ];
 const SINGLE = ["✅ {a}, correct! Well played 👏", "{a} is right ✅ Football brain confirmed 🧠"];
 
-function poolFor(mediaId: string, q: CompiledQuestion, counts: Record<string, number>): Pool {
-  const real = new Map(Object.entries(counts));
-  return { real, realTotal: [...real.values()].reduce((a, b) => a + b, 0), sim: simulatedCounts(`ig:${mediaId}`, q), simTotal: SIMULATED_SIZE, simIncluded: true };
-}
-
 /**
- * Grade one comment for a question. `counts` are the answers already given on this post (the comment's own
- * answer is counted in when `record` is set, so the next commenter sees it as less rare).
+ * Grade one comment for a question. Correct answers get their fixed rarity tier (the same as in the game).
  */
-export function grade(q: CompiledQuestion, comment: string, seed: string, counts: Record<string, number> = {}, mediaId = "preview"): Grade {
+export function grade(q: CompiledQuestion, comment: string, seed: string, overrides?: TierOverrides): Grade {
   const gs = guesses(comment);
   if (!gs.length) return { outcome: "skip", reason: "no answer in the comment" };
   const hits = gs.map((g) => ({ g, m: matchAnswer(q, g) }));
@@ -108,11 +102,7 @@ export function grade(q: CompiledQuestion, comment: string, seed: string, counts
     return { outcome: "wrong", reply: `${pick(WRONG, seed).replace("{g}", g.slice(0, 40))} ${retry}` };
   }
   // Several names: answer about the rarest correct one.
-  const pool = poolFor(mediaId, q, counts);
-  const scored = right.map((h) => {
-    const n = (counts[h.m!.key] ?? 0) + 1;
-    return { h, s: scoreAnswer({ ...pool, real: new Map(pool.real).set(h.m!.key, n), realTotal: pool.realTotal + 1 }, h.m!.key, true) };
-  }).sort((a, b) => TIER_BY_ID[b.s.rarity].points - TIER_BY_ID[a.s.rarity].points);
+  const scored = right.map((h) => ({ h, s: scoreFixed(q, h.m!.key, overrides) })).sort((a, b) => TIER_BY_ID[b.s.rarity].points - TIER_BY_ID[a.s.rarity].points);
   const best = scored[0], a = best.h.m!.display;
   const line = q.answers.length === 1 ? pick(SINGLE, seed) : pick(TIER_LINES[best.s.rarity], seed);
   const extra = right.length > 1 ? ` (${right.length} correct answers, that was your rarest)` : "";
@@ -252,7 +242,7 @@ async function enqueue(ev: CommentEvent): Promise<boolean> {
       ig.replied.push(ev.id);
       if (ig.replied.length > REMEMBER) ig.replied.splice(0, ig.replied.length - REMEMBER);
       const counts = (ig.counts[ev.mediaId] ??= {});
-      const gr = grade(q, ev.text, ev.id, counts, ev.mediaId);
+      const gr = grade(q, ev.text, ev.id, db.tierOverrides);
       if (gr.outcome === "correct") for (const g of guesses(ev.text)) { const m = matchAnswer(q, g); if (m) counts[m.key] = (counts[m.key] ?? 0) + 1; }
       ig.log.unshift({ at: Date.now(), commentId: ev.id, mediaId: ev.mediaId, username: ev.username, comment: ev.text.slice(0, 120), reply: gr.reply ?? null, outcome: gr.reason ? `skip: ${gr.reason}` : gr.outcome });
       ig.log.length = Math.min(ig.log.length, LOG_SIZE);
@@ -348,7 +338,7 @@ export async function previewReply(questionId: unknown, comment: unknown) {
   const q = typeof questionId === "string" ? COMPILED.get(questionId) : undefined;
   if (!q) throw new GameError(400, "Pick a question.");
   if (typeof comment !== "string" || !comment.trim()) throw new GameError(400, "Type a comment to test.");
-  return grade(q, comment.slice(0, 300), comment);
+  return grade(q, comment.slice(0, 300), comment, await read((db) => db.tierOverrides));
 }
 
 /** Long-lived tokens last 60 days; refresh weekly (called by the server's timer). */

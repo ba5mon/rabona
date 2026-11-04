@@ -629,9 +629,9 @@
    "views": 730752
   },
   "luis suarez": {
-   "title": "Luis Suárez (Spanish footballer)",
-   "description": "Spanish footballer (1935–2023)",
-   "views": 64836
+   "title": "Luis Suárez (Uruguayan footballer)",
+   "description": "Uruguayan footballer (born 1987)",
+   "views": 240708
   },
   "sergio aguero": {
    "title": "Sergio Agüero",
@@ -736,9 +736,9 @@
    "views": 2325552
   },
   "luis suarez": {
-   "title": "Luis Suárez (Spanish footballer)",
-   "description": "Spanish footballer (1935–2023)",
-   "views": 64836
+   "title": "Luis Suárez (Uruguayan footballer)",
+   "description": "Uruguayan footballer (born 1987)",
+   "views": 240708
   },
   "erling haaland": {
    "title": "Erling Haaland",
@@ -1000,9 +1000,9 @@
    "views": 1042200
   },
   "luis suarez": {
-   "title": "Luis Suárez (Spanish footballer)",
-   "description": "Spanish footballer (1935–2023)",
-   "views": 64836
+   "title": "Luis Suárez (Uruguayan footballer)",
+   "description": "Uruguayan footballer (born 1987)",
+   "views": 240708
   },
   "virgil van dijk": {
    "title": "Virgil van Dijk",
@@ -1525,9 +1525,9 @@
    "views": 1668012
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "as roma": {
    "title": "AS Roma",
@@ -1888,9 +1888,9 @@
    "views": 408204
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "parma": {
    "title": "Parma Calcio 1913",
@@ -1898,9 +1898,9 @@
    "views": 355860
   },
   "galatasaray": {
-   "title": "Galatasaray S.K.",
-   "description": "Turkish professional sports club",
-   "views": 45684
+   "title": "Galatasaray S.K. (football)",
+   "description": "Turkish professional football club",
+   "views": 831624
   },
   "schalke 04": {
    "title": "FC Schalke 04",
@@ -1923,9 +1923,9 @@
    "views": 501000
   },
   "cska moscow": {
-   "title": "CSKA Moscow",
-   "description": "Sports club based in Moscow, Russia",
-   "views": 31092
+   "title": "PFC CSKA Moscow",
+   "description": "Russian professional football club",
+   "views": 192924
   },
   "ifk goteborg": {
    "title": "IFK Göteborg",
@@ -2177,9 +2177,9 @@
    "views": 450228
   },
   "river plate": {
-   "title": "River Plate F.C.",
-   "description": "Uruguayan football club",
-   "views": 10578
+   "title": "Club Atlético River Plate",
+   "description": "Professional sports club in Buenos Aires, Argentina",
+   "views": 402414
   },
   "flamengo": {
    "title": "CR Flamengo",
@@ -2192,9 +2192,9 @@
    "views": 281088
   },
   "independiente": {
-   "title": "Independiente Rivadavia",
-   "description": "Argentine football club",
-   "views": 72102
+   "title": "Club Atlético Independiente",
+   "description": "Argentine professional sports club",
+   "views": 195450
   },
   "penarol": {
    "title": "Peñarol",
@@ -2641,9 +2641,9 @@
    "views": 418710
   },
   "partizan": {
-   "title": "FC Partizan Minsk",
-   "description": "Former football club in Minsk, Belarus",
-   "views": 7584
+   "title": "FK Partizan",
+   "description": "Association football club",
+   "views": 220176
   },
   "panathinaikos": {
    "title": "Panathinaikos F.C.",
@@ -2828,9 +2828,9 @@
    "views": 105738
   },
   "dinamo tbilisi": {
-   "title": "Dinamo Tbilisi",
-   "description": "Georgian sports club",
-   "views": 2856
+   "title": "FC Dinamo Tbilisi",
+   "description": "Association football club in Georgia",
+   "views": 114444
   }
  },
  "cl-english-euro": {
@@ -3213,9 +3213,9 @@
    "views": 1702812
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "as roma": {
    "title": "AS Roma",
@@ -3523,9 +3523,9 @@
    "views": 559248
   },
   "fenerbahce": {
-   "title": "Fenerbahçe S.K.",
-   "description": "Turkish professional sports club",
-   "views": 64140
+   "title": "Fenerbahçe S.K. (football)",
+   "description": "Turkish association football club",
+   "views": 1132992
   },
   "west bromwich albion": {
    "title": "West Bromwich Albion F.C.",
@@ -3669,9 +3669,9 @@
    "views": 1129728
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "anderlecht": {
    "title": "RSC Anderlecht",
@@ -3753,14 +3753,14 @@
    "views": 3895500
   },
   "river plate": {
-   "title": "River Plate F.C.",
-   "description": "Uruguayan football club",
-   "views": 10578
+   "title": "Club Atlético River Plate",
+   "description": "Professional sports club in Buenos Aires, Argentina",
+   "views": 402414
   },
   "galatasaray": {
-   "title": "Galatasaray S.K.",
-   "description": "Turkish professional sports club",
-   "views": 45684
+   "title": "Galatasaray S.K. (football)",
+   "description": "Turkish professional football club",
+   "views": 831624
   },
   "rayo vallecano": {
    "title": "Rayo Vallecano",
@@ -3800,9 +3800,9 @@
    "views": 355860
   },
   "river plate": {
-   "title": "River Plate F.C.",
-   "description": "Uruguayan football club",
-   "views": 10578
+   "title": "Club Atlético River Plate",
+   "description": "Professional sports club in Buenos Aires, Argentina",
+   "views": 402414
   },
   "genoa": {
    "title": "Genoa CFC",
@@ -3817,9 +3817,9 @@
    "views": 1833192
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "manchester united": {
    "title": "Manchester United F.C.",
@@ -4946,9 +4946,9 @@
    "views": 384534
   },
   "great britain": {
-   "title": "Great Britain national American football team",
-   "description": "Team representing the UK in international gridiron",
-   "views": 6864
+   "title": "Great Britain Olympic football team",
+   "description": "",
+   "views": 53016
   },
   "uruguay": {
    "title": "Uruguay national football team",
@@ -6325,9 +6325,9 @@
    "views": 1702812
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "everton": {
    "title": "Everton F.C.",
@@ -6387,9 +6387,9 @@
    "views": 1129728
   },
   "fenerbahce": {
-   "title": "Fenerbahçe S.K.",
-   "description": "Turkish professional sports club",
-   "views": 64140
+   "title": "Fenerbahçe S.K. (football)",
+   "description": "Turkish association football club",
+   "views": 1132992
   },
   "benfica": {
    "title": "S.L. Benfica",
@@ -6434,9 +6434,9 @@
    "views": 1668012
   },
   "napoli": {
-   "title": "Napoli Women",
-   "description": "Italian football club",
-   "views": 5832
+   "title": "SSC Napoli",
+   "description": "Association football club in Italy",
+   "views": 994560
   },
   "fiorentina": {
    "title": "ACF Fiorentina",
@@ -6800,9 +6800,9 @@
    "views": 9780
   },
   "carlos alberto": {
-   "title": "Carlos Alberto (footballer, born December 1984)",
-   "description": "Brazilian footballer",
-   "views": 26016
+   "title": "Carlos Alberto Torres",
+   "description": "Brazilian footballer and manager (1944–2016)",
+   "views": 95400
   },
   "jairzinho": {
    "title": "Jairzinho",
@@ -7396,9 +7396,9 @@
    "views": 247416
   },
   "alejandro gomez": {
-   "title": "Alejandro Gómez (Mexican footballer)",
-   "description": "Mexican footballer (born 2002)",
-   "views": 7380
+   "title": "Papu Gómez",
+   "description": "Argentine footballer (born 1988)",
+   "views": 83970
   },
   "thiago almada": {
    "title": "Thiago Almada",
@@ -8292,9 +8292,9 @@
    "views": 143316
   },
   "carlos alberto": {
-   "title": "Carlos Alberto (footballer, born December 1984)",
-   "description": "Brazilian footballer",
-   "views": 26016
+   "title": "Carlos Alberto Torres",
+   "description": "Brazilian footballer and manager (1944–2016)",
+   "views": 95400
   },
   "dino zoff": {
    "title": "Dino Zoff",
@@ -8839,9 +8839,9 @@
    "views": 10223928
   },
   "luis suarez": {
-   "title": "Luis Suárez (Spanish footballer)",
-   "description": "Spanish footballer (1935–2023)",
-   "views": 64836
+   "title": "Luis Suárez (Uruguayan footballer)",
+   "description": "Uruguayan footballer (born 1987)",
+   "views": 240708
   },
   "thierry henry": {
    "title": "Thierry Henry",
@@ -10117,9 +10117,9 @@
    "views": 458616
   },
   "luis suarez": {
-   "title": "Luis Suárez (Spanish footballer)",
-   "description": "Spanish footballer (1935–2023)",
-   "views": 64836
+   "title": "Luis Suárez (Uruguayan footballer)",
+   "description": "Uruguayan footballer (born 1987)",
+   "views": 240708
   },
   "patrick kluivert": {
    "title": "Patrick Kluivert",
@@ -10239,9 +10239,9 @@
    "views": 232968
   },
   "emerson": {
-   "title": "Emerson (footballer, born July 1980)",
-   "description": "Brazilian footballer (1980–2026)",
-   "views": 384
+   "title": "Emerson (footballer, born 1976)",
+   "description": "Brazilian footballer",
+   "views": 58086
   },
   "luis del sol": {
    "title": "Luis del Sol",

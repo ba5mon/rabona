@@ -5,62 +5,34 @@ import type { CompiledQuestion } from "./kb/matcher";
 import type { PlayRec } from "./store";
 
 /**
- * Rarity is decided purely by answer frequency.
+ * Scoring uses fixed tiers. Every accepted answer has a rarity tier decided in advance (src/server/kb/tiers.ts:
+ * familiarity data, the curated answer list and editorial review), and an admin can correct a tier at
+ * /admin/questions. The same answer always scores the same, however many players give it. A daily answer's
+ * tier is saved with the answer when it is submitted, so later corrections never change a score already given.
  *
- * Pool = valid answers from real players for that date+question, plus — while a day has fewer than
- * SIMULATED_UNTIL real players — a deterministic simulated baseline of SIMULATED_SIZE answers drawn
- * from each question's popularity curve. Simulated answers are labelled everywhere they appear and
- * never show up on leaderboards or in player counts.
+ * What players actually answered is still counted, but only for display ("12% of players gave this").
  */
-export const SIMULATED_SIZE = 400;
-export const SIMULATED_UNTIL = Number(process.env.RABONA_SIMULATED_UNTIL ?? 100);
-export const SIMULATION_ENABLED = process.env.RABONA_SIMULATED_BASELINE !== "off";
 
-const THRESHOLDS: [number, RarityId][] = [
-  [0.2, "common"],
-  [0.08, "unusual"],
-  [0.03, "rare"],
-  [0.01, "very_rare"],
-];
+/** Admin corrections, from db.tierOverrides: question id → answer key → tier. */
+export type TierOverrides = Record<string, Record<string, RarityId>>;
 
-export function tierForShare(share: number, othersWithSame: number): RarityId {
-  if (othersWithSame <= 0) return "one_in_a_million";
-  for (const [min, id] of THRESHOLDS) if (share >= min) return id;
-  return "legendary";
+export function tierOf(q: CompiledQuestion, key: string, overrides?: TierOverrides): RarityId {
+  return overrides?.[q.id]?.[key] ?? q.answers.find((a) => a.key === key)?.tier ?? "common";
 }
 
-const simCache = new Map<string, Map<string, number>>();
-
-export function simulatedCounts(date: string, q: CompiledQuestion): Map<string, number> {
-  const cacheKey = `${date}:${q.id}`;
-  const hit = simCache.get(cacheKey);
-  if (hit) return hit;
-  const rand = rng(`sim:${cacheKey}`);
-  const total = q.answers.reduce((s, a) => s + a.weight, 0);
-  const counts = new Map<string, number>();
-  for (let i = 0; i < SIMULATED_SIZE; i++) {
-    let r = rand() * total;
-    for (const a of q.answers) {
-      r -= a.weight;
-      if (r <= 0) {
-        counts.set(a.key, (counts.get(a.key) ?? 0) + 1);
-        break;
-      }
-    }
-  }
-  simCache.set(cacheKey, counts);
-  return counts;
+export function scoreFixed(q: CompiledQuestion, key: string, overrides?: TierOverrides) {
+  const rarity = tierOf(q, key, overrides);
+  return { rarity, points: TIER_BY_ID[rarity].points };
 }
 
-export interface Pool {
+// ---------------- What players answered (display only) ----------------
+
+export interface Crowd {
   real: Map<string, number>;
   realTotal: number;
-  sim: Map<string, number>;
-  simTotal: number;
-  simIncluded: boolean;
 }
 
-export function buildPool(date: string, qIndex: number, q: CompiledQuestion, plays: PlayRec[]): Pool {
+export function crowdFor(qIndex: number, plays: PlayRec[]): Crowd {
   const real = new Map<string, number>();
   let realTotal = 0;
   for (const p of plays) {
@@ -70,33 +42,66 @@ export function buildPool(date: string, qIndex: number, q: CompiledQuestion, pla
       realTotal++;
     }
   }
-  const realPlayers = plays.length;
-  const simIncluded = SIMULATION_ENABLED && realPlayers < SIMULATED_UNTIL;
-  const sim = simIncluded ? simulatedCounts(date, q) : new Map<string, number>();
-  const simTotal = simIncluded ? SIMULATED_SIZE : 0;
-  return { real, realTotal, sim, simTotal, simIncluded };
+  return { real, realTotal };
 }
 
-/** Score one valid answer. `includesSelf` = the pool's real counts already contain this player's answer. */
-export function scoreAnswer(pool: Pool, key: string, includesSelf = true) {
-  const realSame = (pool.real.get(key) ?? 0) - (includesSelf ? 1 : 0);
-  const simSame = pool.sim.get(key) ?? 0;
-  const total = pool.realTotal + pool.simTotal + (includesSelf ? 0 : 1);
-  const share = (realSame + simSame + 1) / Math.max(1, total);
-  const rarity = tierForShare(share, realSame + simSame);
-  return { rarity, points: TIER_BY_ID[rarity].points, share, realSame };
+/** Other players who gave this answer, and its share of all correct answers (this player's answer included). */
+export function crowdShare(crowd: Crowd, key: string, includesSelf = true) {
+  const realSame = (crowd.real.get(key) ?? 0) - (includesSelf ? 1 : 0);
+  const total = crowd.realTotal + (includesSelf ? 0 : 1);
+  return { realSame: Math.max(0, realSame), share: (realSame + 1) / Math.max(1, total) };
 }
 
-export function topAnswers(pool: Pool, q: CompiledQuestion, limit = 6): TopAnswer[] {
-  const total = Math.max(1, pool.realTotal + pool.simTotal);
+export function topAnswers(crowd: Crowd, q: CompiledQuestion, overrides?: TierOverrides, limit = 6): TopAnswer[] {
+  const total = Math.max(1, crowd.realTotal);
   return q.answers
     .map((a) => {
-      const real = pool.real.get(a.key) ?? 0;
-      const simulated = pool.sim.get(a.key) ?? 0;
-      const share = (real + simulated) / total;
-      return { answer: a.display, real, simulated, share, rarity: tierForShare(share, real + simulated - 1) };
+      const real = crowd.real.get(a.key) ?? 0;
+      return { answer: a.display, real, share: real / total, rarity: tierOf(q, a.key, overrides) };
     })
-    .filter((a) => a.real + a.simulated > 0)
-    .sort((a, b) => b.real + b.simulated - (a.real + a.simulated))
+    .filter((a) => a.real > 0)
+    .sort((a, b) => b.real - a.real)
     .slice(0, limit);
+}
+
+// ---------------- Legacy crowd scoring ----------------
+//
+// Before fixed tiers, rarity was an answer's share of that day's correct answers, padded with 400 simulated
+// answers while a day had fewer than 100 real players. It is kept only to freeze the scores of games played
+// under that system (service.ts: freezeLegacyScores), so past results and leaderboards don't change.
+
+const LEGACY_SIMULATED_SIZE = 400;
+const LEGACY_SIMULATED_UNTIL = Number(process.env.RABONA_SIMULATED_UNTIL ?? 100);
+const LEGACY_SIMULATION = process.env.RABONA_SIMULATED_BASELINE !== "off";
+const LEGACY_THRESHOLDS: [number, RarityId][] = [[0.2, "common"], [0.08, "unusual"], [0.03, "rare"], [0.01, "very_rare"]];
+
+function legacySimulated(date: string, q: CompiledQuestion): Map<string, number> {
+  const rand = rng(`sim:${date}:${q.id}`);
+  const total = q.answers.reduce((s, a) => s + a.weight, 0);
+  const counts = new Map<string, number>();
+  for (let i = 0; i < LEGACY_SIMULATED_SIZE; i++) {
+    let r = rand() * total;
+    for (const a of q.answers) {
+      r -= a.weight;
+      if (r <= 0) {
+        counts.set(a.key, (counts.get(a.key) ?? 0) + 1);
+        break;
+      }
+    }
+  }
+  return counts;
+}
+
+/** The crowd-based tier an answer had under the old system, given everyone who answered that day. */
+export function legacyTiers(date: string, qIndex: number, q: CompiledQuestion, plays: PlayRec[]) {
+  const crowd = crowdFor(qIndex, plays);
+  const simOn = LEGACY_SIMULATION && plays.length < LEGACY_SIMULATED_UNTIL;
+  const sim = simOn ? legacySimulated(date, q) : new Map<string, number>();
+  const total = crowd.realTotal + (simOn ? LEGACY_SIMULATED_SIZE : 0);
+  return (key: string): RarityId => {
+    const same = (crowd.real.get(key) ?? 0) - 1 + (sim.get(key) ?? 0);
+    if (same <= 0) return "one_in_a_million";
+    const share = (same + 1) / Math.max(1, total);
+    return LEGACY_THRESHOLDS.find(([min]) => share >= min)?.[1] ?? "legendary";
+  };
 }

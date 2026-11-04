@@ -7,7 +7,7 @@ export const metadata = { title: "How to play · RABONA" };
 const STEPS = [
   { n: "01", t: "Same seven for everyone", d: "Every day at 00:00 UTC a new matchday drops: seven football questions, identical for every player in every time zone." },
   { n: "02", t: "25 seconds, one shot", d: "Each question has many correct answers. Type one. The clock starts when the question appears and whatever you've typed is submitted at the whistle." },
-  { n: "03", t: "Correct is not enough", d: "Wrong answers score 0. Correct answers score by rarity: the fewer people who gave the same answer, the more it's worth." },
+  { n: "03", t: "Correct is not enough", d: "Wrong answers score 0. Correct answers score by rarity: the more obscure the answer, the more it's worth." },
   { n: "04", t: "Climb the tables", d: "Points add up to a daily score out of 700, plus weekly, monthly and all-time tables. Keep a daily streak going." },
 ];
 
@@ -32,13 +32,14 @@ export default function HowToPlay() {
       <section className="card p-6">
         <h2 className="pixel text-sm uppercase leading-relaxed text-gold">Rarity tiers</h2>
         <p className="mt-2 text-muted">
-          Rarity is your answer's share of all valid answers to that question on that day. It comes from real answer
-          frequencies and is never assigned at random.
+          Every accepted answer has a fixed rarity, set in advance and the same for every player. It measures how
+          familiar the answer is: how much fans read about it (Wikipedia readership over the past year), checked against
+          our curated answer lists and reviewed by hand. A rare answer stays rare however many people find it.
         </p>
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left">
             <thead className="text-xs uppercase tracking-[.16em] text-dim">
-              <tr><th className="py-2">Tier</th><th>Share of valid answers</th><th className="text-right">Points</th></tr>
+              <tr><th className="py-2">Tier</th><th>What it means</th><th className="text-right">Points</th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {RARITY_TIERS.map((t) => (
@@ -66,11 +67,11 @@ export default function HowToPlay() {
           </ul>
         </div>
         <div className="card p-6">
-          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Live scores & the demo crowd</h2>
+          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Fixed scores</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-            <li>Rarity is live through the day: if more fans give your answer later, it can become less rare. Scores settle at the reset.</li>
-            <li>While a matchday has fewer than 100 real players, the pool also includes a <b className="text-gold">simulated baseline</b> of 400 answers per question, drawn from each question's popularity curve, so scoring is meaningful from the first player.</li>
-            <li>Simulated answers are labelled in every report, never count as players and never appear on leaderboards.</li>
+            <li>Your points are locked in the moment you answer. Nothing other players do changes them.</li>
+            <li>Results show what other fans answered, for fun. It doesn't affect anyone's score.</li>
+            <li>Tiers are relative to the question: an answer is compared with the other right answers to that question.</li>
             <li>Leaving mid-question doesn't pause the clock. That question expires.</li>
           </ul>
         </div>

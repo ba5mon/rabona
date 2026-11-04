@@ -1,7 +1,10 @@
 // Run: npm run check:kb — validates the question bank, aliases, matcher and daily rotation.
 import { COMPILED, matchAnswer, selfCheck } from "../src/server/kb/matcher";
 import { rotationFor as questionsFor, addDays, dateKey } from "../src/server/daily";
-import { simulatedCounts, scoreAnswer, buildPool } from "../src/server/scoring";
+import { scoreFixed } from "../src/server/scoring";
+import { normalize } from "../src/server/kb/normalize";
+import { TIER_OVERRIDES } from "../src/server/kb/tier-overrides";
+import { RARITY_TIERS } from "../src/lib/shared";
 
 let failures = 0;
 const problems = selfCheck();
@@ -65,12 +68,31 @@ for (let i = 0; i < cycleDays; i++) {
   }
 }
 
-// Rarity sanity: popular answers score low, obscure ones high.
-const q = COMPILED.get("in-wc-winners")!;
-const pool = buildPool(today, 0, q, []);
-const sim = simulatedCounts(today, q);
-console.log("WC winners baseline:", [...sim.entries()].map(([k, v]) => `${k}:${v}`).join(" "));
-console.log("Brazil ->", scoreAnswer(pool, "brazil", false).rarity, "| Uruguay ->", scoreAnswer(pool, "uruguay", false).rarity);
+// Fixed tiers: every answer has one, famous answers sit low and obscure ones high, every tier is used.
+const tierCount = Object.fromEntries(RARITY_TIERS.map((t) => [t.id, 0])) as Record<string, number>;
+for (const q of COMPILED.values()) {
+  for (const a of q.answers) {
+    if (!(a.tier in tierCount)) { console.log("NO TIER", q.id, a.display); failures++; continue; }
+    tierCount[a.tier]++;
+  }
+  if (q.answers.length >= 8 && q.answers[0].tier !== "common" && q.answers[0].tier !== "unusual") {
+    console.log(`TIER? ${q.id}: first-listed answer "${q.answers[0].display}" is ${q.answers[0].tier}`);
+  }
+}
+// Every editorial correction must name a real answer of a real question.
+for (const [qid, fixes] of Object.entries(TIER_OVERRIDES)) {
+  const q = COMPILED.get(qid);
+  if (!q) { console.log("TIER OVERRIDE for unknown question", qid); failures++; continue; }
+  for (const name of Object.keys(fixes)) {
+    if (!q.answers.some((a) => a.key === normalize(name))) { console.log("TIER OVERRIDE for unknown answer", qid, name); failures++; }
+  }
+}
+for (const [t, n] of Object.entries(tierCount)) if (!n) { console.log("UNUSED TIER", t); failures++; }
+console.log("Tiers:", Object.entries(tierCount).map(([t, n]) => `${t} ${n}`).join(" · "));
+const wc = COMPILED.get("in-wc-winners")!;
+const brazil = scoreFixed(wc, "brazil"), uruguay = scoreFixed(wc, "uruguay");
+console.log("Brazil ->", brazil.rarity, "| Uruguay ->", uruguay.rarity);
+if (brazil.points > uruguay.points) { console.log("Brazil should not outscore Uruguay"); failures++; }
 
 console.log(`\n${COMPILED.size} questions, ${[...COMPILED.values()].reduce((s, q) => s + q.answers.length, 0)} accepted answers`);
 console.log("Today:", questionsFor(today).map((q) => `[${q.category}] ${q.text}`).join("\n       "));

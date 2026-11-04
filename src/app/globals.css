@@ -67,11 +67,15 @@ body {
 *, *::before, *::after { border-radius: 0 !important; }
 
 /* CRT scanlines over everything (purely decorative). Absolute, not fixed: iOS Safari tints its status-bar
-   area from fixed elements at the top, and a see-through fixed layer made page content show through there. */
+   area from fixed elements at the top, and a see-through fixed layer made page content show through there.
+   The lines are one small 3px tile repeated, with no blend mode: a single gradient spanning a long page (the
+   100-row high-score table) is rasterised at reduced resolution by mobile browsers, so its lines grew wider
+   and blurrier further down the page. A tiny repeated tile is drawn at full resolution at any page height. */
 body::after {
   content: ""; position: absolute; inset: 0; z-index: 70; pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(0,0,0,0.13) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
+  background-image: linear-gradient(180deg, rgba(0,0,0,0.13) 0 1px, transparent 1px);
+  background-size: 100% 3px;
+  background-repeat: repeat;
 }
 
 /* Night sky over a floodlit stadium: pixel stars, purple haze, pitch glow at the bottom. */

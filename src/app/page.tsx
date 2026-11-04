@@ -49,7 +49,7 @@ export default function Home() {
           </p>
           <p className="mx-auto mt-4 max-w-md text-lg text-muted lg:mx-0">
             Seven questions. Same for everyone. Every right answer is a shot on goal, and the rarer your answer,
-            the better the finish. Find one nobody else thought of and you score a <span className="text-gold">rabona</span>.
+            the better the finish. Find the deepest cut of all and you score a <span className="text-gold">rabona</span>.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             {cta ? (
@@ -112,7 +112,7 @@ export default function Home() {
         {/* Points table */}
         <div className="card p-5 sm:p-6">
           <h2 className="pixel text-sm uppercase text-gold">Points table</h2>
-          <p className="mt-2 text-muted">Rarity = how few players gave your answer today.</p>
+          <p className="mt-2 text-muted">Rarity = how obscure your answer is. Every answer has a fixed tier.</p>
           <ul className="mt-4 space-y-2">
             {[...RARITY_TIERS].reverse().map((t) => (
               <li key={t.id} className="flex items-center gap-3 border-4 border-edge bg-[#0b0822] px-3 py-2">

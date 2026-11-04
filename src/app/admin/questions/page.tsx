@@ -64,6 +64,7 @@ export default function AdminQuestionsPage() {
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Question review</h1>
           <p className="mt-1 text-muted">Questions built from Wikidata. Nothing reaches players until you approve it.</p>
+          <p className="mt-1 text-sm"><Link href="/admin/tiers" className="text-cyan underline">Rarity tiers of every answer →</Link></p>
         </div>
         <button className="btn-primary" onClick={harvest} disabled={busy}>{busy ? "Fetching from Wikidata…" : "Fetch new questions now"}</button>
       </div>
