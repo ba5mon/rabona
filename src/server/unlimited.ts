@@ -7,6 +7,7 @@ import { SCHEDULE_AHEAD, loadChallenges, questionsFor } from "./challenges";
 import { addDays, dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
 import { COMPILED, matchAnswer, type CompiledQuestion } from "./kb/matcher";
+import { unlimitedBank } from "./kb/unlimited-bank";
 import { crowdShare, scoreFixed, type Crowd } from "./scoring";
 import { GameError, ensurePlayer } from "./service";
 import { mutate, read, type UnlimitedState } from "./store";
@@ -27,6 +28,9 @@ const GRACE_MS = 2500;
  */
 const RECENT_DAYS_MAX = 30;
 const MIN_FREE_SHARE = 0.4;
+
+/** A question by id: the daily bank (incl. approved harvested ones) or the Unlimited-only bank. */
+const questionById = (id: string) => COMPILED.get(id) ?? unlimitedBank().get(id);
 
 const fresh = (): UnlimitedState => ({
   current: null, setIndex: 0, setPoints: 0, seen: [], answered: 0, correct: 0, points: 0, sets: 0, bestSet: 0,
@@ -66,7 +70,7 @@ export async function unlimitedInfo(playerId: string): Promise<UnlimitedInfo> {
       setPoints: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setPoints,
       setGoals: u.setIndex >= QUESTIONS_PER_DAY ? 0 : u.setGoals ?? 0,
       stats: { answered: u.answered, correct: u.correct, points: u.points, sets: u.sets, bestSet: u.bestSet },
-      available: COMPILED.size - blocked.size,
+      available: COMPILED.size - blocked.size + unlimitedBank().size,
     };
   });
 }
@@ -81,8 +85,8 @@ export async function unlimitedNext(playerId: string, category: Category | null)
 
     if (u.current && !u.current.answered) {
       if (now - u.current.servedAt <= DURATION_MS + GRACE_MS) {
-        const q = COMPILED.get(u.current.qid)!;
-        return serve(q.id, u.setIndex, u.current.servedAt, now);
+        const q = questionById(u.current.qid);
+        if (q) return serve(q.id, u.setIndex, u.current.servedAt, now);
       }
       // Abandoned mid-clock: counts as a miss.
       u.answered++;
@@ -94,7 +98,9 @@ export async function unlimitedNext(playerId: string, category: Category | null)
       u.setGoals = 0;
     }
 
-    const candidates = [...COMPILED.values()].filter((q) => !blocked.has(q.id) && (!category || q.category === category));
+    // Daily-bank questions not protected for the daily game, plus every Unlimited-only question.
+    const candidates = [...[...COMPILED.values()].filter((q) => !blocked.has(q.id)), ...unlimitedBank().values()]
+      .filter((q) => !category || q.category === category);
     if (!candidates.length) throw new GameError(404, "No questions available in that category right now.");
     const q = pickNext(u, candidates);
     // `seen` is a most-recent-last history without duplicates: a replayed question moves to the end.
@@ -125,7 +131,7 @@ export function pickNext(u: UnlimitedState, candidates: CompiledQuestion[]): Com
 }
 
 function serve(qid: string, index: number, servedAt: number, now: number): ServedQuestion {
-  const q = COMPILED.get(qid)!;
+  const q = questionById(qid)!;
   return {
     index, text: q.text, category: q.category, difficulty: q.difficulty,
     remainingMs: Math.max(0, servedAt + DURATION_MS - now), durationMs: DURATION_MS,
@@ -149,7 +155,8 @@ export async function unlimitedAnswer(playerId: string, rawInput: string): Promi
   return mutate((db) => {
     const u = db.players[playerId].unlimited;
     if (!u?.current || u.current.answered) throw new GameError(409, "No open question. Fetch the next one.");
-    const q = COMPILED.get(u.current.qid)!;
+    const q = questionById(u.current.qid);
+    if (!q) throw new GameError(409, "That question is no longer available. Fetch the next one.");
     const index = u.setIndex;
     const late = Date.now() - u.current.servedAt > DURATION_MS + GRACE_MS;
     const match = !late && raw ? matchAnswer(q, raw) : null;
