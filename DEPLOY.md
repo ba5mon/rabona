@@ -36,6 +36,7 @@ git push -u origin main
 | `RABONA_DATA_FILE` | `/data/rabona.json`, only when you use a persistent volume instead of a database |
 | `AUTH_SECRET` | a **new** secret: `openssl rand -base64 32` (don't reuse the local one) |
 | `AUTH_URL` | `https://YOUR_DOMAIN`. Once it is your own domain, pages on the old `*.onrender.com` address redirect there (API routes stay reachable) |
+| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | optional: the token from Cloudflare → Analytics & Logs → Web Analytics (site playrabona.app) turns on cookieless visitor stats. Redeploy after setting it. Game stats are at `/admin/stats` (ADMIN_EMAILS only) |
 | `NEXT_PUBLIC_SENTRY_DSN` | optional: your Sentry project's DSN turns on crash reports (no IPs or cookies are sent). Redeploy after setting it |
 | `COMING_SOON` / `PREVIEW_KEY` | `on` shows everyone a Coming soon page (legal pages stay open); open any page with `?preview=YOUR_KEY` to use the full site, `?preview=off` to drop it. Remove `COMING_SOON` to launch |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | your Google OAuth client. Create a new secret in Google Cloud; the current one was shared in chat |

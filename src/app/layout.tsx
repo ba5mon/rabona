@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { Shell } from "@/components/Shell";
 import { canonicalOrigin } from "@/lib/move";
 import "./globals.css";
@@ -40,12 +41,19 @@ export const metadata: Metadata = {
 // viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).
 export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable}`}>
       <body>
         <div className="stadium-bg" aria-hidden />
         <Shell>{children}</Shell>
+        {CF_ANALYTICS_TOKEN && (
+          // Cloudflare Web Analytics: cookieless visitor counts (pages, countries, referrers).
+          <Script defer src="https://static.cloudflareinsights.com/beacon.min.js" strategy="afterInteractive"
+            data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })} />
+        )}
       </body>
     </html>
   );

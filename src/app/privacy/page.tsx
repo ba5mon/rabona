@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Who we share it with">
-        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">
