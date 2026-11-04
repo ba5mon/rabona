@@ -2,8 +2,9 @@ import "server-only";
 import { QUESTIONS_PER_DAY } from "@/lib/shared";
 import { addDays, challengeNumber, dateKey, rng, rotationFor } from "./daily";
 import { syncGenerated } from "./kb/generated";
+import { RESERVE_META, familyOf, getQuestion } from "./kb/bank";
 import { COMPILED, type CompiledQuestion } from "./kb/matcher";
-import { mutate, type ChallengeRec } from "./store";
+import { mutate, read, type ChallengeRec } from "./store";
 
 /**
  * The daily schedule. A day's seven questions are generated once and saved. From then on every
@@ -13,37 +14,69 @@ import { mutate, type ChallengeRec } from "./store";
  * The schedule runs SCHEDULE_AHEAD days ahead (today included) and rolls forward by itself at the
  * 00:00 UTC reset: the first request of a new day schedules the next one. No cron job needed.
  *
- * Each new day takes the least-recently-used questions, spread across categories, so a question
- * can't reappear until roughly every other question in the bank has had a turn.
+ * Daily questions are never repeated: each new day takes seven questions that have never been a daily question,
+ * from the hand-written bank, approved harvested questions and the daily reserve (kb/bank.ts). A day mixes
+ * categories and kinds of question (at most two "played for both…" and so on). Once played, a question retires
+ * to Unlimited. Only if the never-used pool ran dry would a day fall back to the least-recently-used questions.
  */
 export const SCHEDULE_AHEAD = 3;
-const GENERATOR_VERSION = 2;
+export const GENERATOR_VERSION = 3; // 3: never repeat; unplayed future days from older versions are rebuilt
 const CANDIDATE_POOL = QUESTIONS_PER_DAY * 3;
+
+interface PoolQuestion { id: string; category: string; difficulty: number; family: string; curated: boolean }
+
+/** Every question that may be a daily question, with what's needed to choose (no compiling). */
+function dailyPool(): PoolQuestion[] {
+  return [
+    ...[...COMPILED.values()].map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true })),
+    ...RESERVE_META.map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false })),
+  ];
+}
+
+/** Ids that have never been a daily question, given the schedule. */
+export function unusedDailyIds(challenges: Challenges): string[] {
+  const used = new Set(Object.values(challenges).flatMap((c) => c.questionIds));
+  return dailyPool().filter((q) => !used.has(q.id)).map((q) => q.id);
+}
 
 const g = globalThis as { __rabonaChallengesV2?: Map<string, string[]> };
 const cache = (g.__rabonaChallengesV2 ??= new Map<string, string[]>());
 
 type Challenges = Record<string, ChallengeRec>;
 
-/** Pick seven questions for `date` from the bank, given everything scheduled before it. */
+/** Pick seven questions for `date`: never used before, varied in category and kind. */
 function generate(challenges: Challenges, date: string): string[] {
+  const used = new Set<string>();
   const lastUsed = new Map<string, string>();
   for (const [d, rec] of Object.entries(challenges)) {
-    if (d >= date) continue;
-    for (const id of rec.questionIds) if ((lastUsed.get(id) ?? "") < d) lastUsed.set(id, d);
+    if (d === date) continue;
+    for (const id of rec.questionIds) {
+      used.add(id);
+      if ((lastUsed.get(id) ?? "") < d) lastUsed.set(id, d);
+    }
   }
   const rand = rng(`rabona-day-${date}`);
-  const ranked = [...COMPILED.values()]
-    .map((q) => ({ q, last: lastUsed.get(q.id) ?? "", r: rand() }))
-    .sort((a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : a.r - b.r))
-    .slice(0, CANDIDATE_POOL)
+  const all = dailyPool().map((q) => ({ q, r: rand() }));
+  let ranked = all
+    .filter(({ q }) => !used.has(q.id))
+    .sort((a, b) => Number(b.q.curated) - Number(a.q.curated) || a.r - b.r) // hand-picked first, then the reserve
     .map((x) => x.q);
-  const picked: CompiledQuestion[] = [];
-  for (const maxPerCategory of [1, 2, QUESTIONS_PER_DAY]) {
+  if (ranked.length < QUESTIONS_PER_DAY) {
+    // Out of never-used questions (the reserve needs a refill): least recently used instead of no game.
+    console.warn(`[rabona] only ${ranked.length} never-used daily questions left for ${date}: reusing old ones`);
+    ranked = all
+      .sort((a, b) => ((lastUsed.get(a.q.id) ?? "") < (lastUsed.get(b.q.id) ?? "") ? -1 : (lastUsed.get(a.q.id) ?? "") > (lastUsed.get(b.q.id) ?? "") ? 1 : a.r - b.r))
+      .slice(0, CANDIDATE_POOL)
+      .map((x) => x.q);
+  }
+  const picked: PoolQuestion[] = [];
+  // Strictest mix first (one per category, two per kind), relaxed only when the pool can't fill the day.
+  for (const [perCategory, perFamily] of [[1, 2], [2, 2], [2, 3], [QUESTIONS_PER_DAY, QUESTIONS_PER_DAY]]) {
     for (const q of ranked) {
       if (picked.length === QUESTIONS_PER_DAY) break;
       if (picked.includes(q)) continue;
-      if (picked.filter((p) => p.category === q.category).length >= maxPerCategory) continue;
+      if (picked.filter((p) => p.category === q.category).length >= perCategory) continue;
+      if (picked.filter((p) => p.family === q.family).length >= perFamily) continue;
       picked.push(q);
     }
   }
@@ -97,8 +130,16 @@ export function questionsFor(date: string): CompiledQuestion[] {
   if (!ids) throw new Error(`Challenge for ${date} not loaded`);
   if (ids.length !== QUESTIONS_PER_DAY) throw new Error(`Challenge for ${date} is malformed`);
   return ids.map((id) => {
-    const q = COMPILED.get(id);
+    const q = getQuestion(id);
     if (!q) throw new Error(`Question "${id}" is scheduled on ${date} but missing from the bank. Retire questions only after their scheduled days have passed.`);
     return q;
   });
+}
+
+/** How many never-used daily questions are left, for the admin page's low-stock warning. */
+export async function dailyStock(): Promise<{ unused: number; days: number; low: boolean }> {
+  await loadChallenges([]);
+  const unused = await read((db) => unusedDailyIds(db.challenges).length);
+  const days = Math.floor(unused / QUESTIONS_PER_DAY);
+  return { unused, days, low: days < 60 };
 }

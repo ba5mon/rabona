@@ -1,0 +1,58 @@
+import "server-only";
+import type { Category } from "@/lib/shared";
+import RESERVE from "./daily-reserve.json";
+import UNLIMITED from "./unlimited-bank.json";
+import { COMPILED, compile, type CompiledQuestion } from "./matcher";
+
+/**
+ * The question banks beyond the hand-written one (scripts/unlimited/build.ts, from Wikidata):
+ * - daily-reserve.json: questions kept for the daily challenge, each used once and never shown in Unlimited
+ *   before its day;
+ * - unlimited-bank.json: questions only ever played in Unlimited.
+ * Thousands of questions with tens of thousands of answers would take a lot of memory compiled at once, so a
+ * question is compiled the first time it's needed and kept in a bounded cache.
+ */
+export interface RawQuestion { id: string; category: string; difficulty: 1 | 2 | 3; text: string; answers: string[]; views: Record<string, number> }
+export interface QuestionMeta { id: string; category: Category; difficulty: 1 | 2 | 3; answers: number }
+
+const meta = (qs: RawQuestion[]): QuestionMeta[] =>
+  qs.map((q) => ({ id: q.id, category: q.category as Category, difficulty: q.difficulty, answers: q.answers.length }));
+
+const reserveById = new Map((RESERVE as RawQuestion[]).map((q) => [q.id, q]));
+const unlimitedById = new Map((UNLIMITED as RawQuestion[]).map((q) => [q.id, q]));
+export const RESERVE_META = meta(RESERVE as RawQuestion[]);
+export const UNLIMITED_META = meta(UNLIMITED as RawQuestion[]);
+
+const CACHE_MAX = 400;
+const cache = new Map<string, CompiledQuestion>();
+
+/** Any question by id: hand-written or approved harvested (always compiled), daily reserve, or Unlimited-only. */
+export function getQuestion(id: string): CompiledQuestion | undefined {
+  const known = COMPILED.get(id);
+  if (known) return known;
+  const hit = cache.get(id);
+  if (hit) {
+    cache.delete(id); // most recently used last
+    cache.set(id, hit);
+    return hit;
+  }
+  const raw = reserveById.get(id) ?? unlimitedById.get(id);
+  if (!raw) return undefined;
+  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: raw.answers, views: raw.views });
+  cache.set(id, q);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
+  return q;
+}
+
+export const isReserve = (id: string) => reserveById.has(id);
+export const isUnlimitedOnly = (id: string) => unlimitedById.has(id);
+
+/**
+ * The kind of question, for variety in a day's seven: "both" (played for two clubs), "intl" (a country's
+ * internationals at a club), "gk", "coach", "award", … Hand-written questions count by their category.
+ */
+export function familyOf(id: string, category: string): string {
+  const m = id.match(/^(?:ul|wd)-(both|intl|gk|coach|managers|award|champions|nations)-/);
+  if (!m) return `hand:${category}`;
+  return m[1] === "managers" ? "coach" : m[1];
+}

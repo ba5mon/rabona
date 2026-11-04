@@ -1,0 +1,49 @@
+# Weekly: rebuild the daily reserve and the Unlimited bank from Wikidata (new transfers, coaches, winners),
+# fetch more Wikipedia readership for rarity tiers, check everything, and commit the result to main
+# (which redeploys the site). Daily questions are never repeated, so this keeps the reserve topped up.
+# A question never moves between the two banks (scripts/unlimited/assignments.json).
+name: Refill question banks
+
+on:
+  schedule:
+    - cron: "40 5 * * 1" # Mondays 05:40 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refill-questions
+  cancel-in-progress: false
+
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Names and aliases fetched in earlier runs (the club lists themselves are refetched with --refresh).
+      - uses: actions/cache@v4
+        with:
+          path: .cache/unlimited
+          key: unlimited-${{ github.run_id }}
+          restore-keys: unlimited-
+      - run: npm ci
+      - name: Rebuild the question banks
+        run: npm run kb:unlimited -- --refresh
+        env:
+          UNLIMITED_VIEWS_MINUTES: "75"
+      - name: Check the question banks
+        run: npm run check:kb
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/server/kb/unlimited-bank.json src/server/kb/daily-reserve.json scripts/unlimited/assignments.json scripts/unlimited/views.json
+          if git diff --cached --quiet; then echo "No changes this week."; exit 0; fi
+          git commit -m "Weekly question refill from Wikidata"
+          git push

@@ -1,5 +1,6 @@
 # Weekly: ask the live site to fetch new trivia questions from Wikidata and re-check approved ones.
-# New questions and changed answers wait in /admin/questions for review; nothing goes live on its own.
+# Questions that pass the checks are approved automatically (reject any at /admin/questions); changed
+# answers are applied. The bigger weekly refill of the question banks is refill-questions.yml.
 # Setup (GitHub → Settings → Secrets and variables → Actions):
 #   secret   CRON_SECRET  – same value as CRON_SECRET in Render
 #   variable RABONA_URL   – the live site, e.g. https://yourdomain.com (no trailing slash)

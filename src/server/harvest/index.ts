@@ -86,8 +86,10 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
         await mutate((db) => {
           db.generatedQuestions[c.id] = {
             id: c.id, template: c.template, params: c.params, category: c.category, difficulty: difficultyFor(count),
-            text: c.text, answers, status: reason ? "rejected" : "pending", fetchedAt: Date.now(),
-            reviewedAt: reason ? Date.now() : null, reviewedBy: reason ? `auto: ${reason}` : null, pendingUpdate: null,
+            // Questions that pass the checks are approved straight away (the daily game needs a steady supply);
+            // an admin can still reject them at /admin/questions.
+            text: c.text, answers, status: reason ? "rejected" : "approved", fetchedAt: Date.now(),
+            reviewedAt: Date.now(), reviewedBy: reason ? `auto: ${reason}` : "auto: passed checks", pendingUpdate: null,
           };
         });
         if (!reason) {
@@ -112,7 +114,14 @@ export async function runHarvest({ limitNew = 6, limitRefresh = 6 } = {}): Promi
         // Fresh readership applies to the live answers at once (tiers only affect answers given from now on);
         // new answers' figures wait in the pending update with them.
         q.familiarity = { ...(q.familiarity ?? {}), ...familiarity };
-        q.pendingUpdate = added.length || removed.length ? { answers, added, removed, fetchedAt: Date.now(), familiarity } : null;
+        // Wikidata changes (a new winner, a new transfer) are applied straight away, like new questions.
+        if (added.length || removed.length) {
+          q.answers = answers;
+          q.difficulty = difficultyFor(answers.length);
+          q.reviewedAt = Date.now();
+          q.reviewedBy = `auto: +${added.length} −${removed.length} answers`;
+        }
+        q.pendingUpdate = null;
       });
       if (added.length || removed.length) report.updated.push(c.id);
       else report.unchanged++;

@@ -1,11 +1,15 @@
-// Run: npm run kb:unlimited — builds the Unlimited-only question bank (src/server/kb/unlimited-bank.json) from
-// Wikidata (CC0), with Wikipedia readership for fixed rarity tiers.
+// Run: npm run kb:unlimited — builds two question banks from Wikidata (CC0), with Wikipedia readership for fixed
+// rarity tiers: the Unlimited-only bank (src/server/kb/unlimited-bank.json, more than 10 answers each) and the daily
+// reserve (src/server/kb/daily-reserve.json, at least 6), which the daily schedule uses once each, never repeating.
+// scripts/unlimited/assignments.json records which bank each question belongs to; it never changes for a question.
+// `--refresh` refetches the club, coach, award, goalkeeper and stadium lists (new transfers) before building.
 //
 // Question families, every one with more than 10 accepted answers:
 //   - players who played for two of ~90 big clubs                       ("…for both X and Y.")
 //   - internationals of a national team who played for a club            ("…a Brazil international who has played for X.")
 //   - head coaches of a club or national team (caretakers included)
 //   - winners of a football award
+//   - goalkeepers who played for a club; big football stadiums by country
 // Everything Wikidata returns is cached in .cache/unlimited (delete it to refetch). Lists that overlap a
 // question already in the daily bank are skipped. Re-run every few months to pick up new transfers.
 import { promises as fs } from "fs";
@@ -17,8 +21,13 @@ import { viewsFor } from "../../src/server/kb/pageviews";
 const UA = "RABONA-question-builder/1.0 (https://github.com/ba5mon/rabona; football quiz)";
 const CACHE = path.join(process.cwd(), ".cache/unlimited");
 const OUT = path.join(process.cwd(), "src/server/kb/unlimited-bank.json");
+const OUT_DAILY = path.join(process.cwd(), "src/server/kb/daily-reserve.json");
+const ASSIGN = path.join(process.cwd(), "scripts/unlimited/assignments.json");
+const VIEWS = path.join(process.cwd(), "scripts/unlimited/views.json");
+const VIEWS_MINUTES = Number(process.env.UNLIMITED_VIEWS_MINUTES ?? 20);
 const TARGET = Number(process.env.UNLIMITED_TARGET ?? 1000);
-const MIN_ANSWERS = 11; // "more than 10"
+const MIN_ANSWERS = 11; // Unlimited: "more than 10"
+const MIN_DAILY = 6; // daily reserve: as for harvested questions
 const MAX_ANSWERS = 300; // broader than this is no longer a fair question
 
 /** Big clubs (Wikidata id → name as asked). Checked against Wikidata labels by `--check`. */
@@ -139,6 +148,12 @@ interface Built { id: string; category: string; difficulty: 1 | 2 | 3; text: str
 
 async function main() {
   const check = process.argv.includes("--check");
+  if (process.argv.includes("--refresh")) {
+    // Fresh lists from Wikidata (new transfers, coaches, winners); names and readership stay cached.
+    for (const f of await fs.readdir(CACHE).catch(() => [] as string[])) {
+      if (/^(club-|coaches|awards|goalkeepers|stadiums)/.test(f)) await fs.unlink(path.join(CACHE, f));
+    }
+  }
   const teamIds = [...Object.keys(CLUBS), ...Object.keys(NATIONS)];
   if (check) {
     const ents = await entities(teamIds);
@@ -178,7 +193,7 @@ async function main() {
   // A national team's internationals at a club.
   for (const c of clubIds) for (const [nt, nation] of Object.entries(NATIONS)) {
     const people = byClub.get(c)!.filter((p) => teamsOf.get(p)!.has(nt));
-    candidates.push({ id: `ul-intl-${nt}-${c}`, category: "players", family: "international", people, fame: 0,
+    candidates.push({ id: `ul-intl-${nt}-${c}`, category: "international", family: "international", people, fame: 0,
       text: `Name a ${nation} international who has played for ${CLUBS[c]}.` });
   }
   // Head coaches of clubs and national teams.
@@ -214,13 +229,54 @@ async function main() {
     candidates.push({ id: `ul-award-${a}`, category: "awards", family: "award", people: [...people], fame: 0, text: `Name a winner of ${the}.` });
   }
 
-  // 2. Keep lists of a fair size, measure how famous each question's answers are, and choose the best ones.
-  const sized = candidates.filter((c) => c.people.length >= MIN_ANSWERS && c.people.length <= MAX_ANSWERS);
+  // Goalkeepers who played for a club.
+  const keeperRows = await cached("goalkeepers", () => sparql(
+    `SELECT ?p ?sl ?club WHERE { VALUES ?club { ${Object.keys(CLUBS).map((c) => `wd:${c}`).join(" ")} } ?p wdt:P54 ?club ; wdt:P413 wd:Q201330 ; wikibase:sitelinks ?sl . }`,
+  ));
+  const keepers = new Map<string, Set<string>>();
+  for (const r of keeperRows) {
+    const c = qid(r.club?.value), p = qid(r.p?.value);
+    fame.set(p, Math.max(fame.get(p) ?? 0, Number(r.sl?.value ?? 0)));
+    (keepers.get(c) ?? keepers.set(c, new Set()).get(c)!).add(p);
+  }
+  for (const [c, ps] of keepers) {
+    candidates.push({ id: `ul-gk-${c}`, category: "players", family: "gk", people: [...ps], fame: 0, text: `Name a goalkeeper who has played for ${CLUBS[c]}.` });
+  }
+  // Big football stadiums (home ground of a club, room for 20,000+) by country.
+  const stadiumRows = await cached("stadiums", () => sparql(
+    `SELECT DISTINCT ?s ?sl ?country ?countryLabel WHERE { ?club wdt:P31 wd:Q476028 ; wdt:P115 ?s . ?s wdt:P1083 ?cap ; wdt:P17 ?country ; wikibase:sitelinks ?sl . FILTER(?cap >= 20000) SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`,
+  ));
+  const stadiums = new Map<string, { name: string; ids: Set<string> }>();
+  for (const r of stadiumRows) {
+    const c = qid(r.country?.value), st = qid(r.s?.value);
+    const name = r.countryLabel?.value ?? c;
+    if (/^Q\d+$/.test(name)) continue;
+    fame.set(st, Math.max(fame.get(st) ?? 0, Number(r.sl?.value ?? 0)));
+    (stadiums.get(c) ?? stadiums.set(c, { name, ids: new Set() }).get(c)!).ids.add(st);
+  }
+  for (const [c, { name, ids }] of stadiums) {
+    const where = /^(United|Netherlands|Czech Republic|Republic of|People's Republic|Philippines|Democratic)/.test(name) ? `the ${name}` : name;
+    candidates.push({ id: `ul-stadium-${c}`, category: "stadiums", family: "stadium", people: [...ids], fame: 0,
+      text: `Name a football stadium in ${where} that holds at least 20,000 fans and is home to a club.` });
+  }
+
+  if (process.argv.includes("--analyze")) {
+    const by = (min: number, max: number) => candidates.filter((c) => c.people.length >= min && c.people.length <= max);
+    for (const fam of [...new Set(candidates.map((c) => c.family))]) {
+      const f = candidates.filter((c) => c.family === fam);
+      console.log(fam.padEnd(14), "6–10:", f.filter((c) => c.people.length >= 6 && c.people.length <= 10).length, " 11–300:", f.filter((c) => c.people.length >= 11 && c.people.length <= 300).length);
+    }
+    console.log("total 6–10:", by(6, 10).length, " 11–300:", by(11, 300).length);
+    return;
+  }
+
+  // 2. Keep lists of a fair size, measure how famous each question's answers are.
+  const sized = candidates.filter((c) => c.people.length >= MIN_DAILY && c.people.length <= MAX_ANSWERS);
   for (const c of sized) {
     const top = c.people.map((p) => fame.get(p) ?? 0).sort((a, b) => b - a).slice(0, 5);
     c.fame = top.reduce((s, x) => s + x, 0) / top.length; // a question is as appealing as its best-known answers
   }
-  console.error(`${candidates.length} candidate questions, ${sized.length} with ${MIN_ANSWERS}–${MAX_ANSWERS} answers`);
+  console.error(`${candidates.length} candidate questions, ${sized.length} with ${MIN_DAILY}–${MAX_ANSWERS} answers`);
 
   // Names and aliases for everyone who could be an answer.
   const people = [...new Set(sized.flatMap((c) => c.people))];
@@ -233,55 +289,84 @@ async function main() {
     return shared / Math.min(keys.size, e.keys.size) >= 0.6;
   })?.id ?? null;
 
-  // Mix the families: no family takes more than its share until the others run out.
-  const SHARE: Record<string, number> = { both: 0.42, international: 0.42, coach: 0.11, award: 0.05 };
-  const chosen: { c: Candidate; answers: string[]; keys: string[] }[] = [];
+  // 3. Which bank each question belongs to. Saved, so a question never moves between banks: a daily question
+  //    that had been in Unlimited would be spoiled, and an Unlimited one replayed as a daily one is unfair.
+  //    New questions go to the daily reserve, except while Unlimited has fewer than TARGET (more than 10 answers).
+  let assign: Record<string, "unlimited" | "daily"> = {};
+  try { assign = JSON.parse(await fs.readFile(ASSIGN, "utf8")); } catch {
+    try { for (const q of JSON.parse(await fs.readFile(OUT, "utf8")) as { id: string }[]) assign[q.id] = "unlimited"; } catch { /* first build */ }
+  }
+  const built = new Map<string, { c: Candidate; answers: string[] }>();
+  for (const c of [...sized].sort((a, b) => b.fame - a.fame)) {
+    const b = answersFor(c, ents, fame);
+    if (b.answers.length < MIN_DAILY || overlaps(new Set(b.keys))) continue;
+    built.set(c.id, { c, answers: b.answers });
+  }
+  const SHARE: Record<string, number> = { both: 0.42, international: 0.32, gk: 0.1, coach: 0.1, award: 0.03, stadium: 0.03 };
+  const unlimitedNow = () => Object.values(assign).filter((v) => v === "unlimited").length;
   const perFamily: Record<string, number> = {};
-  const ordered = [...sized].sort((a, b) => b.fame - a.fame);
+  for (const [id, side] of Object.entries(assign)) if (side === "unlimited" && built.has(id)) perFamily[built.get(id)!.c.family] = (perFamily[built.get(id)!.c.family] ?? 0) + 1;
   for (const pass of [0, 1]) {
-    for (const c of ordered) {
-      if (chosen.length >= TARGET) break;
-      if (chosen.some((x) => x.c.id === c.id)) continue;
-      if (pass === 0 && (perFamily[c.family] ?? 0) >= SHARE[c.family] * TARGET) continue;
-      const built = answersFor(c, ents, fame);
-      if (built.answers.length < MIN_ANSWERS) continue;
-      const dup = overlaps(new Set(built.keys));
-      if (dup) continue;
-      chosen.push({ c, ...built });
+    for (const [id, { c, answers }] of built) {
+      if (unlimitedNow() >= TARGET) break;
+      if (assign[id] || answers.length < MIN_ANSWERS) continue;
+      if (pass === 0 && (perFamily[c.family] ?? 0) >= (SHARE[c.family] ?? 0.05) * TARGET) continue;
+      assign[id] = "unlimited";
       perFamily[c.family] = (perFamily[c.family] ?? 0) + 1;
     }
   }
-  console.error(`chosen ${chosen.length}:`, perFamily);
+  for (const id of built.keys()) assign[id] ??= "daily";
+  const sideOf = (id: string) => assign[id];
+  // An Unlimited question must keep more than 10 answers; a daily one at least MIN_DAILY.
+  const keep = [...built.values()].filter(({ c, answers }) => (sideOf(c.id) === "unlimited" ? answers.length >= MIN_ANSWERS : true));
 
-  // 3. Wikipedia readership for every answer (fixed tiers), cached per title.
-  const titles = [...new Set(chosen.flatMap((x) => x.c.people.map((p) => ents[p]?.enwiki).filter((t): t is string => !!t)))];
-  const viewsFile = path.join(CACHE, "views.json");
+  // 4. Wikipedia readership for every answer (fixed tiers). Saved in the repo (VIEWS) so every run, including the
+  //    weekly job, only fetches what's new; fetching stops after VIEWS_MINUTES, and the next run carries on.
+  //    A failed fetch is never saved (it would read as an unread article).
+  const titles = [...new Set(keep.flatMap((x) => x.c.people.map((p) => ents[p]?.enwiki).filter((t): t is string => !!t)))];
   let views: Record<string, number> = {};
-  try { views = JSON.parse(await fs.readFile(viewsFile, "utf8")); } catch { /* first run */ }
+  try { views = JSON.parse(await fs.readFile(VIEWS, "utf8")); } catch { /* first run */ }
   const missing = titles.filter((t) => !(t in views));
-  console.error(`readership: ${titles.length} articles, ${missing.length} to fetch`);
-  for (let i = 0; i < missing.length; i += 400) {
-    const got = await viewsFor(missing.slice(i, i + 400), 14);
-    for (const t of missing.slice(i, i + 400)) views[t] = got.get(t) ?? 0;
-    await fs.writeFile(viewsFile, JSON.stringify(views));
-    console.error(`  views ${Math.min(i + 400, missing.length)}/${missing.length}`);
+  console.error(`readership: ${titles.length} articles, ${missing.length} to fetch (up to ${VIEWS_MINUTES} min)`);
+  const until = Date.now() + VIEWS_MINUTES * 60_000;
+  for (let i = 0; i < missing.length && Date.now() < until; i += 200) {
+    const got = await viewsFor(missing.slice(i, i + 200), 3);
+    for (const [t, v] of got) views[t] = v;
+    await fs.writeFile(VIEWS, JSON.stringify(Object.fromEntries(Object.entries(views).sort(([a], [b]) => a.localeCompare(b)))) + "\n");
+    console.error(`  views ${Math.min(i + 200, missing.length)}/${missing.length} (${got.size} answered)`);
   }
 
-  const out: Built[] = chosen.map(({ c, answers }) => {
+  // A question uses readership when (nearly) all its answers have it; otherwise all its answers go by Wikidata
+  // fame (number of Wikipedia language editions), scaled to read like yearly views. Never a mix of the two.
+  let byFame = 0;
+  const toBuilt = ({ c, answers }: { c: Candidate; answers: string[] }): Built => {
     const v: Record<string, number> = {};
+    const withArticle = c.people.filter((p) => ents[p]?.enwiki);
+    const measured = withArticle.filter((p) => ents[p]!.enwiki! in views);
+    const real = withArticle.length > 0 && measured.length / withArticle.length >= 0.8;
+    if (!real) byFame++;
     for (const p of c.people) {
       const e = ents[p];
-      if (!e?.enwiki || !views[e.enwiki]) continue;
-      v[normalize(cleanName(e.label))] = views[e.enwiki];
+      if (!e) continue;
+      const n = real ? (e.enwiki ? views[e.enwiki] ?? 0 : 0) : Math.round(Math.pow(fame.get(p) ?? 0, 3.4));
+      if (n > 0) v[normalize(cleanName(e.label))] = n;
     }
     const n = answers.length;
     return { id: c.id, category: c.category, difficulty: n >= 40 ? 1 : n >= 15 ? 2 : 3, text: c.text, answers, views: v };
-  });
-  // Sanity: everything compiles and matches its own answers.
-  for (const q of out) compile({ ...q, category: q.category as never });
-  await fs.writeFile(OUT, JSON.stringify(out) + "\n");
-  const answers = out.reduce((s, q) => s + q.answers.length, 0);
-  console.error(`wrote ${path.relative(process.cwd(), OUT)}: ${out.length} questions, ${answers} accepted answers`);
+  };
+  const unlimited = keep.filter((x) => sideOf(x.c.id) === "unlimited").map(toBuilt);
+  const daily = keep.filter((x) => sideOf(x.c.id) === "daily").map(toBuilt);
+  // Sanity: everything compiles.
+  for (const q of [...unlimited, ...daily]) compile({ ...q, category: q.category as never });
+  const sortedAssign = Object.fromEntries(Object.entries(assign).sort(([a], [b]) => a.localeCompare(b)));
+  await fs.writeFile(ASSIGN, JSON.stringify(sortedAssign, null, 1) + "\n");
+  await fs.writeFile(OUT, JSON.stringify(unlimited) + "\n");
+  await fs.writeFile(OUT_DAILY, JSON.stringify(daily) + "\n");
+  const count = (qs: Built[]) => `${qs.length} questions, ${qs.reduce((s, q) => s + q.answers.length, 0)} accepted answers`;
+  const fams = (qs: Built[]) => JSON.stringify(qs.reduce<Record<string, number>>((m, q) => { const f = q.id.split("-")[1]; m[f] = (m[f] ?? 0) + 1; return m; }, {}));
+  console.error(`wrote Unlimited bank: ${count(unlimited)} ${fams(unlimited)}`);
+  console.error(`wrote daily reserve: ${count(daily)} ${fams(daily)} (about ${Math.floor(daily.length / 7)} days)`);
+  console.error(`tiers from Wikipedia readership for ${unlimited.length + daily.length - byFame} questions, from Wikidata fame for ${byFame} (readership still to fetch)`);
 }
 
 /** Answer strings ("Canonical|alias|…", most famous first), like the harvest: ambiguous aliases dropped. */

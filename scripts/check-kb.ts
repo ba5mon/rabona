@@ -6,7 +6,7 @@ import { normalize } from "../src/server/kb/normalize";
 import { TIER_OVERRIDES } from "../src/server/kb/tier-overrides";
 import { answerKind } from "../src/server/kb/kinds";
 import KINDS from "./kinds.json";
-import { unlimitedBank } from "../src/server/kb/unlimited-bank";
+import { RESERVE_META, UNLIMITED_META, getQuestion } from "../src/server/kb/bank";
 import { RARITY_TIERS } from "../src/lib/shared";
 
 let failures = 0;
@@ -115,19 +115,24 @@ const brazil = scoreFixed(wc, "brazil"), uruguay = scoreFixed(wc, "uruguay");
 console.log("Brazil ->", brazil.rarity, "| Uruguay ->", uruguay.rarity);
 if (brazil.points > uruguay.points) { console.log("Brazil should not outscore Uruguay"); failures++; }
 
-// Unlimited-only bank: more than 10 answers each, ids distinct from the daily bank, every answer matches itself.
-const ub = unlimitedBank();
-let ubAnswers = 0;
-for (const q of ub.values()) {
-  ubAnswers += q.answers.length;
-  if (COMPILED.has(q.id)) { console.log("UNLIMITED id clashes with the daily bank:", q.id); failures++; }
-  if (q.answers.length <= 10) { console.log("UNLIMITED too few answers:", q.id, q.answers.length); failures++; }
-  for (const a of q.answers) {
-    const m = matchAnswer(q, a.display);
-    if (m?.key !== a.key) { console.log("UNLIMITED self-match failed:", q.id, a.display, "→", m?.display ?? null); failures++; break; }
+// Wikidata banks (daily reserve, Unlimited-only): more than 10 answers each, ids distinct from each other and from
+// the hand-written bank, every answer matches itself.
+for (const [name, list] of [["Daily reserve", RESERVE_META], ["Unlimited-only bank", UNLIMITED_META]] as const) {
+  let total = 0;
+  for (const m of list) {
+    const q = getQuestion(m.id)!;
+    total += q.answers.length;
+    if (COMPILED.has(q.id)) { console.log(`${name}: id clashes with the hand-written bank:`, q.id); failures++; }
+    if (q.answers.length <= 10) { console.log(`${name}: too few answers:`, q.id, q.answers.length); failures++; }
+    for (const a of q.answers) {
+      const hit = matchAnswer(q, a.display);
+      if (hit?.key !== a.key) { console.log(`${name}: self-match failed:`, q.id, a.display, "→", hit?.display ?? null); failures++; break; }
+    }
   }
+  console.log(`${name}: ${list.length} questions, ${total} accepted answers`);
 }
-console.log(`Unlimited-only bank: ${ub.size} questions, ${ubAnswers} accepted answers`);
+const overlap = RESERVE_META.filter((m) => UNLIMITED_META.some((u) => u.id === m.id));
+if (overlap.length) { console.log("Questions in both the daily reserve and the Unlimited bank:", overlap.length); failures++; }
 console.log(`\n${COMPILED.size} questions, ${[...COMPILED.values()].reduce((s, q) => s + q.answers.length, 0)} accepted answers`);
 console.log("Today:", questionsFor(today).map((q) => `[${q.category}] ${q.text}`).join("\n       "));
 console.log(failures ? `\n${failures} failure(s)` : "\nAll checks passed");

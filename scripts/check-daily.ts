@@ -16,7 +16,7 @@ const check = (ok: boolean, msg: string) => {
 
 async function main() {
   const { nextQuestion, submitAnswer, dailyInfo } = await import("../src/server/service");
-  const { loadChallenges, questionsFor } = await import("../src/server/challenges");
+  const { loadChallenges, questionsFor, GENERATOR_VERSION } = await import("../src/server/challenges");
   const { rotationFor } = await import("../src/server/daily");
   const { mutate, read } = await import("../src/server/store");
   const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -42,7 +42,7 @@ async function main() {
 
   // 3. The saved schedule wins over the rotation (e.g. after the question bank is edited).
   const custom = rotationFor("2026-11-20").map((q) => q.id);
-  await mutate((db) => { db.challenges["2026-11-03"] = { number: 307, questionIds: custom, createdAt: now, generator: 2 }; });
+  await mutate((db) => { db.challenges["2026-11-03"] = { number: 307, questionIds: custom, createdAt: now, generator: GENERATOR_VERSION }; });
   (globalThis as { __rabonaChallengesV2?: Map<string, string[]> }).__rabonaChallengesV2?.delete("2026-11-03");
   await loadChallenges(["2026-11-03"]);
   check(questionsFor("2026-11-03").map((q) => q.id).join() === custom.join(), "a day's saved questions are served even if the rotation would now pick different ones");
@@ -70,10 +70,12 @@ async function main() {
   const staleInfo = await dailyInfo(stale);
   check(staleInfo.date === "2026-11-03", "more than 10 minutes after the reset, an unfinished old game is left behind");
 
-  // 7. Long run: the schedule rolls forward on its own, never repeats a question within 14 days,
-  //    and mixes categories.
-  const { COMPILED } = await import("../src/server/kb/matcher");
+  // 7. Long run: the schedule rolls forward on its own, never repeats a question while never-used ones remain,
+  //    and mixes categories and kinds of question.
+  const { unusedDailyIds } = await import("../src/server/challenges");
+  const { familyOf } = await import("../src/server/kb/bank");
   const start = "2026-11-04";
+  const unused = await read((db) => unusedDailyIds(db.challenges).length);
   const days: string[] = [];
   for (let i = 0; i < 120; i++) {
     const d = new Date(Date.parse(`${start}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10);
@@ -82,16 +84,20 @@ async function main() {
     days.push(d);
   }
   const ids = days.map((d) => questionsFor(d).map((q) => q.id));
-  let closest = Infinity;
-  const last = new Map<string, number>();
-  ids.forEach((day, i) => day.forEach((q) => {
-    if (last.has(q)) closest = Math.min(closest, i - last.get(q)!);
-    last.set(q, i);
-  }));
   check(ids.every((d) => new Set(d).size === 7), "120 days scheduled automatically, 7 distinct questions each");
-  check(closest >= 14, `no question repeats within 14 days (closest repeat: ${closest} days apart; bank of ${COMPILED.size})`);
-  const minCats = Math.min(...days.map((d) => new Set(questionsFor(d).map((q) => q.category)).size));
-  check(minCats >= 5, `every day mixes at least 5 categories (lowest: ${minCats})`);
+  // A few leftovers can't make a varied day, so allow two days' worth at the end of the pool.
+  const fresh = Math.max(0, Math.min(days.length, Math.floor(unused / 7) - 2));
+  const firstRepeat = ids.findIndex((day, i) => day.some((q) => ids.slice(0, i).some((prev) => prev.includes(q))));
+  check(firstRepeat === -1 || firstRepeat >= fresh, `no question repeats while never-used ones remain (${unused} never used: ${fresh} fresh days; first repeat on day ${firstRepeat === -1 ? "none" : firstRepeat + 1})`);
+  const freshDays = days.slice(0, fresh);
+  const minCats = Math.min(...freshDays.map((d) => new Set(questionsFor(d).map((q) => q.category)).size));
+  check(!freshDays.length || minCats >= 4, `every fresh day mixes at least 4 categories (lowest: ${minCats})`);
+  const maxKind = Math.max(...freshDays.map((d) => {
+    const n = new Map<string, number>();
+    for (const q of questionsFor(d)) n.set(familyOf(q.id, q.category), (n.get(familyOf(q.id, q.category)) ?? 0) + 1);
+    return Math.max(...n.values());
+  }));
+  check(!freshDays.length || maxKind <= 3, `no more than 3 questions of one kind on a fresh day (most: ${maxKind})`);
 
   console.log(failures ? `\n${failures} failure(s)` : "\nAll daily checks passed");
   process.exit(failures ? 1 : 0);

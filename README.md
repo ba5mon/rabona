@@ -51,15 +51,37 @@ labelled no-charge test subscription.
 Everything under `src/server` is `server-only`; answer lists never reach the browser. Today's
 results, including other players' answers, stay locked until you finish.
 
-### Daily questions
+### Daily questions (never repeated)
 
 Every player gets the same seven questions in the same order. Each day's set is generated once and
-saved (`db.challenges`, `daily_challenges` in Supabase); every request reads the saved set. The
-schedule always covers today plus the next two days and rolls forward by itself at 00:00 UTC.
-New days take the least-recently-used questions across several categories, so with 126 questions
-nothing repeats for about 16 days. A game in progress at the reset can be finished on its own
-questions for 10 minutes. Editing the bank never changes an already-scheduled day; don't delete a
-question until its scheduled days have passed.
+saved (`db.challenges`); every request reads the saved set. The schedule always covers today plus the next
+two days and rolls forward by itself at 00:00 UTC (`src/server/challenges.ts`).
+
+A daily question is **never repeated**: each new day takes seven questions that have never been a daily
+question, from the hand-written bank, approved harvested questions and the **daily reserve**
+(`src/server/kb/daily-reserve.json`). A day mixes categories and kinds of question (at most two or three
+"played for both…" and so on). Once its day has passed, a question retires to Unlimited. Until then it is
+never shown in Unlimited, so practice can't spoil a matchday. `/admin/questions` shows how many days of
+never-used questions are left and warns below 60. If the pool ever ran dry, days would fall back to the
+least-recently-used questions rather than fail.
+
+### Question banks from Wikidata (`npm run kb:unlimited`)
+
+`scripts/unlimited/build.ts` builds two banks from Wikidata (CC0): players who played for two of ~90 big
+clubs, a national team's internationals at a club, goalkeepers of a club, head coaches of clubs and national
+teams, award winners and big stadiums by country.
+
+- **Unlimited-only bank** (`src/server/kb/unlimited-bank.json`): 1,000 questions with more than 10 answers,
+  only ever played in Unlimited.
+- **Daily reserve** (`src/server/kb/daily-reserve.json`): everything else with at least 6 answers.
+
+`scripts/unlimited/assignments.json` records which bank each question belongs to, and a question never moves.
+Rarity tiers use Wikipedia readership (`scripts/unlimited/views.json`, filled in a little more on every run);
+questions whose readership isn't fetched yet use Wikidata fame (number of Wikipedia language editions).
+The weekly GitHub job `.github/workflows/refill-questions.yml` runs the build with `--refresh` (new
+transfers, coaches, winners), checks it and commits the result, which redeploys the site. Both banks are
+compiled lazily (`src/server/kb/bank.ts`), so they don't weigh on memory. To grow the reserve, add clubs
+to `CLUBS` in the build script.
 
 ### Rarity (fixed tiers)
 
@@ -109,7 +131,7 @@ correct. Add the question's kind (person, club, nation, stadium…) to `scripts/
 `src/server/harvest/` builds new "Name a…" questions from Wikidata (CC0): players who played for two
 clubs, award winners, competition champions and club head coaches. Answer lists come ordered by fame
 (Wikipedia language editions) with aliases for matching; lists with too few or too many answers are
-skipped. Nothing goes live automatically: new questions and changed answers wait at `/admin/questions`
-for an admin (`ADMIN_EMAILS`) to approve, edit or reject. Approved questions join the daily rotation and
+skipped. Questions that pass the checks are approved automatically, and changed answers are applied; an
+admin (`ADMIN_EMAILS`) can still edit or reject them at `/admin/questions`. Approved questions join the daily rotation and
 Unlimited. A weekly GitHub Action (`.github/workflows/harvest-questions.yml`) calls `/api/cron/harvest`
 with `CRON_SECRET`; the admin page also has a "Fetch new questions now" button.

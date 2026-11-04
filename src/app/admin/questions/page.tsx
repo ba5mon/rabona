@@ -27,7 +27,7 @@ const TABS = [
 ] as const;
 
 export default function AdminQuestionsPage() {
-  const list = useApi<{ questions: GenQ[] }>("/api/admin/questions");
+  const list = useApi<{ questions: GenQ[]; stock: { unused: number; days: number; low: boolean } }>("/api/admin/questions");
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("review");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
@@ -65,11 +65,19 @@ export default function AdminQuestionsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Question review</h1>
-          <p className="mt-1 text-muted">Questions built from Wikidata. Nothing reaches players until you approve it.</p>
+          <p className="mt-1 text-muted">Questions built from Wikidata. Those that pass the checks are approved automatically; reject any you don&apos;t want.</p>
           <p className="mt-1 text-sm"><Link href="/admin/tiers" className="text-cyan underline">Rarity tiers of every answer →</Link></p>
         </div>
         <button className="btn-primary" onClick={harvest} disabled={busy}>{busy ? "Fetching from Wikidata…" : "Fetch new questions now"}</button>
       </div>
+      {list.data?.stock && (
+        <p className={`card px-4 py-3 text-sm ${list.data.stock.low ? "text-danger" : "text-muted"}`}>
+          {list.data.stock.low ? "⚠️ Running low: " : ""}
+          <span className="scoreboard text-chalk">{list.data.stock.unused}</span> never-used daily questions left, about{" "}
+          <span className="scoreboard text-chalk">{list.data.stock.days}</span> days. Daily questions are never repeated
+          {list.data.stock.low ? ": refill the reserve (npm run kb:unlimited, or the weekly GitHub job) or approve more questions." : "."}
+        </p>
+      )}
       {busy && <p className="text-sm text-dim">This takes up to a minute: Wikidata is queried slowly to respect its limits.</p>}
       {err && <p className="text-danger">{err}</p>}
       {report && (
