@@ -38,7 +38,8 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
     // Canvas fonts can't use CSS variables: resolve the pixel font's real family name once.
     const font = getComputedStyle(document.body).getPropertyValue("--font-press-start").trim() || "monospace";
     const resize = () => {
-      const w = Math.min(wrap.current!.clientWidth, 440), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // As wide as the column, but never taller than the screen minus the header, title and bottom menu.
+      const w = Math.min(wrap.current!.clientWidth, 440, Math.max(240, (window.innerHeight - 330) / 1.6)), dpr = Math.min(window.devicePixelRatio || 1, 3);
       c.style.width = `${w}px`; c.style.height = `${w * 1.6}px`;
       c.width = Math.round(w * dpr); c.height = Math.round(w * 1.6 * dpr);
     };
@@ -84,20 +85,13 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
       for (let y = 100; y < KEEPY.H; y += 6) R(0, y, 100, 6, Math.floor(y / 6) % 2 ? "#2f9e2a" : "#3aae30");
       R(0, KEEPY.GROUND, 100, 0.6, "#e8ffe0");
       // the player, drifting under the ball, kicking on each touch
-      playerX.current += (Math.min(90, Math.max(10, s.x)) - playerX.current) * 0.12;
-      const px = playerX.current, kicking = s.f - kickAt.current < 8;
-      R(px - 3, KEEPY.GROUND - 22, 6, 9, "#ffd23f"); R(px - 2.5, KEEPY.GROUND - 27, 5, 5, "#e0a77e"); R(px - 2.5, KEEPY.GROUND - 27, 5, 1.6, "#2a1a10");
-      R(px - 3, KEEPY.GROUND - 13, 6, 3, "#07051a");
-      R(px - 2.6, KEEPY.GROUND - 10, 1.8, 10, "#ffd23f");
-      if (kicking) R(px + 0.8, KEEPY.GROUND - 13, 5, 1.8, "#ffd23f"); else R(px + 0.8, KEEPY.GROUND - 10, 1.8, 10, "#ffd23f");
-      R(px - 5, KEEPY.GROUND - 21, 2, 7, "#ffd23f"); R(px + 3, KEEPY.GROUND - 21, 2, 7, "#ffd23f");
+      // the right boot sits under the ball (the player stands just to its left)
+      playerX.current += (Math.min(85, Math.max(9, s.x - 4.4)) - playerX.current) * 0.12;
+      drawPlayer(g, k, playerX.current, KEEPY.GROUND, s.f - kickAt.current < 9);
       // shadow + ball
-      const sh = Math.max(1, 6 - (KEEPY.GROUND - s.y) / 25);
-      g.fillStyle = "rgba(7,5,26,.45)"; g.fillRect(Math.round((s.x - sh) * k), Math.round((KEEPY.GROUND - 0.6) * k), Math.round(sh * 2 * k), Math.max(2, Math.round(1.2 * k)));
-      g.fillStyle = "#07051a"; g.beginPath(); g.arc(s.x * k, s.y * k, (KEEPY.R + 0.6) * k, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(s.x * k, s.y * k, KEEPY.R * k, 0, Math.PI * 2); g.fill();
-      const spin = Math.floor(s.f / 4) % 2;
-      R(s.x - 1.2 + spin, s.y - 1.2, 2.4, 2.4, "#07051a"); R(s.x - 4 + spin * 2, s.y + 1.5, 1.6, 1.6, "#07051a"); R(s.x + 2.4 - spin, s.y - 3.6, 1.6, 1.6, "#07051a");
+      const sh = Math.max(1.2, 4 - (KEEPY.GROUND - s.y) / 30);
+      g.fillStyle = "rgba(7,5,26,.45)"; g.fillRect(Math.round((s.x - sh) * k), Math.round((KEEPY.GROUND - 0.5) * k), Math.round(sh * 2 * k), Math.max(2, Math.round(1 * k)));
+      drawBall(g, k, s.x, s.y, Math.floor(s.f / 5) % 2);
       // wind arrow
       if (Math.abs(s.wind) > 8) { const n = Math.min(3, Math.ceil(Math.abs(s.wind) / 30)); g.fillStyle = "#3ee6ff"; g.font = `${Math.round(5 * k)}px ${font}`; g.textAlign = "center"; g.fillText((s.wind > 0 ? "»" : "«").repeat(n), 50 * k, 30 * k); }
       // pop-up texts
@@ -119,10 +113,53 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
 
   return (
     <div ref={wrap} className="relative mx-auto w-full max-w-[440px] select-none">
-      <canvas ref={canvas} onPointerDown={press} className="block touch-none border-4 border-edge [image-rendering:pixelated]" aria-label="Keepy-Uppy: tap the ball to keep it up" />
+      <canvas ref={canvas} onPointerDown={press} className="mx-auto block touch-none border-4 border-edge [image-rendering:pixelated]" aria-label="Keepy-Uppy: tap the ball to keep it up" />
       <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
         <span className="scoreboard text-6xl text-chalk" style={{ textShadow: "4px 4px 0 #07051a" }}>{touches}</span>
       </div>
     </div>
   );
 }
+
+// ---------------- sprites ----------------
+// A classic pixel football, 9×9, two rolling frames: O outline, W white, B black patches, H shade.
+const BALL = [
+  ["..OOOOO..", ".OWWBWWO.", "OWWBBBWWO", "OBWWBWWBO", "OBBWWWBBO", "OWWWWWWHO", "OWWBWBWHO", ".OWBBBHO.", "..OOOOO.."],
+  ["..OOOOO..", ".OWBBBWO.", "OWWBWBWWO", "OWWWWWWWO", "OBBWWWBBO", "OBWWBWWBO", "OWWBBBWHO", ".OWWBWHO.", "..OOOOO.."],
+];
+const BALL_COL: Record<string, string> = { O: "#07051a", W: "#ffffff", B: "#1d1838", H: "#c9c3ea" };
+
+function drawBall(g: CanvasRenderingContext2D, k: number, x: number, y: number, frame: number) {
+  const d = KEEPY.R * 2, cell = d / 9;
+  BALL[frame].forEach((row, j) => [...row].forEach((c, i) => {
+    const col = BALL_COL[c]; if (!col) return;
+    g.fillStyle = col;
+    g.fillRect(Math.round((x - KEEPY.R + i * cell) * k), Math.round((y - KEEPY.R + j * cell) * k), Math.ceil(cell * k), Math.ceil(cell * k));
+  }));
+}
+
+/**
+ * The player in RABONA's gold kit, drawn from pixel blocks (1 block = 1.45 game units) with an ink outline, feet on
+ * the grass at (x, ground). `kicking` lifts the right leg into a volley.
+ */
+function drawPlayer(g: CanvasRenderingContext2D, k: number, x: number, ground: number, kicking: boolean) {
+  const u = 1.45;
+  const parts: [number, number, number, number, string][] = [];   // [col, row, w, h, colour], row 0 = top of the head
+  const add = (c: number, r: number, w: number, h: number, col: string) => parts.push([c, r, w, h, col]);
+  add(-2, 0, 4, 1, "#2a1a10"); add(-2, 1, 4, 3, "#e0a77e"); add(-2, 1, 1, 1, "#2a1a10"); add(1, 1, 1, 1, "#2a1a10");  // hair, face
+  add(-1, 2, 1, 1, "#07051a"); add(1, 2, 1, 1, "#07051a");                                                              // eyes
+  add(-1, 4, 2, 1, "#e0a77e");                                                                                          // neck
+  add(-3, 5, 6, 6, "#ffd23f"); add(-3, 5, 6, 1, "#c98f1a"); add(-1, 7, 2, 2, "#07051a");                                // shirt, collar, number
+  add(-5, 5, 2, 5, "#ffd23f"); add(3, 5, 2, 5, "#ffd23f"); add(-5, 10, 2, 1, "#e0a77e"); add(3, 10, 2, 1, "#e0a77e");     // arms, hands
+  add(-3, 11, 6, 3, "#07051a");                                                                                         // shorts
+  add(-3, 14, 2, 3, "#e0a77e"); add(-3, 17, 2, 3, "#ffd23f"); add(-3, 20, 2, 1, "#ffffff"); add(-4, 21, 3, 1, "#07051a"); // left leg, sock, boot
+  if (kicking) { add(1, 13, 4, 2, "#e0a77e"); add(5, 13, 2, 2, "#ffd23f"); add(7, 13, 2, 2, "#07051a"); }              // right leg volleying
+  else { add(1, 14, 2, 3, "#e0a77e"); add(1, 17, 2, 3, "#ffd23f"); add(1, 20, 2, 1, "#ffffff"); add(1, 21, 3, 1, "#07051a"); }
+  const top = ground - 22 * u;
+  const px = (c: number) => Math.round((x + c * u) * k), py = (r: number) => Math.round((top + r * u) * k), sz = (n: number) => Math.ceil(n * u * k);
+  const o = Math.max(1, Math.round(0.45 * k));
+  g.fillStyle = "#07051a";
+  for (const [c, r, w, h] of parts) g.fillRect(px(c) - o, py(r) - o, sz(w) + 2 * o, sz(h) + 2 * o);  // outline pass
+  for (const [c, r, w, h, col] of parts) { g.fillStyle = col; g.fillRect(px(c), py(r), sz(w), sz(h)); }
+}
+

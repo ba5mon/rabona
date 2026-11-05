@@ -96,7 +96,7 @@ function KeepyArcade() {
       <div className="relative">
         <KeepyGame day={day} runId={runId} onOver={onOver} />
         {phase !== "play" && (
-          <div className="absolute inset-0 mx-auto grid max-w-[440px] place-items-center bg-[#07051a]/75 p-4">
+          <div className="absolute inset-0 mx-auto grid max-w-[440px] place-items-center overflow-y-auto bg-[#07051a]/75 p-4">
             <div className="card w-full p-6 text-center anim-pop">
               <p className="pixel text-xs uppercase text-danger">Ball down!</p>
               <p className="scoreboard mt-3 text-7xl text-gold">{result?.touches ?? local?.touches ?? 0}</p>

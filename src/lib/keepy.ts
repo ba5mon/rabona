@@ -11,16 +11,16 @@ export const KEEPY = {
   W: 100, // playfield width (game units)
   H: 160, // height
   GROUND: 148, // the grass line: the ball touching it ends the run
-  R: 5, // ball radius
+  R: 3.5, // ball radius (a real ball is about an eighth of a player's height)
   HZ: 60, // simulation steps per second
-  START_Y: 104, // the ball waits here (on the player's foot) before the first touch
+  START_Y: 142, // the ball waits here (on the player's foot) before the first touch
   MAX_FRAMES: 60 * 60 * 20, // a run can't last longer than 20 minutes
   MAX_TAPS: 6000,
 } as const;
 
 const DT = 1 / KEEPY.HZ;
-const HIT_R = KEEPY.R * 2.8; // generous: fingers are bigger than pixels
-const BOUNCE = 72; // how high a touch sends the ball (units), whatever the gravity
+const HIT_R = 14; // the tappable area around the ball: fingers are bigger than the ball on screen
+const BOUNCE = 80; // how high a touch sends the ball (units), whatever the gravity
 /** Gravity: gentle at first, then the ball comes down faster and faster (less time to react), capped. */
 const gravity = (touches: number) => 230 + (touches < 140 ? touches : 140) * 5;
 const MIN_GAP = 8; // frames between two touches
