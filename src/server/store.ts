@@ -210,6 +210,10 @@ interface DB {
   reports: Record<string, ReportRec>;
   /** Single-use voucher codes for free Unlimited time: code → record. */
   vouchers: Record<string, VoucherRec>;
+  /** Wrong answers typed in Unlimited (daily ones are read from plays): question id → normalized answer → count. */
+  unlimitedMisses: Record<string, Record<string, { raw: string; n: number }>>;
+  /** Common misses an admin said aren't a spelling of any answer: "questionId|normalized". */
+  missesDismissed: Record<string, number>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
   tierOverrides: Record<string, Record<string, RarityId>>;
   /** 3 once games from the old crowd scoring have been rescored with fixed tiers (service.ts). */
@@ -317,7 +321,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, unlimitedMisses: {}, missesDismissed: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -366,6 +370,8 @@ async function load(): Promise<DB> {
   g.__rabonaDb.lifetimePasses ??= {};
   g.__rabonaDb.reports ??= {};
   g.__rabonaDb.extraAnswers ??= {};
+  g.__rabonaDb.unlimitedMisses ??= {};
+  g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

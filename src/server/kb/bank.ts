@@ -65,12 +65,23 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   return q;
 }
 
-/** A question's answers plus admin-added ones (an added answer already in the list is skipped). */
+/**
+ * A question's answers plus admin-added ones. An added line for an answer that's already there ("Andriy Shevchenko|
+ * Shevchencko", from accepting a common misspelling) adds its extra spellings to that answer instead of a duplicate.
+ */
 export function withExtras(answers: string[], extras: string[] | undefined): string[] {
   if (!extras?.length) return answers;
   const key = (a: string) => a.split("|")[0].trim().toLowerCase();
-  const have = new Set(answers.map(key));
-  return [...answers, ...extras.filter((e) => !have.has(key(e)))];
+  const out = [...answers];
+  const at = new Map(out.map((a, i) => [key(a), i]));
+  for (const e of extras) {
+    const i = at.get(key(e));
+    if (i === undefined) { at.set(key(e), out.length); out.push(e); continue; }
+    const have = new Set(out[i].split("|").map((x) => x.trim().toLowerCase()));
+    const more = e.split("|").slice(1).map((x) => x.trim()).filter((x) => x && !have.has(x.toLowerCase()));
+    if (more.length) out[i] = [out[i], ...more].join("|");
+  }
+  return out;
 }
 
 export const isReserve = (id: string) => reserveById.has(id);

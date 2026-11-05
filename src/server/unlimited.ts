@@ -8,6 +8,7 @@ import { countsAsUsed, loadChallenges } from "./challenges";
 import { dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
 import { COMPILED, resolveAnswer, suggestAnswer } from "./kb/matcher";
+import { normalize } from "./kb/normalize";
 import { RESERVE_META, UNLIMITED_META, getQuestion } from "./kb/bank";
 import { crowdShare, scoreFixed, type Crowd } from "./scoring";
 import { CONFIRM_MS, GameError, ensurePlayer, pendingChoice, pickPending, suggestionOf } from "./service";
@@ -189,6 +190,10 @@ export async function unlimitedAnswer(playerId: string, rawInput: string, confir
     if (match) {
       const counts = (db.unlimitedAnswers[q.id] ??= {});
       counts[match.key] = (counts[match.key] ?? 0) + 1;
+    } else if (raw && !late) {
+      // Wrong answers feed the admin's "Common misses" list (a misspelling to accept, or a new answer).
+      const k = normalize(raw);
+      if (k) { const m = ((db.unlimitedMisses[q.id] ??= {})[k] ??= { raw: raw.slice(0, 80), n: 0 }); m.n++; }
     }
     const cr = crowd(db.unlimitedAnswers[q.id]);
     const c = match ? crowdShare(cr, match.key) : null;

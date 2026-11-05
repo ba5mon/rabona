@@ -1,6 +1,6 @@
 import "server-only";
 import { GLOBAL_ALIASES } from "./aliases";
-import { allowedDistance, levenshtein, normalize } from "./normalize";
+import { allowedDistance, levenshtein, normalize, soundKey, typoCost } from "./normalize";
 import { QUESTION_BANK } from "./questions";
 import { computeTiers, type TierSource } from "./tiers";
 import type { RarityId } from "@/lib/shared";
@@ -273,12 +273,13 @@ export function suggestAnswer(q: CompiledQuestion, input: string): MatchResult |
   if (!n || n.length < 3 || n.length > 80) return null;
   const toResult = (answer: number): MatchResult => ({ answerIndex: answer, key: q.answers[answer].key, display: q.answers[answer].display, how: "fuzzy" });
 
-  // Close spellings of a whole name or alias, up to about a third of the letters wrong.
+  // Close spellings of a whole name or alias, up to about a third of the letters wrong (vowel slips, neighbouring
+  // keys and doubled letters count half, a swapped pair counts once: see typoCost).
   let close: { answer: number; d: number; score: number } | null = null;
   for (const [k, hits] of q.lookup) {
     if (k.length < 3) continue;
     const limit = Math.max(1, Math.floor(Math.max(k.length, n.length) / 3));
-    const d = levenshtein(n, k, limit);
+    const d = typoCost(n, k, limit);
     if (d > limit) continue;
     const score = d / Math.max(k.length, n.length);
     for (const h of hits) if (!close || score < close.score || (score === close.score && h.answer < close.answer)) close = { answer: h.answer, d, score };
@@ -303,6 +304,45 @@ export function suggestAnswer(q: CompiledQuestion, input: string): MatchResult |
   const exactWords = words.length ? sharing(false) : null;
   if (exactWords) return toResult(exactWords.answer);
   if (close) return toResult(close.answer);
+  const heard = soundsLike(q, n);
+  if (heard !== null) return toResult(heard);
   const nearWords = words.length ? sharing(true) : null;
   return nearWords ? toResult(nearWords.answer) : null;
 }
+
+/** Sound codes of every name and alias of a question, worked out once per compiled question. */
+const SOUNDS = new WeakMap<CompiledQuestion, { sound: string; words: string[]; answer: number }[]>();
+function soundsOf(q: CompiledQuestion) {
+  let list = SOUNDS.get(q);
+  if (!list) {
+    list = [];
+    for (const [k, hits] of q.lookup) {
+      if (k.length < 4) continue;
+      const sound = soundKey(k);
+      for (const h of hits) list.push({ sound, words: sound.split(" "), answer: h.answer });
+    }
+    SOUNDS.set(q, list);
+  }
+  return list;
+}
+
+/**
+ * The answer a name written the way it sounds most likely means ("Shezny" → Szczęsny, "Mkitarian" → Mkhitaryan):
+ * the whole name sounds the same, or one sound off for longer names; failing that, one typed word sounds like a
+ * word of the name ("Bastian Shwainstiger"). Ties go to the more famous answer. Null when nothing sounds close.
+ */
+function soundsLike(q: CompiledQuestion, n: string): number | null {
+  const sn = soundKey(n);
+  if (sn.replace(/ /g, "").length < 4) return null;
+  const within = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 5 && levenshtein(a, b, 1) <= 1);
+  let best: { answer: number; score: number } | null = null;
+  const consider = (answer: number, score: number) => { if (!best || score < best.score || (score === best.score && answer < best.answer)) best = { answer, score }; };
+  const typed = sn.split(" ").filter((w) => w.length >= 4);
+  for (const e of soundsOf(q)) {
+    if (e.sound === sn) consider(e.answer, 0);
+    else if (within(e.sound, sn)) consider(e.answer, 1);
+    else if (typed.some((w) => e.words.some((x) => x.length >= 4 && within(w, x)))) consider(e.answer, 2);
+  }
+  return best ? (best as { answer: number }).answer : null;
+}
+

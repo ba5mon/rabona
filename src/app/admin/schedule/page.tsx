@@ -32,7 +32,7 @@ export default function AdminSchedulePage() {
           each question: if one of them is actually correct, add it and everyone who gave it gets their goal and points.
         </p>
         <p className="mt-1 text-sm">
-          <Link href="/admin/reports" className="text-cyan underline">Player reports →</Link> · <Link href="/admin/questions" className="text-cyan underline">Question review →</Link>
+          <Link href="/admin/reports" className="text-cyan underline">Player reports →</Link> · <Link href="/admin/questions" className="text-cyan underline">Question review →</Link> · <Link href="/admin/misses" className="text-cyan underline">Common misses →</Link>
         </p>
       </div>
       {list.loading && !list.data && <div className="card h-40 animate-pulse" />}
