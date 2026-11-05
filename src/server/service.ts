@@ -167,6 +167,20 @@ async function loadPlayerDates(playerId: string) {
   await loadChallenges(await read((db) => completedDates(db, playerId)));
 }
 
+/**
+ * Everyone who has ever answered a daily question (a deleted account's games stay as one anonymous player).
+ * Counted over every day of games, so it's cached for a minute.
+ */
+const ALL_TIME = globalThis as { __rabonaAllTime?: { at: number; n: number } };
+function allTimePlayers(plays: Record<string, Record<string, PlayRec>>): number {
+  const hit = ALL_TIME.__rabonaAllTime;
+  if (hit && Date.now() - hit.at < 60_000) return hit.n;
+  const ids = new Set<string>();
+  for (const day of Object.values(plays)) for (const [id, p] of Object.entries(day)) if (p.answers.some(Boolean)) ids.add(id);
+  ALL_TIME.__rabonaAllTime = { at: Date.now(), n: ids.size };
+  return ids.size;
+}
+
 export async function dailyInfo(playerId: string): Promise<DailyInfo> {
   await rescoreWithFixedTiers();
   const player = await ensurePlayer(playerId);
@@ -188,6 +202,7 @@ export async function dailyInfo(playerId: string): Promise<DailyInfo> {
       scoreSoFar: play ? totalFor(play) : 0,
       goalsSoFar: play ? play.answers.filter((a) => a?.key).length : 0,
       friendRequests: Object.keys(db.players[playerId]?.friendRequestsIn ?? {}).length,
+      totalPlayers: allTimePlayers(db.plays),
     };
   });
 }

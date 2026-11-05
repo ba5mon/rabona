@@ -74,6 +74,12 @@ export default function Home() {
             <span className="pixel absolute -top-3 left-4 z-10 border-4 border-edge bg-pink px-2 py-1 text-[9px] text-edge">Demo</span>
             <ArcadeScene shot={null} demo kit={["#ff4d6d", "#fff6e3"]} className="shadow-[8px_8px_0_#07051a]" />
           </div>
+          {!!d?.totalPlayers && (
+            <p className="mt-5 text-center">
+              <span className="scoreboard text-3xl text-pitch">{d.totalPlayers.toLocaleString("en-US")}</span>
+              <span className="pixel ml-3 text-[10px] uppercase text-muted">{d.totalPlayers === 1 ? "player so far" : "players so far"}</span>
+            </p>
+          )}
           <p className="pixel mt-4 text-center text-[9px] uppercase leading-relaxed text-muted">
             Common answer = scrappy goal · rare = top bins · one in a million = <span className="text-gold">rabona!</span>
           </p>

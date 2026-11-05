@@ -105,6 +105,7 @@ export interface DailyInfo {
   scoreSoFar: number; // live points from questions already answered today
   goalsSoFar: number; // correct answers so far today
   friendRequests: number; // requests waiting for this player to accept
+  totalPlayers: number; // everyone who has ever answered a daily question
 }
 
 /** A player found by name search, or in a friend request. Never carries the friend code. */
