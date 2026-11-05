@@ -5,5 +5,6 @@ export const dynamic = "force-dynamic";
 export const POST = (req: Request) =>
   handle(async () => {
     const body = await req.json().catch(() => ({}));
-    return unlimitedAnswer(await signedInPlayerId(), typeof body?.answer === "string" ? body.answer : "");
+    const confirm = typeof body?.confirm === "boolean" ? body.confirm : undefined;
+    return unlimitedAnswer(await signedInPlayerId(), typeof body?.answer === "string" ? body.answer : "", confirm);
   });

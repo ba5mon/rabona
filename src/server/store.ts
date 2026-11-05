@@ -43,7 +43,7 @@ export interface Subscription {
 
 /** Unlimited mode lives entirely outside `plays`, so it can never reach the leaderboards. */
 export interface UnlimitedState {
-  current: { qid: string; servedAt: number; answered: boolean } | null;
+  current: { qid: string; servedAt: number; answered: boolean; pending?: PendingSuggestion | null } | null;
   setIndex: number; // 0..6 within the current set of seven
   setPoints: number;
   setGoals?: number;
@@ -101,7 +101,11 @@ export interface PlayRec {
   finishedAt: number | null;
   servedAt: (number | null)[];
   answers: (AnswerRec | null)[];
+  /** A "Did you mean …?" waiting for the player's yes or no (the answer is locked in, only the choice is open). */
+  pending?: PendingSuggestion | null;
 }
+
+export interface PendingSuggestion { index: number; raw: string; key: string; display: string; at: number }
 
 export interface ChallengeRec {
   number: number;

@@ -60,7 +60,7 @@ export default function HowToPlay() {
           <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Answer checking</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
             <li>Answers are checked on the server against a curated football database. They're never in your browser.</li>
-            <li>Accents, capitals, punctuation and small typos are forgiven: <i>Modric</i> = <i>Luka Modrić</i>.</li>
+            <li>Accents, capitals and punctuation don&apos;t matter: <i>Modric</i> = <i>Luka Modrić</i>. Close to a right answer? You get a <i>Did you mean…?</i> and choose yes or no, with the clock stopped.</li>
             <li>Nicknames and short forms work: <i>CR7</i>, <i>Man Utd</i>, <i>PSG</i>, <i>FC Bayern</i>, <i>Chicharito</i>.</li>
             <li>Surnames alone count only if they can't mean two valid answers (two Müllers? Be specific).</li>
             <li>Questions with a time range (e.g. "up to 2025") only accept answers inside it.</li>

@@ -6,5 +6,6 @@ export const POST = (req: Request) =>
   handle(async () => {
     const body = await req.json().catch(() => null);
     if (!body || typeof body.index !== "number") throw new GameError(400, "Bad request.");
-    return submitAnswer(await playerId(), body.index, typeof body.answer === "string" ? body.answer : "");
+    const confirm = typeof body.confirm === "boolean" ? body.confirm : undefined;
+    return submitAnswer(await playerId(), body.index, typeof body.answer === "string" ? body.answer : "", confirm);
   });

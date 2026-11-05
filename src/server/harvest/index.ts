@@ -228,7 +228,7 @@ export async function remarkAnswers(id: string): Promise<number> {
       for (const play of Object.values(db.plays[d] ?? {})) {
         const a = play.answers[index];
         if (!a || a.key || a.timedOut || !a.raw) continue;
-        const m = matchAnswer(q, a.raw);
+        const m = matchAnswer(q, a.raw, { typos: false }); // close spellings were offered as "Did you mean" and refused
         if (!m) continue;
         a.key = m.key;
         a.display = m.display;

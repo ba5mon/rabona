@@ -1,12 +1,12 @@
 import "server-only";
 import {
   KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
-  type AnswerReveal, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
+  type AnswerReveal, type AnswerSuggestion, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
   type QuestionResult, type RarityId, type ResultsPayload, type ServedQuestion,
 } from "@/lib/shared";
 import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
-import { matchAnswer } from "./kb/matcher";
+import { matchAnswer, suggestAnswer } from "./kb/matcher";
 import { crowdFor, crowdShare, deepCuts, rarestGiven, scoreFixed, topAnswers } from "./scoring";
 import { hasUnlimited, isActive } from "./access";
 import { clearRequests, requestsFor } from "./friends";
@@ -232,6 +232,20 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
     for (let i = 0; i < QUESTIONS_PER_DAY; i++) {
       if (play.answers[i]) continue;
       const served = play.servedAt[i];
+      const pending = play.pending?.index === i ? play.pending : null;
+      if (pending && now - pending.at > CONFIRM_MS) {
+        // A "Did you mean …?" left unanswered counts as a no: what was typed stands, and it's wrong.
+        play.answers[i] = { raw: pending.raw, key: null, display: null, at: pending.at, timedOut: false, rarity: null };
+        play.pending = null;
+        continue;
+      }
+      if (pending) {
+        const q = qs[i];
+        return {
+          index: i, text: q.text, category: q.category, difficulty: q.difficulty, remainingMs: 0, durationMs: DURATION_MS,
+          pending: { index: i, submitted: pending.raw, suggestion: pending.display },
+        };
+      }
       if (served && now - served > DURATION_MS + GRACE_MS) {
         play.answers[i] = timeoutRecord(now); // left the page mid-question
         continue;
@@ -248,12 +262,21 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
   });
 }
 
-export async function submitAnswer(playerId: string, index: number, rawInput: string): Promise<AnswerReveal> {
+/** How long a player has to answer a "Did you mean …?" before it counts as a no. */
+export const CONFIRM_MS = 60_000;
+
+/**
+ * `confirm` answers a pending "Did you mean …?": true takes the suggested answer, false keeps what was typed
+ * (and it's wrong). Without it, a close spelling returns the suggestion instead of a result. Once a suggestion
+ * is shown the answer is locked in: a new submission only brings the same question back, so suggestions can't
+ * be used to fish for accepted answers.
+ */
+export async function submitAnswer(playerId: string, index: number, rawInput: string, confirm?: boolean): Promise<AnswerReveal | AnswerSuggestion> {
   await rescoreWithFixedTiers();
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
   const qs = questionsFor(date);
-  const raw = String(rawInput ?? "").slice(0, 80).trim();
+  const typed = String(rawInput ?? "").slice(0, 80).trim();
   return mutate((db) => {
     const play = db.plays[date]?.[playerId];
     if (!play) throw new GameError(400, "Kick off first: no active game for today.");
@@ -265,10 +288,31 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
     if (!served) throw new GameError(409, "This question hasn't been served yet.");
 
     const now = Date.now();
-    const late = now - served > DURATION_MS + GRACE_MS;
-    const match = !late && raw ? matchAnswer(qs[index], raw) : null;
+    const pending = play.pending?.index === index ? play.pending : null;
+    let raw = typed;
+    let at = now;
+    let match: { key: string; display: string } | null;
+    let late: boolean;
+    if (pending) {
+      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return { index, submitted: pending.raw, suggestion: pending.display };
+      raw = pending.raw;
+      at = pending.at; // the shot was taken when it was typed: thinking about the suggestion costs no time
+      late = false;
+      match = confirm === true && now - pending.at <= CONFIRM_MS ? pending : null;
+    } else {
+      late = now - served > DURATION_MS + GRACE_MS;
+      match = !late && raw ? matchAnswer(qs[index], raw, { typos: false }) : null;
+      if (!match && !late && raw) {
+        const s = suggestAnswer(qs[index], raw);
+        if (s) {
+          play.pending = { index, raw, key: s.key, display: s.display, at: now };
+          return { index, submitted: raw, suggestion: s.display };
+        }
+      }
+    }
+    play.pending = null;
     play.answers[index] = {
-      raw, key: match?.key ?? null, display: match?.display ?? null, at: now, timedOut: late || !raw,
+      raw, key: match?.key ?? null, display: match?.display ?? null, at, timedOut: late || !raw,
     };
     const done = play.answers.every(Boolean);
     if (done) { play.finishedAt = now; BOARD_CACHE.clear(); } // a finished game shows on the tables straight away

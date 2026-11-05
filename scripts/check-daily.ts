@@ -27,7 +27,9 @@ async function main() {
       const q = await nextQuestion(pid);
       if ("done" in q) break;
       texts.push(q.text);
-      if ((await submitAnswer(pid, q.index, "Brazil")).done) break;
+      let r = await submitAnswer(pid, q.index, "Brazil");
+      if ("suggestion" in r) r = await submitAnswer(pid, q.index, "", false); // "Did you mean …?": no
+      if ("suggestion" in r || r.done) break;
     }
     return texts;
   }

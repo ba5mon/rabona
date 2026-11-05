@@ -138,6 +138,8 @@ export interface ServedQuestion {
   difficulty: 1 | 2 | 3;
   remainingMs: number;
   durationMs: number;
+  /** Back after a reload with a "Did you mean …?" still open. */
+  pending?: AnswerSuggestion;
 }
 
 export interface AnswerReveal {
@@ -152,6 +154,13 @@ export interface AnswerReveal {
   realValidCount: number;
   share: number; // fraction of players' correct answers that were this one (0..1)
   done: boolean;
+}
+
+/** Sent instead of a reveal when the answer is close to an accepted one: the player confirms or refuses it. */
+export interface AnswerSuggestion {
+  index: number;
+  submitted: string;
+  suggestion: string; // "Did you mean …?"
 }
 
 export interface TopAnswer {

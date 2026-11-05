@@ -1,16 +1,16 @@
 import "server-only";
 import {
-  QUESTION_SECONDS, QUESTIONS_PER_DAY, type AnswerReveal, type Category, type ServedQuestion, type UnlimitedInfo,
+  QUESTION_SECONDS, QUESTIONS_PER_DAY, type AnswerReveal, type AnswerSuggestion, type Category, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
 import { requireSubscriber } from "./billing";
 import { hasUnlimited } from "./access";
 import { countsAsUsed, loadChallenges } from "./challenges";
 import { dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
-import { COMPILED, matchAnswer } from "./kb/matcher";
+import { COMPILED, matchAnswer, suggestAnswer } from "./kb/matcher";
 import { RESERVE_META, UNLIMITED_META, getQuestion } from "./kb/bank";
 import { crowdShare, scoreFixed, type Crowd } from "./scoring";
-import { GameError, ensurePlayer } from "./service";
+import { CONFIRM_MS, GameError, ensurePlayer } from "./service";
 import { mutate, read, type UnlimitedState } from "./store";
 
 /**
@@ -79,7 +79,12 @@ export async function unlimitedNext(playerId: string, category: Category | null)
     const now = Date.now();
 
     if (u.current && !u.current.answered) {
-      if (now - u.current.servedAt <= DURATION_MS + GRACE_MS) {
+      const pending = u.current.pending;
+      if (pending && now - pending.at <= CONFIRM_MS) {
+        const q = questionById(u.current.qid);
+        if (q) return { ...serve(q.id, u.setIndex, u.current.servedAt, now), remainingMs: 0, pending: { index: u.setIndex, submitted: pending.raw, suggestion: pending.display } };
+      }
+      if (!pending && now - u.current.servedAt <= DURATION_MS + GRACE_MS) {
         const q = questionById(u.current.qid);
         if (q) return serve(q.id, u.setIndex, u.current.servedAt, now);
       }
@@ -141,18 +146,39 @@ function advance(u: UnlimitedState, points: number) {
   }
 }
 
-export async function unlimitedAnswer(playerId: string, rawInput: string): Promise<AnswerReveal> {
+export async function unlimitedAnswer(playerId: string, rawInput: string, confirm?: boolean): Promise<AnswerReveal | AnswerSuggestion> {
   await requireSubscriber(playerId);
   await syncGenerated(); // the open question may be a generated one (e.g. after a restart)
-  const raw = String(rawInput ?? "").slice(0, 80).trim();
+  const typed = String(rawInput ?? "").slice(0, 80).trim();
   return mutate((db) => {
     const u = db.players[playerId].unlimited;
     if (!u?.current || u.current.answered) throw new GameError(409, "No open question. Fetch the next one.");
     const q = questionById(u.current.qid);
     if (!q) throw new GameError(409, "That question is no longer available. Fetch the next one.");
     const index = u.setIndex;
-    const late = Date.now() - u.current.servedAt > DURATION_MS + GRACE_MS;
-    const match = !late && raw ? matchAnswer(q, raw) : null;
+    const now = Date.now();
+    // Same "Did you mean …?" rules as the daily game (service.ts, submitAnswer).
+    const pending = u.current.pending ?? null;
+    let raw = typed;
+    let late: boolean;
+    let match: { key: string; display: string } | null;
+    if (pending) {
+      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return { index, submitted: pending.raw, suggestion: pending.display };
+      raw = pending.raw;
+      late = false;
+      match = confirm === true && now - pending.at <= CONFIRM_MS ? pending : null;
+    } else {
+      late = now - u.current.servedAt > DURATION_MS + GRACE_MS;
+      match = !late && raw ? matchAnswer(q, raw, { typos: false }) : null;
+      if (!match && !late && raw) {
+        const sg = suggestAnswer(q, raw);
+        if (sg) {
+          u.current.pending = { index, raw, key: sg.key, display: sg.display, at: now };
+          return { index, submitted: raw, suggestion: sg.display };
+        }
+      }
+    }
+    u.current.pending = null;
 
     const s = match ? scoreFixed(q, match.key, db.tierOverrides) : null;
     if (match) {

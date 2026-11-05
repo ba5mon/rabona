@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/api";
 import { isMuted, setMuted, sfx, unlockAudio } from "@/lib/sfx";
 import {
   CATEGORY_LABELS, KIT_COLORS, QUESTIONS_PER_DAY, TIER_BY_ID, decodeAvatar,
-  type AnswerReveal, type Category, type DailyInfo, type ProfilePayload, type RarityId, type ServedQuestion, type UnlimitedInfo,
+  type AnswerReveal, type AnswerSuggestion, type Category, type DailyInfo, type ProfilePayload, type RarityId, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
 
 export type GameMode = "daily" | "unlimited";
@@ -23,6 +23,7 @@ type Phase =
   | { kind: "intro-unlimited"; info: UnlimitedInfo }
   | { kind: "question"; q: ServedQuestion; deadline: number }
   | { kind: "checking"; q: ServedQuestion; submitted: string }
+  | { kind: "confirm"; q: ServedQuestion; s: AnswerSuggestion }
   | { kind: "reveal"; q: ServedQuestion; r: AnswerReveal; stage: "flight" | "result"; flightMs: number };
 
 const kitFor = (avatar: string): [string, string] => KIT_COLORS[decodeAvatar(avatar).color];
@@ -179,6 +180,10 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
       submittedRef.current = false;
       setAnswer("");
       setAdvanceAt(null);
+      if (res.pending) { // back after a reload with a "Did you mean …?" still open
+        submittedRef.current = true;
+        return setPhase({ kind: "confirm", q: res, s: res.pending });
+      }
       setPhase({ kind: "question", q: res, deadline: Date.now() + res.remainingMs });
       setTimeout(() => inputRef.current?.focus(), 30);
     } catch (e) {
@@ -205,18 +210,26 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
     loadNext();
   };
 
-  const submit = useCallback(async (q: ServedQuestion, text: string) => {
-    if (submittedRef.current) return;
-    submittedRef.current = true;
+  /** Take the shot. `confirm` answers a "Did you mean …?" (true: yes, false: no, keep what I typed). */
+  const submit = useCallback(async (q: ServedQuestion, text: string, confirm?: boolean) => {
+    if (confirm === undefined) {
+      if (submittedRef.current) return;
+      submittedRef.current = true;
+    }
     setBusy(true);
     setPhase({ kind: "checking", q, submitted: text });
     try {
-      const [r] = await Promise.all([
+      const [res] = await Promise.all([
         isDaily
-          ? api<AnswerReveal>("/api/game/answer", { method: "POST", json: { index: q.index, answer: text } })
-          : api<AnswerReveal>("/api/unlimited/answer", { method: "POST", json: { answer: text } }),
-        sleep(VAR_MS),
+          ? api<AnswerReveal | AnswerSuggestion>("/api/game/answer", { method: "POST", json: { index: q.index, answer: text, confirm } })
+          : api<AnswerReveal | AnswerSuggestion>("/api/unlimited/answer", { method: "POST", json: { answer: text, confirm } }),
+        sleep(confirm === undefined ? VAR_MS : 250),
       ]);
+      if ("suggestion" in res) {
+        sfx.tick(800, 0.05);
+        return setPhase({ kind: "confirm", q, s: res });
+      }
+      const r = res;
       const markSlot = () => setSlots((s) => s.map((x, i) => (i === q.index ? r.rarity ?? "wrong" : x)));
       // Every answer is a shot: rarity picks the finish, a wrong answer gets saved, no answer is a whistle.
       const timedOut = !r.correct && r.timedOut && !r.submitted;
@@ -390,7 +403,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 </div>
                 <button type="submit" className="btn-primary shrink-0" disabled={busy || !answer.trim()}>Shoot</button>
               </div>
-              <p className="mt-2 text-sm text-dim">Spelling, accents and nicknames are forgiven. One shot only.</p>
+              <p className="mt-2 text-sm text-dim">Accents and nicknames count. Close spelling? We&apos;ll ask &quot;Did you mean…?&quot; One shot only.</p>
             </form>
           )}
 
@@ -400,6 +413,19 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
               <p className="text-muted">You said <span className="text-chalk">{phase.submitted ? `"${phase.submitted}"` : "nothing"}</span></p>
               <p className="pixel mt-4 text-sm uppercase text-pitch timer-danger">VAR check...</p>
               <p className="mt-3 text-sm text-dim">Checking the answer and counting how many fans said it</p>
+            </div>
+          )}
+
+          {phase.kind === "confirm" && (
+            <div className="card p-5 text-center anim-rise" role="alertdialog" aria-labelledby="dym">
+              <p className="text-muted">You said <span className="text-chalk">&quot;{phase.s.submitted}&quot;</span></p>
+              <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Did you mean</p>
+              <p className="display mt-2 text-2xl font-bold leading-snug sm:text-3xl">{phase.s.suggestion}?</p>
+              <p className="mt-2 text-sm text-dim">The clock is stopped. Yes takes this answer; no keeps what you typed.</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button className="btn-primary" autoFocus disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, true)}>Yes, that&apos;s it</button>
+                <button className="btn-ghost" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>No</button>
+              </div>
             </div>
           )}
 

@@ -124,8 +124,13 @@ function pick(hits: KeyHit[]): KeyHit {
   return [...hits].sort((a, b) => a.prio - b.prio || a.answer - b.answer)[0];
 }
 
-/** Validate a free-text answer against one question's accepted answers. Returns null when invalid. */
-export function matchAnswer(q: CompiledQuestion, input: string): MatchResult | null {
+/**
+ * Validate a free-text answer against one question's accepted answers. Returns null when invalid.
+ * `typos: false` (the games) only accepts exact names, aliases, surnames and full names inside a longer input;
+ * close spellings go through suggestAnswer instead, so the player confirms them ("Did you mean …?").
+ */
+export function matchAnswer(q: CompiledQuestion, input: string, opts: { typos?: boolean } = {}): MatchResult | null {
+  const typos = opts.typos ?? true;
   const n = normalize(input);
   if (!n || n.length > 80) return null;
   const toResult = (answer: number, how: MatchResult["how"]): MatchResult => ({
@@ -144,7 +149,7 @@ export function matchAnswer(q: CompiledQuestion, input: string): MatchResult | n
   // Typo tolerance: unique closest key within the allowed edit distance. Never for an input that is itself an
   // accepted name somewhere in the bank: "Iraq" is a real country, not a typo for Iran.
   const max = allowedDistance(n.length);
-  if (max > 0 && !knownName(n)) {
+  if (typos && max > 0 && !knownName(n)) {
     let best = max + 1;
     let answersAtBest = new Set<number>();
     for (const k of q.fuzzyKeys) {
@@ -186,4 +191,51 @@ export function selfCheck(): string[] {
     if (q.answers.length < 4) problems.push(`${q.id}: only ${q.answers.length} answers`);
   }
   return problems;
+}
+
+const SUGGEST_STOP = new Set([...SURNAME_STOP, ...NAME_PARTICLES, "fc", "cf", "sc", "ac", "afc", "the", "and", "of", "jr", "sr"]);
+
+/**
+ * The accepted answer the player most likely meant, for a "Did you mean …?" prompt when matchAnswer (without
+ * typo tolerance) finds nothing. First a close spelling of a whole name or alias ("Lewandoski", "ajac"); failing
+ * that, the answer sharing the most words with the input, near spellings included ("Arturo Vidall", "Coutinho
+ * Philippe"). Ties go to the more famous answer (earlier in the list). Null when nothing is close.
+ */
+export function suggestAnswer(q: CompiledQuestion, input: string): MatchResult | null {
+  const n = normalize(input);
+  if (!n || n.length < 3 || n.length > 80) return null;
+  const toResult = (answer: number): MatchResult => ({ answerIndex: answer, key: q.answers[answer].key, display: q.answers[answer].display, how: "fuzzy" });
+
+  // Close spellings of a whole name or alias, up to about a third of the letters wrong.
+  let close: { answer: number; d: number; score: number } | null = null;
+  for (const [k, hits] of q.lookup) {
+    if (k.length < 3) continue;
+    const limit = Math.max(1, Math.floor(Math.max(k.length, n.length) / 3));
+    const d = levenshtein(n, k, limit);
+    if (d > limit) continue;
+    const score = d / Math.max(k.length, n.length);
+    for (const h of hits) if (!close || score < close.score || (score === close.score && h.answer < close.answer)) close = { answer: h.answer, d, score };
+  }
+  // Shared words, exact or (for longer words) one letter off.
+  const words = n.split(" ").filter((w) => w.length >= 3 && !SUGGEST_STOP.has(w));
+  const sharing = (near: boolean) => {
+    let top: { answer: number; shared: number } | null = null;
+    for (const [k, hits] of q.lookup) {
+      const toks = k.split(" ").filter((t) => t.length >= 3 && !SUGGEST_STOP.has(t));
+      let shared = 0;
+      for (const w of words) if (toks.some((t) => t === w || (near && w.length >= 5 && levenshtein(w, t, 1) <= 1))) shared++;
+      if (!shared) continue;
+      for (const h of hits) if (!top || shared > top.shared || (shared === top.shared && h.answer < top.answer)) top = { answer: h.answer, shared };
+    }
+    return top;
+  };
+
+  // A one-letter slip first ("ajac", "Liverpol"), then a word of the name typed exactly ("Fernando", "Manchester"),
+  // then a looser spelling ("Inesta"), then near words ("Xavi Hernandes").
+  if (close && close.d <= 1) return toResult(close.answer);
+  const exactWords = words.length ? sharing(false) : null;
+  if (exactWords) return toResult(exactWords.answer);
+  if (close) return toResult(close.answer);
+  const nearWords = words.length ? sharing(true) : null;
+  return nearWords ? toResult(nearWords.answer) : null;
 }
