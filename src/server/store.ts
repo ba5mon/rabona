@@ -194,6 +194,8 @@ interface DB {
   instagram: InstagramState;
   /** Founder's Passes sold: Paddle transaction id (or "test:<player>") → buyer. Its size is the number sold. */
   lifetimePasses: Record<string, { playerId: string; at: number }>;
+  /** Accepted answers added by an admin to any question (hand-written, reserve, harvested): id → answers. */
+  extraAnswers: Record<string, string[]>;
   /** One-time data corrections already applied (src/server/fixes.ts). */
   fixes?: string[];
   /** Question reports from players (src/server/reports.ts): id → report. */
@@ -307,7 +309,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -355,6 +357,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.vouchers ??= {};
   g.__rabonaDb.lifetimePasses ??= {};
   g.__rabonaDb.reports ??= {};
+  g.__rabonaDb.extraAnswers ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

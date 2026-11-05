@@ -172,7 +172,10 @@ function Results() {
             <article key={q.index} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">Q{q.index + 1} · {CATEGORY_LABELS[q.category]}</p>
+                  <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">
+                    Q{q.index + 1} · {CATEGORY_LABELS[q.category]}
+                    <Link href={`/report?date=${r.date}&q=${q.index}`} className="ml-2 font-normal normal-case tracking-normal text-dim underline hover:text-chalk">Report</Link>
+                  </p>
                   <p className="display mt-1 text-xl font-extrabold leading-tight">{q.text}</p>
                 </div>
                 {r.played && (

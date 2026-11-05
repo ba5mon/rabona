@@ -2,6 +2,7 @@ import "server-only";
 import { normalize } from "../kb/normalize";
 import { syncGenerated } from "../kb/generated";
 import { COMPILED, compile, matchAnswer } from "../kb/matcher";
+import { getQuestion } from "../kb/bank";
 import { scoreFixed } from "../scoring";
 import type { Category, RarityId } from "@/lib/shared";
 import { GameError } from "../service";
@@ -216,7 +217,7 @@ export async function editAnswers(id: string, lines: unknown, by: string): Promi
 
 /** Re-mark wrong answers given to question `id` on daily games, against its current accepted answers. */
 export async function remarkAnswers(id: string): Promise<number> {
-  const q = COMPILED.get(id);
+  const q = getQuestion(id);
   if (!q) return 0;
   return mutate((db) => {
     let fixed = 0;
@@ -240,4 +241,21 @@ export async function remarkAnswers(id: string): Promise<number> {
     if (fixed) console.log(`[rabona] re-marked ${fixed} answers to ${id} after an answer edit`);
     return fixed;
   });
+}
+
+/**
+ * Add accepted answers to any question (hand-written, daily reserve, Unlimited or harvested), stored in the
+ * database since the banks are files, then re-mark answers already given to it. Returns how many were re-marked.
+ */
+export async function addAnswers(id: string, lines: unknown): Promise<{ added: number; remarked: number }> {
+  if (!Array.isArray(lines)) throw new GameError(400, "Send the answers as a list.");
+  if (!getQuestion(id)) throw new GameError(404, "Question not found.");
+  const added = [...new Set(lines.map((l) => String(l ?? "").trim().slice(0, 200)).filter(Boolean))];
+  if (!added.length) throw new GameError(400, "Type at least one answer.");
+  await mutate((db) => {
+    const now = db.extraAnswers[id] ?? [];
+    db.extraAnswers[id] = [...now, ...added.filter((a) => !now.includes(a))];
+  });
+  await syncGenerated();
+  return { added: added.length, remarked: await remarkAnswers(id) };
 }

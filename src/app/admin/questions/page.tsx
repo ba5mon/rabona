@@ -27,7 +27,7 @@ const TABS = [
 ] as const;
 
 export default function AdminQuestionsPage() {
-  const list = useApi<{ questions: GenQ[]; stock: { unused: number; days: number; low: boolean } }>("/api/admin/questions");
+  const list = useApi<{ questions: GenQ[]; stock: { unused: number; days: number; low: boolean }; openReports?: number }>("/api/admin/questions");
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("review");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
@@ -66,7 +66,7 @@ export default function AdminQuestionsPage() {
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Question review</h1>
           <p className="mt-1 text-muted">Questions built from Wikidata. &quot;Played for both&quot; and competition-winner questions that pass the checks are approved automatically; award and head-coach questions wait for your review, since Wikidata often misses some of their answers.</p>
-          <p className="mt-1 text-sm"><Link href="/admin/tiers" className="text-cyan underline">Rarity tiers of every answer →</Link> · <Link href="/admin/vouchers" className="text-cyan underline">Vouchers →</Link></p>
+          <p className="mt-1 text-sm"><Link href="/admin/tiers" className="text-cyan underline">Rarity tiers of every answer →</Link> · <Link href="/admin/vouchers" className="text-cyan underline">Vouchers →</Link> · <Link href="/admin/schedule" className="text-cyan underline">Daily schedule →</Link> · <Link href="/admin/reports" className="text-cyan underline">Player reports{list.data?.openReports ? ` (${list.data.openReports} open)` : ""} →</Link></p>
         </div>
         <button className="btn-primary" onClick={harvest} disabled={busy}>{busy ? "Fetching from Wikidata…" : "Fetch new questions now"}</button>
       </div>

@@ -34,6 +34,16 @@ const unlimitedById = new Map(UNLIMITED.map((q) => [q.id, q]));
 export const RESERVE_META = meta(RESERVE);
 export const UNLIMITED_META = meta(UNLIMITED);
 
+/** Accepted answers an admin added (db.extraAnswers), merged into reserve and Unlimited questions when compiled. */
+let EXTRAS = new Map<string, string[]>();
+export function setBankExtras(extras: Record<string, string[]>) {
+  const next = new Map(Object.entries(extras).filter(([id]) => reserveById.has(id) || unlimitedById.has(id)));
+  for (const id of new Set([...EXTRAS.keys(), ...next.keys()])) {
+    if ((EXTRAS.get(id) ?? []).join("\n") !== (next.get(id) ?? []).join("\n")) cache.delete(id); // recompile with them
+  }
+  EXTRAS = next;
+}
+
 const CACHE_MAX = 400;
 const cache = new Map<string, CompiledQuestion>();
 
@@ -49,10 +59,18 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   }
   const raw = reserveById.get(id) ?? unlimitedById.get(id);
   if (!raw) return undefined;
-  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: raw.answers, views: raw.views });
+  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(raw.answers, EXTRAS.get(id)), views: raw.views });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return q;
+}
+
+/** A question's answers plus admin-added ones (an added answer already in the list is skipped). */
+export function withExtras(answers: string[], extras: string[] | undefined): string[] {
+  if (!extras?.length) return answers;
+  const key = (a: string) => a.split("|")[0].trim().toLowerCase();
+  const have = new Set(answers.map(key));
+  return [...answers, ...extras.filter((e) => !have.has(key(e)))];
 }
 
 export const isReserve = (id: string) => reserveById.has(id);
