@@ -1,0 +1,40 @@
+import "server-only";
+import { editAnswers } from "./harvest";
+import { QUESTION_BANK } from "./kb/questions";
+import { mutate, read } from "./store";
+
+/**
+ * One-time corrections to live data, each run once per database (db.fixes) on the first request after the
+ * deploy that adds it. Keep old entries: a database restored from a backup gets them again.
+ */
+const FIXES: { id: string; run: () => Promise<void> }[] = [
+  {
+    // 5 Nov 2026: the harvested Golden Shoe question had Wikidata's incomplete list (no Kevin Phillips, but
+    // Klose, Thomas Müller and Miedema, who never won it). Give it the full list of winners and re-mark: every
+    // player who named a real winner gets their goal and points.
+    id: "2026-11-05-golden-shoe",
+    run: async () => {
+      const approved = await read((db) => db.generatedQuestions["wd-award-Q233454"]?.status === "approved");
+      const winners = QUESTION_BANK.find((q) => q.id === "aw-golden-shoe")?.answers;
+      if (!approved || !winners) return;
+      const { remarked } = await editAnswers("wd-award-Q233454", winners, "auto: Golden Shoe fix");
+      console.log(`[rabona] Golden Shoe fix: ${remarked} answers re-marked correct`);
+    },
+  },
+];
+
+const RUN = globalThis as { __rabonaFixes?: Promise<void> };
+export function applyDataFixes(): Promise<void> {
+  RUN.__rabonaFixes ??= (async () => {
+    const done = new Set(await read((db) => db.fixes ?? []));
+    for (const f of FIXES) {
+      if (done.has(f.id)) continue;
+      await f.run();
+      await mutate((db) => { (db.fixes ??= []).push(f.id); });
+    }
+  })().catch((e) => {
+    RUN.__rabonaFixes = undefined; // try again on the next request
+    console.error("[rabona] data fix failed:", e);
+  });
+  return RUN.__rabonaFixes;
+}

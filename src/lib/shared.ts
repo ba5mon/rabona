@@ -285,6 +285,9 @@ export interface AccountInfo {
   lifetime: boolean;
 }
 
+/** A question a player can report: its text and what they answered (null if they didn't answer it). */
+export interface ReportOption { index: number; text: string; submitted: string | null; correct: boolean | null }
+
 /** A redeemed voucher: Unlimited until this date. */
 export interface VoucherInfo { until: string; days: number }
 

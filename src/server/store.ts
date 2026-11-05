@@ -55,6 +55,23 @@ export interface UnlimitedState {
   bestSet: number;
 }
 
+export interface ReportRec {
+  id: string;
+  playerId: string;
+  playerName: string;
+  date: string; // the daily game
+  index: number | null; // question number (0-based), null when the player couldn't pick one
+  questionId: string | null;
+  questionText: string;
+  submitted: string | null; // what they answered
+  markedCorrect: boolean | null;
+  message: string;
+  createdAt: number;
+  status: "open" | "resolved";
+  resolvedAt: number | null;
+  resolvedBy: string | null;
+}
+
 export interface VoucherRec {
   code: string; // e.g. "RAB-7K2Q-M9XD"
   days: number; // Unlimited time it grants
@@ -177,6 +194,10 @@ interface DB {
   instagram: InstagramState;
   /** Founder's Passes sold: Paddle transaction id (or "test:<player>") → buyer. Its size is the number sold. */
   lifetimePasses: Record<string, { playerId: string; at: number }>;
+  /** One-time data corrections already applied (src/server/fixes.ts). */
+  fixes?: string[];
+  /** Question reports from players (src/server/reports.ts): id → report. */
+  reports: Record<string, ReportRec>;
   /** Single-use voucher codes for free Unlimited time: code → record. */
   vouchers: Record<string, VoucherRec>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
@@ -286,7 +307,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -333,6 +354,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.tierOverrides ??= {};
   g.__rabonaDb.vouchers ??= {};
   g.__rabonaDb.lifetimePasses ??= {};
+  g.__rabonaDb.reports ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

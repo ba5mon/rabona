@@ -10,6 +10,7 @@ import { matchAnswer } from "./kb/matcher";
 import { crowdFor, crowdShare, deepCuts, rarestGiven, scoreFixed, topAnswers } from "./scoring";
 import { hasUnlimited, isActive } from "./access";
 import { clearRequests, requestsFor } from "./friends";
+import { applyDataFixes } from "./fixes";
 import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
@@ -110,7 +111,7 @@ export function rescoreWithFixedTiers(): Promise<void> {
       db.scoringVersion = SCORING_VERSION;
       console.log(`[rabona] rescored ${answers} answers on ${days.length} days with fixed tiers`);
     });
-  })().catch((e) => {
+  })().then(applyDataFixes).catch((e) => {
     RS.__rabonaRescored = undefined; // try again on the next request
     throw e;
   });
