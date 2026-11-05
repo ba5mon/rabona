@@ -13,8 +13,41 @@ interface Result { score: number; touches: number; perfects: number; best: numbe
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
-/** The free arcade mode: Keepy-Uppy, with its own Today / All-time tables. */
+const LOCK = ["..KKKKKK..", ".KK....KK.", ".K......K.", ".K......K.", "KKKKKKKKKK", "KYYYYYYYYK", "KYYYKKYYYK", "KYYYKKYYYK", "KYYYYKYYYK", "KYYYYYYYYK", "KKKKKKKKKK"];
+
+/** Keepy-Uppy is locked for players until it launches (ARCADE_OPEN=on on the server); admins can play it to test. */
 export default function ArcadePage() {
+  const access = useApi<{ open: boolean; admin: boolean }>("/api/arcade/keepy?access=1");
+  if (!access.data) return <div className="card mx-auto h-72 max-w-md animate-pulse" />;
+  if (!access.data.open && !access.data.admin) return <ComingSoon />;
+  return (
+    <>
+      {!access.data.open && (
+        <p className="mx-auto mb-4 max-w-[440px] border-4 border-gold bg-gold/10 px-3 py-2 text-center text-sm text-gold">
+          🔒 Admin preview: Keepy-Uppy is locked for players (&quot;Coming soon&quot;) until you set ARCADE_OPEN=on.
+        </p>
+      )}
+      <KeepyArcade />
+    </>
+  );
+}
+
+function ComingSoon() {
+  return (
+    <div className="card mx-auto max-w-md p-8 text-center anim-rise">
+      <p className="pixel text-[10px] uppercase text-cyan">Arcade</p>
+      <svg width="80" height="88" viewBox="0 0 10 11" shapeRendering="crispEdges" className="mx-auto mt-5" aria-hidden>
+        {LOCK.flatMap((row, y) => [...row].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "K" ? "#07051a" : "#ffd23f"} />)))}
+      </svg>
+      <h1 className="pixel mt-5 text-xl uppercase leading-relaxed text-gold" style={{ textShadow: "3px 3px 0 #07051a" }}>Coming soon</h1>
+      <p className="mt-3 text-muted">A new arcade game is warming up on the touchline. ⚽ Stay tuned!</p>
+      <Link href="/play" className="btn-primary mt-6">Play today&apos;s 7 questions ▶</Link>
+    </div>
+  );
+}
+
+/** The free arcade mode: Keepy-Uppy, with its own Today / All-time tables. */
+function KeepyArcade() {
   const [day, setDay] = useState(todayUtc);
   const [runId, setRunId] = useState(0);
   const [phase, setPhase] = useState<"play" | "sending" | "done">("play");

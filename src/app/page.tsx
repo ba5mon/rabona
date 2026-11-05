@@ -89,11 +89,11 @@ export default function Home() {
       {/* Free arcade mode */}
       <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
         <span>
-          <span className="pixel text-[10px] uppercase text-cyan">New · Arcade · Free</span>
-          <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">Keepy-Uppy</span>
-          <span className="block text-sm text-muted">How long can you keep the ball up? Daily high scores.</span>
+          <span className="pixel text-[10px] uppercase text-cyan">Arcade · Coming soon</span>
+          <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">🔒 New game</span>
+          <span className="block text-sm text-muted">A new arcade game is on its way. Stay tuned!</span>
         </span>
-        <span className="btn-primary shrink-0 !px-3 !py-2 !text-[10px]">Play ▶</span>
+        <span className="btn-ghost shrink-0 !px-3 !py-2 !text-[10px]">Soon</span>
       </Link>
 
       {/* Today's fixture */}

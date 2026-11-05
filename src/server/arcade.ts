@@ -1,6 +1,7 @@
 import "server-only";
 import { isActive } from "./access";
 import { addDays, dateKey } from "./daily";
+import { isAdmin } from "./http";
 import { GameError, ensurePlayer } from "./service";
 import { mutate, read } from "./store";
 import { replayKeepy, validTaps } from "@/lib/keepy";
@@ -10,6 +11,17 @@ import { replayKeepy, validTaps } from "@/lib/keepy";
  * (src/lib/keepy.ts), so the score is worked out on the server and can't be faked. Each player keeps their best per
  * day; the tables are Today and All-time (a player's best day).
  */
+/** Locked ("coming soon") for players until ARCADE_OPEN=on; admins can always play it to test. */
+export const ARCADE_OPEN = (process.env.ARCADE_OPEN ?? "").toLowerCase() === "on";
+export async function arcadeAccess(): Promise<{ open: boolean; admin: boolean }> {
+  const admin = await isAdmin();
+  return { open: ARCADE_OPEN, admin };
+}
+async function requireArcade() {
+  if (ARCADE_OPEN || (await isAdmin())) return;
+  throw new GameError(403, "Keepy-Uppy is coming soon.");
+}
+
 const RESET_GRACE_MS = 10 * 60_000; // a run started just before midnight UTC may finish just after it
 const MIN_GAP_MS = 2500;
 const lastRun = new Map<string, number>();
@@ -20,6 +32,7 @@ export interface KeepyRow { rank: number; playerId: string; name: string; avatar
 const suspicious = (touches: number, perfects: number) => touches >= 80 && perfects / touches > 0.95;
 
 export async function submitKeepy(playerId: string, body: { day?: unknown; taps?: unknown }) {
+  await requireArcade();
   const now = Date.now();
   if (now - (lastRun.get(playerId) ?? 0) < MIN_GAP_MS) throw new GameError(429, "Easy there! One run at a time.");
   lastRun.set(playerId, now);
@@ -50,6 +63,7 @@ const BOARD = ((globalThis as { __rabonaKeepyBoards?: Map<string, { at: number; 
 
 /** Today's table, or All-time (each player's best day). Top 100, plus where you stand. */
 export async function keepyBoard(playerId: string, period: unknown) {
+  await requireArcade();
   const p = period === "alltime" ? "alltime" : "daily";
   const today = dateKey();
   const key = `${p}:${today}`;

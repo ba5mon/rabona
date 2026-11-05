@@ -26,7 +26,6 @@ export default function LeaderboardPage() {
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">High scores</h1>
           <p className="mt-2 text-muted">Real players only, ranked by rarity points. {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
-          <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline">⚽ Keepy-Uppy high scores →</Link></p>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">

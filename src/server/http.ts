@@ -36,6 +36,11 @@ export async function signedInPlayerId(): Promise<string> {
  * Admin-only actions (question review). Admins are the signed-in accounts whose email is listed in
  * ADMIN_EMAILS (comma-separated). In local development with no list set, any signed-in player is admin.
  */
+/** Is the visitor a signed-in admin? Same rule as requireAdmin, without throwing. */
+export async function isAdmin(): Promise<boolean> {
+  try { await requireAdmin(); return true; } catch { return false; }
+}
+
 export async function requireAdmin(): Promise<{ playerId: string; email: string }> {
   const id = await signedInPlayerId();
   const email = (await read((db) => db.players[id]?.account?.email)) ?? "";
