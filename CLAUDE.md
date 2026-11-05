@@ -9,6 +9,9 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Hosted on Render (Starter, Frankfurt). **Pushing to `main` deploys to production.**
 - Neon Postgres (eu-central-1), Paddle Billing, Cloudflare DNS for playrabona.app, web push (VAPID), optional Sentry.
 - Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run check:kb`, `npm run check:daily`.
+  Storage: `scripts/check-store.ts` (checks against a Neon branch copy via `CHECK_DB_URL`) and
+  `scripts/rows-to-parts.ts` (rollback helper); both are described in `DEPLOY.md`.
+- `npm run build` reads `.env.local`, whose `DATABASE_URL` is the Neon `dev` branch, not production.
 
 ## How the code is organised (the parts that bite)
 - `src/server/store.ts`: the whole game state is one in-memory document. `mutate()` changes it in memory and a
@@ -58,6 +61,14 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Instagram auto-replies: code is done; the owner's Meta setup isn't finished (Page token, app secret and verify token
   on Render, webhook subscription, Meta Advanced Access later).
 - Sentry: wired up, but `NEXT_PUBLIC_SENTRY_DSN` isn't set on Render yet.
+- **Render bandwidth (Nov 2026):** the old storage re-sent whole sections to Neon on every save and used ~172 GB of
+  the 5 GB included in the first days after launch. Fixed by row storage (branch `fix/per-row-storage`, which also
+  saves every 2 s instead of 300 ms). Until it is on `main`, the overage keeps growing. After a deploy, the log line
+  every 10 minutes shows MB sent; see "Bandwidth" in `DEPLOY.md`. Any change to `store.ts` must keep saves per row.
+- Not urgent: 1,985 of 14,783 players never played (a record is made on the first page load, so bots count);
+  `render.yaml` still says `plan: free` while the service runs on Starter.
+- Owner's to-dos outside the code: rotate the Google client secret, delete the old Stripe test keys (they're also
+  still in `.env.local`), lawyer review of `/privacy` and `/terms`.
 
 ## Working in a cloud session
 - There is no `.env.local` here. Most code changes don't need it; for running the app locally, the needed variables
