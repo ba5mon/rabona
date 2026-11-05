@@ -271,10 +271,14 @@ async function ensureTable() {
 // Shared through globalThis like the document itself: Next.js can load this module more than once (one copy
 // per route bundle), and every copy must agree on what has been saved.
 type SaveStats = { saves: number; rows: number; deleted: number; bytes: number; since: number };
-type SaveState = { rows: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean; stats: SaveStats; lastSave: SaveStats };
+type LoadedFrom = "file" | "empty" | "rabona_rows" | "rabona_parts" | "rabona_state" | "rabona_parts (again)";
+type SaveState = {
+  rows: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean; replaceAll: boolean;
+  stats: SaveStats; lastSave: SaveStats; loadedFrom: LoadedFrom | null;
+};
 const freshStats = (): SaveStats => ({ saves: 0, rows: 0, deleted: 0, bytes: 0, since: Date.now() });
 const SV = ((globalThis as { __rabonaRows?: SaveState }).__rabonaRows ??= {
-  rows: new Map(), touchedDays: new Set(), writeAllDays: false, stats: freshStats(), lastSave: freshStats(),
+  rows: new Map(), touchedDays: new Set(), writeAllDays: false, replaceAll: false, stats: freshStats(), lastSave: freshStats(), loadedFrom: null,
 });
 /** What each row looked like when last saved or loaded (sha1 of its JSON), so unchanged rows are skipped. */
 const savedRows = SV.rows;
@@ -336,6 +340,8 @@ async function saveRowsNow(db: DB) {
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
   const writeAll = SV.writeAllDays;
+  const replace = SV.replaceAll; // converting again: every row is rewritten and rows not in `db` are removed
+  if (replace) savedRows.clear();
   const touched = [...touchedDays];
   const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {})])] : [...new Set([today, yesterday, ...touched])];
 
@@ -362,8 +368,9 @@ async function saveRowsNow(db: DB) {
     if (key.startsWith(PLAYER) || key.startsWith(SECTION) || dayPrefixes.some((p) => key.startsWith(p))) gone.push(key);
   }
 
-  if (changed.length || gone.length) {
+  if (changed.length || gone.length || replace) {
     await sql().begin(async (tx) => {
+      if (replace) await tx`delete from rabona_rows`; // same transaction: a failure leaves the old rows in place
       for (let i = 0; i < changed.length; i += CHUNK) {
         const part = changed.slice(i, i + CHUNK);
         // Sent as text and cast, so Postgres parses each one into a JSON object (a bare ::jsonb would store a string).
@@ -381,6 +388,7 @@ async function saveRowsNow(db: DB) {
   // Only forget the days this save covered: a day touched while it ran is checked next time.
   for (const d of touched) touchedDays.delete(d);
   if (writeAll) SV.writeAllDays = false;
+  if (replace) SV.replaceAll = false;
 
   const bytes = changed.reduce((n, c) => n + c.key.length + c.json.length, 0);
   SV.lastSave = { saves: 1, rows: changed.length, deleted: gone.length, bytes, since: Date.now() };
@@ -395,6 +403,13 @@ async function saveRowsNow(db: DB) {
 
 /** What the last database save wrote (rows, deleted rows, bytes of JSON sent). For checks and scripts. */
 export function lastSaveStats(): SaveStats { return { ...SV.lastSave }; }
+/** Where the data in memory was loaded from at start-up (null until it is loaded). For checks and scripts. */
+export function loadedFrom(): LoadedFrom | null { return SV.loadedFrom; }
+/** Forget the data in memory and what was saved, as after a restart (scripts/check-store.ts only). */
+export function resetMemoryForChecks() {
+  g.__rabonaDb = undefined; g.__rabonaLoading = undefined;
+  savedRows.clear(); touchedDays.clear(); SV.writeAllDays = false; SV.replaceAll = false; SV.loadedFrom = null;
+}
 
 const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
@@ -412,14 +427,26 @@ async function readFileDb(): Promise<DB | null> {
 }
 
 async function loadFromStorage(): Promise<DB> {
-  if (STORAGE !== "postgres") return (await readFileDb()) ?? emptyDb();
+  if (STORAGE !== "postgres") { SV.loadedFrom = "file"; return (await readFileDb()) ?? emptyDb(); }
   await ensureTable();
   const fromRows = await loadRows();
-  if (fromRows) return fromRows;
+  if (fromRows) {
+    // Safeguard: if rabona_parts was saved after the newest row, a version from before row storage ran after the
+    // conversion (a deploy that failed after converting, or a rollback) and has newer data. Convert it again.
+    const [t] = await sql()<{ parts_at: Date | null; rows_at: Date | null }[]>`
+      select (select max(updated_at) from rabona_parts) as parts_at, (select max(updated_at) from rabona_rows) as rows_at`;
+    if (!(t.parts_at && t.rows_at && t.parts_at > t.rows_at)) { SV.loadedFrom = "rabona_rows"; return fromRows; }
+    console.warn(`[rabona] rabona_parts was saved after rabona_rows (${t.parts_at.toISOString()} > ${t.rows_at.toISOString()}): ` +
+      "an older version ran after row storage started. Converting rabona_parts again; rabona_rows is replaced.");
+    const parts = await loadParts();
+    if (parts) return convert(parts, "rabona_parts (again)", true);
+    SV.loadedFrom = "rabona_rows";
+    return fromRows;
+  }
   // First start on row storage: convert the previous layout (rabona_parts, or else the original single row
   // rabona_state). The old table is only read and is left as it is, as a fallback.
   let db = await loadParts();
-  let from = "rabona_parts";
+  let from: LoadedFrom = "rabona_parts";
   if (!db) {
     const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
     const stored = rows[0]?.data;
@@ -428,12 +455,19 @@ async function loadFromStorage(): Promise<DB> {
     db = typeof stored === "string" ? (JSON.parse(stored) as DB) : (stored ?? null);
     from = "rabona_state";
   }
-  if (!db) return emptyDb();
+  if (!db) { SV.loadedFrom = "empty"; return emptyDb(); }
+  return convert(db, from, false);
+}
+
+/** Save a whole document as rows (all days); `replace` also removes rows that aren't in it, in the same transaction. */
+async function convert(db: DB, from: LoadedFrom, replace: boolean): Promise<DB> {
   SV.writeAllDays = true;
+  SV.replaceAll = replace;
   await saveRowsNow(db);
   const st = lastSaveStats();
   console.log(`[rabona] converted ${from} to row storage: ${st.rows} rows (${Object.keys(db.players ?? {}).length} players, ` +
     `${Object.keys(db.plays ?? {}).length} days of games)`);
+  SV.loadedFrom = from;
   return db;
 }
 

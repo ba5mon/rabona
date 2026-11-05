@@ -121,6 +121,43 @@ async function main() {
   check(canon(partsAfter) === canon(partsBefore), "rabona_parts was not written");
   check(canon(stateAfter) === canon(stateBefore), "rabona_state was not written");
 
+  // 5. Restarts. A normal restart loads the rows.
+  const { resetMemoryForChecks, loadedFrom } = await import("../src/server/store");
+  resetMemoryForChecks();
+  await read(() => null);
+  check(loadedFrom() === "rabona_rows", `restart: loaded from rabona_rows (got ${loadedFrom()})`);
+
+  // A failed deploy: the old version keeps running and saves to rabona_parts after the conversion. Simulated by
+  // writing one part the way the old version did (on this branch copy only).
+  const MARK = "__check_store_failed_deploy";
+  await sql`update rabona_parts set data = data || ${sql.json({ [MARK]: 1 })}::jsonb, updated_at = now() where key = 'k:tierOverrides'`;
+  await sql`insert into rabona_rows (key, data, updated_at) values ('p:00000000-0000-4000-8000-c0ffee0000ff', '{"stale":true}'::jsonb, now() - interval '1 hour')
+    on conflict (key) do nothing`; // a row only the failed deploy wrote; it must go
+  resetMemoryForChecks();
+  const again = await read((db) => db);
+  check(loadedFrom() === "rabona_parts (again)", `after a failed deploy: rabona_parts converted again (got ${loadedFrom()})`);
+  check((again.tierOverrides as Record<string, unknown>)[MARK] === 1, "after a failed deploy: the old version's newer save is in memory");
+  const stale = await sql`select 1 from rabona_rows where key = 'p:00000000-0000-4000-8000-c0ffee0000ff'`;
+  check(stale.length === 0, "after a failed deploy: rows that only the failed deploy wrote are removed");
+  const st2 = lastSaveStats();
+  const partsNow = await sql<{ key: string; data: Record<string, unknown> }[]>`select key, data from rabona_parts`;
+  const expected2: Record<string, unknown> & { players: Record<string, unknown>; plays: Record<string, Record<string, unknown>>; arcade: Record<string, Record<string, unknown>> } = { players: {}, plays: {}, arcade: {} };
+  for (const { key, data } of partsNow) {
+    if (key.startsWith("plays:")) expected2.plays[key.slice(6)] = data;
+    else if (key.startsWith("arcade:")) expected2.arcade[key.slice(7)] = data;
+    else if (key.startsWith("k:")) expected2[key.slice(2)] = data;
+  }
+  const pick2 = (db: Record<string, unknown>) => Object.fromEntries(Object.keys(expected2).map((k) => [k, db[k] ?? null]));
+  check(canon(pick2(again as unknown as Record<string, unknown>)) === canon(expected2), `after a failed deploy: memory matches rabona_parts exactly (${st2.rows} rows rewritten)`);
+  await mutate(() => {});
+  await flushNow();
+  await rowsMatchMemory("after converting again");
+
+  // And the restart after that loads the rows again (no loop).
+  resetMemoryForChecks();
+  await read(() => null);
+  check(loadedFrom() === "rabona_rows", `restart after converting again: loaded from rabona_rows (got ${loadedFrom()})`);
+
   await sql.end();
   console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
   process.exit(failures ? 1 : 0);

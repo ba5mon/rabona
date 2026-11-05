@@ -28,6 +28,11 @@ then left untouched; never delete or edit them:
   converts it and logs `[rabona] converted rabona_parts to row storage: N rows`.
 - `rabona_state`: the original single row.
 
+Safeguard: on every start, if `rabona_parts` was saved more recently than the newest row in `rabona_rows`, an
+older version ran after the conversion (a deploy that failed after converting, or a rollback). The app then
+converts `rabona_parts` again, replacing `rabona_rows` in one transaction, and logs
+`[rabona] rabona_parts was saved after rabona_rows …`. Seeing that line after a normal deploy is worth a look.
+
 To check storage changes, run `scripts/check-store.ts` against a fresh branch copy (never production):
 `CHECK_DB_URL='…' npx tsx --conditions=react-server scripts/check-store.ts`. It converts the copy, then checks
 that a new visitor, a daily answer and an account deletion each write only their own rows.
