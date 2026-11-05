@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { RarityChip } from "@/components/Rarity";
 import { api, useApi } from "@/lib/api";
 import { CATEGORY_LABELS, RARITY_TIERS, type Category, type RarityId } from "@/lib/shared";
 
-interface TierQuestion { id: string; text: string; category: Category; answers: number; corrected: number }
+interface TierQuestion { index: number; id: string; text: string; category: Category; answers: number; corrected: number }
+interface TierDay { date: string; number: number; when: "past" | "today" | "ahead"; prev: string | null; next: string | null; questions: TierQuestion[] }
 interface TierAnswer { key: string; display: string; views: number | null; source: "familiarity" | "list" | "review"; computed: RarityId; override: RarityId | null }
 interface Detail { id: string; text: string; answers: TierAnswer[] }
 
@@ -18,18 +19,26 @@ const SOURCE: Record<TierAnswer["source"], string> = {
 const views = (v: number | null) =>
   v === null ? "—" : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(v);
 
+/** "Tomorrow · Fri 7 Nov" from a UTC date key. */
+function dayLabel(d: TierDay): string {
+  const nice = new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const today = new Date().toISOString().slice(0, 10);
+  const tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
+  return d.date === today ? `Today · ${nice}` : d.date === tomorrow ? `Tomorrow · ${nice}` : nice;
+}
+
 export default function AdminTiersPage() {
-  const list = useApi<{ questions: TierQuestion[] }>("/api/admin/tiers");
-  const [filter, setFilter] = useState("");
+  // One day at a time: tomorrow first (the server picks it when no date is set), then back or forward.
+  const [date, setDate] = useState<string | null>(null);
+  const list = useApi<TierDay>(`/api/admin/tiers${date ? `?date=${date}` : ""}`);
   const [open, setOpen] = useState<string | null>(null);
   const detail = useApi<Detail>(open ? `/api/admin/tiers/${encodeURIComponent(open)}` : null);
   const [saved, setSaved] = useState<Detail | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const shown = useMemo(() => {
-    const f = filter.trim().toLowerCase();
-    return (list.data?.questions ?? []).filter((q) => !f || q.text.toLowerCase().includes(f) || q.id.includes(f));
-  }, [list.data, filter]);
+  const day = list.data;
+  const shown = day?.questions ?? [];
+  const go = (d: string | null) => { if (d) { setDate(d); setOpen(null); setSaved(null); } };
 
   if (list.error) {
     return (
@@ -59,21 +68,28 @@ export default function AdminTiersPage() {
       <div>
         <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Rarity tiers</h1>
         <p className="mt-1 text-muted">
-          Every accepted answer has a fixed tier, worked out from Wikipedia readership and the order of the answer list.
+          Each day's seven questions, starting with tomorrow. Every accepted answer has a fixed tier, worked out from Wikipedia readership and the order of the answer list.
           Correct any that feel wrong. A correction applies to answers given from now on; scores already given never change.
         </p>
         <p className="mt-1 text-sm"><Link href="/admin/questions" className="text-cyan underline">← Question review</Link></p>
       </div>
 
-      <input className="w-full border-4 border-edge bg-[#0b0822] px-3 py-2" placeholder="Filter questions…" value={filter}
-        onChange={(e) => setFilter(e.target.value)} />
+      <div className="card flex items-center justify-between gap-3 p-3">
+        <button className="btn-ghost !px-3 !py-2 !text-[10px]" disabled={!day?.prev || list.loading} onClick={() => go(day?.prev ?? null)}>◀ Previous day</button>
+        <div className="min-w-0 text-center">
+          <p className="pixel text-xs uppercase leading-relaxed text-gold">{day ? dayLabel(day) : "…"}</p>
+          {day && <p className="text-xs text-dim">Matchday #{day.number}{day.when === "ahead" ? " · not played yet" : day.when === "today" ? " · live now" : ""}</p>}
+        </div>
+        <button className="btn-ghost !px-3 !py-2 !text-[10px]" disabled={!day?.next || list.loading} onClick={() => go(day?.next ?? null)}>Next day ▶</button>
+      </div>
+      {list.loading && !day && <div className="card h-40 animate-pulse" />}
 
       <ul className="space-y-2">
         {shown.map((q) => (
           <li key={q.id} className="card">
             <button className="flex w-full items-start justify-between gap-3 p-4 text-left" onClick={() => { setOpen(open === q.id ? null : q.id); setSaved(null); }}>
               <span className="min-w-0">
-                <span className="block text-xs uppercase tracking-[.16em] text-dim">{CATEGORY_LABELS[q.category]} · {q.answers} answers</span>
+                <span className="block text-xs uppercase tracking-[.16em] text-dim">Q{q.index + 1} · {CATEGORY_LABELS[q.category]} · {q.answers} answers</span>
                 <span className="block font-semibold">{q.text}</span>
               </span>
               {q.corrected > 0 && <span className="chip shrink-0 text-gold">{q.corrected} corrected</span>}
