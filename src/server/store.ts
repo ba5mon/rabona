@@ -402,8 +402,10 @@ async function persist(db: DB) {
  * `fn` returns; the copy in the database is brought up to date a moment later, with all changes made in the
  * meantime folded into one write. Players never wait for the database (or for a sleeping Neon compute to wake).
  * A failed write is retried; on shutdown (deploys send SIGTERM) pending changes are flushed first.
+ * The delay is 2 s (was 300 ms): each save re-sends whole sections (today's games are several MB), so folding
+ * more changes into one write cuts the outbound traffic to Neon. A crash can lose up to 2 s of changes.
  */
-const FLUSH_DELAY_MS = 300;
+const FLUSH_DELAY_MS = 2000;
 const RETRY_MS = 3000;
 type Flush = { dirty: boolean; timer: ReturnType<typeof setTimeout> | null; running: Promise<void> | null; hooked: boolean };
 const F = ((globalThis as { __rabonaFlush?: Flush }).__rabonaFlush ??= { dirty: false, timer: null, running: null, hooked: false });

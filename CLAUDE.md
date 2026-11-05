@@ -12,7 +12,7 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 
 ## How the code is organised (the parts that bite)
 - `src/server/store.ts`: the whole game state is one in-memory document. `mutate()` changes it in memory and a
-  write-behind flush saves it about 300 ms later (retries on failure, flushes on SIGTERM). Saved as split rows in the
+  write-behind flush saves it about 2 s later (retries on failure, flushes on SIGTERM). Saved as split rows in the
   table `rabona_parts`: `k:<section>`, `plays:<date>`, `arcade:<date>`; only parts whose sha1 changed are written.
   Past play days must be marked with `touchPlayDays()` to be rewritten. The legacy `rabona_state` row is read once
   for migration and must stay untouched.
