@@ -102,7 +102,9 @@ async function sparql(query: string): Promise<Row[]> {
     const url = new URL("https://query.wikidata.org/sparql");
     url.searchParams.set("query", query);
     const res = await fetch(url, { headers: { Accept: "application/sparql-results+json", "User-Agent": UA }, signal: AbortSignal.timeout(90_000) }).catch(() => null);
-    if (res?.ok) return ((await res.json()) as { results: { bindings: Row[] } }).results.bindings;
+    // A query that runs out of time on Wikidata's side comes back cut off mid-stream: retry it.
+    const body = res?.ok ? await res.json().catch(() => null) as { results: { bindings: Row[] } } | null : null;
+    if (body) return body.results.bindings;
     await sleep((Number(res?.headers.get("retry-after")) || 5 * (attempt + 1)) * 1000);
   }
   throw new Error("Wikidata didn't respond");
@@ -254,9 +256,15 @@ async function main() {
   }
 
   // Goalkeepers who played for a club.
-  const keeperRows = await cached("goalkeepers", () => sparql(
-    `SELECT ?p ?sl ?club WHERE { VALUES ?club { ${Object.keys(CLUBS).map((c) => `wd:${c}`).join(" ")} } ?p ${stmt("P54")} ?club ; ${stmt("P413")} wd:Q201330 ; wikibase:sitelinks ?sl . }`,
-  ));
+  const keeperRows = await cached("goalkeepers", async () => {
+    const ids = Object.keys(CLUBS), rows: Row[] = [];
+    for (let i = 0; i < ids.length; i += 10) { // in batches: all clubs at once times out on Wikidata's side
+      rows.push(...await sparql(
+        `SELECT DISTINCT ?p ?sl ?club WHERE { VALUES ?club { ${ids.slice(i, i + 10).map((c) => `wd:${c}`).join(" ")} } ?p ${stmt("P54")} ?club ; ${stmt("P413")} wd:Q201330 ; wikibase:sitelinks ?sl . }`,
+      ));
+    }
+    return rows;
+  });
   const keepers = new Map<string, Set<string>>();
   for (const r of keeperRows) {
     const c = qid(r.club?.value), p = qid(r.p?.value);
