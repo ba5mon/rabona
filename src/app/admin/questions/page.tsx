@@ -114,9 +114,29 @@ function QuestionCard({ q, onDone }: { q: GenQ; onDone: () => void }) {
   const [text, setText] = useState(q.text);
   const [difficulty, setDifficulty] = useState(q.difficulty);
   const [all, setAll] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const names = q.answers.map((a) => a.split("|"));
+
+  async function saveAnswers() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api<{ remarked: number }>(`/api/admin/questions/${encodeURIComponent(q.id)}`, {
+        method: "POST", json: { action: "edit-answers", answers: draft.split("\n") },
+      });
+      setNotice(`Saved. ${r.remarked} answer${r.remarked === 1 ? "" : "s"} already given ${r.remarked === 1 ? "was" : "were"} re-marked correct.`);
+      setEditing(false);
+      onDone();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function act(action: string) {
     setBusy(true);
@@ -188,8 +208,23 @@ function QuestionCard({ q, onDone }: { q: GenQ; onDone: () => void }) {
           <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("reject-update")}>Ignore update</button>
         </>}
         {q.status === "approved" && !q.pendingUpdate && <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("approve")}>Save text and difficulty</button>}
+        {q.status === "approved" && <button className="btn-ghost !py-2" disabled={busy} onClick={() => { setEditing((v) => !v); setDraft(q.answers.join("\n")); setNotice(null); }}>
+          {editing ? "Close answer editor" : "Edit accepted answers"}
+        </button>}
         {q.status === "rejected" && <button className="btn-ghost !py-2" disabled={busy} onClick={() => act("approve")}>Approve anyway</button>}
       </div>
+      {editing && (
+        <div className="mt-3 border-4 border-edge bg-[#0b0822] p-3">
+          <p className="text-sm text-muted">
+            One accepted answer per line, most famous first. Aliases go after a bar: <span className="text-chalk">Kevin Phillips|Super Kev</span>.
+            Saving re-marks answers already given to this question: any that were marked wrong but are accepted now get their goal and
+            points. Nothing is taken away from answers already marked right.
+          </p>
+          <textarea className="input-pitch mt-2 h-64 w-full !text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Accepted answers" />
+          <button className="btn-primary mt-2 !py-2" disabled={busy} onClick={saveAnswers}>Save answers and re-mark</button>
+        </div>
+      )}
+      {notice && <p className="mt-2 text-sm text-pitch">{notice}</p>}
       {q.reviewedBy && <p className="mt-2 text-xs text-dim">Last reviewed by {q.reviewedBy}</p>}
       {err && <p className="mt-2 text-sm text-danger">{err}</p>}
     </article>

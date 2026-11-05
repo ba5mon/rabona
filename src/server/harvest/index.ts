@@ -1,10 +1,11 @@
 import "server-only";
 import { normalize } from "../kb/normalize";
 import { syncGenerated } from "../kb/generated";
-import { COMPILED, compile } from "../kb/matcher";
+import { COMPILED, compile, matchAnswer } from "../kb/matcher";
+import { scoreFixed } from "../scoring";
 import type { Category, RarityId } from "@/lib/shared";
 import { GameError } from "../service";
-import { mutate, read, type GeneratedQuestionRec } from "../store";
+import { mutate, read, touchPlayDays, type GeneratedQuestionRec } from "../store";
 import { viewsFor } from "../kb/pageviews";
 import { allCandidates, difficultyFor, fetchAnswers, type Fetched } from "./wikidata";
 
@@ -186,5 +187,57 @@ export async function listGenerated(): Promise<ListedQuestion[]> {
   return qs.map((q) => {
     const compiled = compile({ id: q.id, category: q.category as Category, difficulty: q.difficulty, text: q.text, answers: q.answers, views: q.familiarity });
     return { ...q, tiers: compiled.answers.map((a) => a.tier), measured: compiled.answers.filter((a) => a.views !== null).length };
+  });
+}
+
+/**
+ * Replace an approved question's accepted answers (one per line, "Canonical|alias|alias"), then re-mark every
+ * answer already given to it on a daily game: an answer that was marked wrong but is accepted now gets its goal
+ * and points. Nothing is ever taken away (a correct answer stays correct). Returns how many were re-marked.
+ */
+export async function editAnswers(id: string, lines: unknown, by: string): Promise<{ question: GeneratedQuestionRec; remarked: number }> {
+  if (!Array.isArray(lines)) throw new GameError(400, "Send the answers as a list.");
+  const answers = [...new Set(lines.map((l) => String(l ?? "").trim().slice(0, 200)).filter(Boolean))];
+  if (answers.length < 1) throw new GameError(400, "A question needs at least one accepted answer.");
+  const question = await mutate((db) => {
+    const q = db.generatedQuestions[id];
+    if (!q) throw new GameError(404, "Question not found.");
+    if (q.status !== "approved") throw new GameError(409, "Approve the question first.");
+    q.answers = answers;
+    q.difficulty = difficultyFor(answers.length);
+    q.pendingUpdate = null;
+    q.reviewedAt = Date.now();
+    q.reviewedBy = `${by} (edited answers)`;
+    return q;
+  });
+  await syncGenerated(); // recompile with the new answers before re-marking
+  return { question, remarked: await remarkAnswers(id) };
+}
+
+/** Re-mark wrong answers given to question `id` on daily games, against its current accepted answers. */
+export async function remarkAnswers(id: string): Promise<number> {
+  const q = COMPILED.get(id);
+  if (!q) return 0;
+  return mutate((db) => {
+    let fixed = 0;
+    const days: string[] = [];
+    for (const [d, ch] of Object.entries(db.challenges)) {
+      const index = ch.questionIds.indexOf(id);
+      if (index < 0) continue;
+      for (const play of Object.values(db.plays[d] ?? {})) {
+        const a = play.answers[index];
+        if (!a || a.key || a.timedOut || !a.raw) continue;
+        const m = matchAnswer(q, a.raw);
+        if (!m) continue;
+        a.key = m.key;
+        a.display = m.display;
+        a.rarity = scoreFixed(q, m.key, db.tierOverrides).rarity;
+        fixed++;
+      }
+      days.push(d);
+    }
+    touchPlayDays(days);
+    if (fixed) console.log(`[rabona] re-marked ${fixed} answers to ${id} after an answer edit`);
+    return fixed;
   });
 }

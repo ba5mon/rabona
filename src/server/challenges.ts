@@ -21,7 +21,11 @@ import { mutate, read, type ChallengeRec } from "./store";
  * to Unlimited. Only if the never-used pool ran dry would a day fall back to the least-recently-used questions.
  */
 export const SCHEDULE_AHEAD = 3;
-export const GENERATOR_VERSION = 3; // 3: never repeat; unplayed future days from older versions are rebuilt
+// 3: never repeat. 4: harvested award and head-coach questions excluded. Unplayed future days from older
+// versions are rebuilt.
+export const GENERATOR_VERSION = 4;
+/** Harvested templates whose Wikidata answer lists are often incomplete (a correct answer would be marked wrong). */
+const UNRELIABLE = /^wd-(award|managers)-/;
 const CANDIDATE_POOL = QUESTIONS_PER_DAY * 3;
 
 /**
@@ -39,7 +43,7 @@ export const countsAsUsed = (id: string, d: string) => !HAND.has(id) || d >= FIN
 /** Every question that may be a daily question, with what's needed to choose (no compiling). */
 function dailyPool(): PoolQuestion[] {
   return [
-    ...[...COMPILED.values()].map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true, hand: HAND.has(q.id) })),
+    ...[...COMPILED.values()].filter((q) => !UNRELIABLE.test(q.id)).map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true, hand: HAND.has(q.id) })),
     ...RESERVE_META.map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false, hand: false })),
   ];
 }

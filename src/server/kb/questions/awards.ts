@@ -49,7 +49,12 @@ export const awards = [
     "Diego Forlán|Forlan|Diego Forlan", "Luca Toni|Toni", "Eusébio", "Gerd Müller", "Marco van Basten",
     "Hugo Sánchez|Hugo Sanchez", "Hristo Stoichkov", "Ian Rush|Rush", "Ally McCoist|McCoist",
     "Henrik Larsson|Larsson", "Kevin Phillips|Super Kev", "Mário Jardel|Jardel|Mario Jardel", "Roy Makaay|Makaay",
-    "Fernando Gomes", "Hans Krankl|Krankl",
+    "Fernando Gomes", "Hans Krankl|Krankl", "Darko Pančev|Pancev|Darko Pancev", "Toni Polster|Polster",
+    "Tanju Çolak|Tanju Colak|Colak", "Dudu Georgescu|Georgescu", "Josip Skoblar|Skoblar", "Kees Kist|Kist",
+    "Sotiris Kaiafas|Kaiafas", "Héctor Yazalde|Hector Yazalde|Yazalde", "Wim Kieft|Kieft",
+    "Erwin Vandenbergh|Vandenbergh", "Rodion Cămătaru|Rodion Camataru|Camataru", "Nikos Machlas|Machlas",
+    "Petar Zhekov|Zhekov", "Georgi Slavkov|Slavkov", "Dorin Mateuț|Dorin Mateut|Mateut",
+    "Zviad Endeladze|Endeladze", "Arsen Avetisyan|Avetisyan", "David Taylor",
   ]),
   q("aw-golden-boy", "awards", 2, "Name a winner of the Golden Boy award for Europe's best young player (2003–2024).", [
     "Lionel Messi", "Kylian Mbappé", "Erling Haaland", "Lamine Yamal", "Jude Bellingham", "Wayne Rooney",
