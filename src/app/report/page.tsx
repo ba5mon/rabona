@@ -93,7 +93,6 @@ function Report() {
 
       <label className="card block p-5 text-sm text-muted">What&apos;s wrong?
         <textarea value={message} maxLength={600} onChange={(e) => setMessage(e.target.value)} required
-          placeholder="e.g. Kevin Phillips won the Golden Shoe in 2000 but was marked wrong."
           className="input-pitch mt-2 h-32 w-full !text-base" />
       </label>
 
