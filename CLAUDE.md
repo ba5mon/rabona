@@ -12,11 +12,13 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 
 ## How the code is organised (the parts that bite)
 - `src/server/store.ts`: the whole game state is one in-memory document. `mutate()` changes it in memory and a
-  write-behind flush saves it about 2 s later (retries on failure, flushes on SIGTERM). Saved as split rows in the
-  table `rabona_parts`: `k:<section>`, `plays:<date>`, `arcade:<date>`; only parts whose sha1 changed are written.
-  Past play days must be marked with `touchPlayDays()` to be rewritten. The legacy `rabona_state` row is read once
-  for migration and must stay untouched.
-- Shared state lives on `globalThis` (`__rabonaDb`, `__rabonaFlush`, `__rabonaSave`, `__rabonaBoards`,
+  write-behind flush saves it about 2 s later (retries on failure, flushes on SIGTERM). Saved one row per item in the
+  table `rabona_rows`: `p:<playerId>`, `play:<date>:<playerId>`, `arc:<date>:<playerId>`, `k:<section>` for the
+  small sections; only rows whose sha1 changed are sent, and rows that disappeared are deleted. Past play days must
+  be marked with `touchPlayDays()` to be checked. Every 10 minutes the log reports saves, rows and MB sent.
+  Older layouts are read once for migration and must stay untouched: `rabona_parts` (one row per section and day,
+  until Nov 2026; `scripts/rows-to-parts.ts` rebuilds it for a rollback) and the original `rabona_state` row.
+- Shared state lives on `globalThis` (`__rabonaDb`, `__rabonaFlush`, `__rabonaRows`, `__rabonaBoards`,
   `__rabonaKeepyBoards`, the board cache), because Next loads modules once per route bundle. New caches go there too.
 - `src/middleware.ts`: redirect from the old onrender.com address to the canonical domain (`src/lib/move.ts`), then the
   coming-soon gate (`src/lib/gate.ts`: `COMING_SOON`, `PREVIEW_KEY`, the `OPEN_PAGES` / `OPEN_API` lists), then the

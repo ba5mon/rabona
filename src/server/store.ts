@@ -228,10 +228,13 @@ export const DATA_FILE = process.env.RABONA_DATA_FILE ?? path.join(process.cwd()
 const FILE = DATA_FILE;
 
 /**
- * With DATABASE_URL set (e.g. a free Neon Postgres), the document is kept in the table rabona_parts, split so a
- * save only rewrites what changed: one row per top-level section ("k:players", "k:challenges", ...) and one row
- * per day of games ("plays:2026-11-04"). The app holds everything in memory and runs as a single instance.
- * The original single-row table rabona_state is only read once, to convert it, and is then left untouched.
+ * With DATABASE_URL set (e.g. a free Neon Postgres), the document is kept in the table rabona_rows, one row per
+ * item so a save only sends what changed: "p:<playerId>" per player, "play:<date>:<playerId>" per daily game,
+ * "arc:<date>:<playerId>" per Keepy-Uppy result, and "k:<section>" for each smaller section ("k:accounts", ...).
+ * The app holds everything in memory and runs as a single instance.
+ * Older layouts are only read once, to convert them, and are then left untouched: rabona_parts (one row per
+ * section and per day of games, until Nov 2026; scripts/rows-to-parts.ts rebuilds it for a rollback) and the
+ * original single row rabona_state.
  */
 const DATABASE_URL = process.env.DATABASE_URL || "";
 export const STORAGE: "postgres" | "file" = DATABASE_URL ? "postgres" : "file";
@@ -259,19 +262,22 @@ async function ensureTable() {
   g.__rabonaTable ??= (async () => {
     await sql()`create table if not exists rabona_state (id int primary key, data jsonb not null, updated_at timestamptz not null default now())`;
     await sql()`create table if not exists rabona_parts (key text primary key, data jsonb not null, updated_at timestamptz not null default now())`;
+    await sql()`create table if not exists rabona_rows (key text primary key, data jsonb not null, updated_at timestamptz not null default now())`;
   })();
   await g.__rabonaTable;
 }
 
-// ---------- split storage ----------
-const PLAYS = "plays:";
-const ARCADE = "arcade:"; // Keepy-Uppy results, one row per day like the games
+// ---------- row storage ----------
 // Shared through globalThis like the document itself: Next.js can load this module more than once (one copy
 // per route bundle), and every copy must agree on what has been saved.
-type SaveState = { saved: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean };
-const SV = ((globalThis as { __rabonaSave?: SaveState }).__rabonaSave ??= { saved: new Map(), touchedDays: new Set(), writeAllDays: false });
-/** What each part looked like when last saved (sha1 of its JSON), so unchanged parts are skipped. */
-const saved = SV.saved;
+type SaveStats = { saves: number; rows: number; deleted: number; bytes: number; since: number };
+type SaveState = { rows: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean; stats: SaveStats; lastSave: SaveStats };
+const freshStats = (): SaveStats => ({ saves: 0, rows: 0, deleted: 0, bytes: 0, since: Date.now() });
+const SV = ((globalThis as { __rabonaRows?: SaveState }).__rabonaRows ??= {
+  rows: new Map(), touchedDays: new Set(), writeAllDays: false, stats: freshStats(), lastSave: freshStats(),
+});
+/** What each row looked like when last saved or loaded (sha1 of its JSON), so unchanged rows are skipped. */
+const savedRows = SV.rows;
 /** Days of games to check on the next save besides today and yesterday (e.g. after deleting an account). */
 const touchedDays = SV.touchedDays;
 
@@ -281,50 +287,114 @@ const asObj = <T,>(v: unknown): T => (typeof v === "string" ? JSON.parse(v) : v)
 /** Mark days of games whose rows must be rewritten on the next save (they're normally left alone once past). */
 export function touchPlayDays(days: Iterable<string>) { for (const d of days) touchedDays.add(d); }
 
+/** Row keys. Dates are YYYY-MM-DD (no colon), so the first colon after the prefix ends the date. */
+const PLAYER = "p:", PLAY = "play:", ARC = "arc:", SECTION = "k:";
+const SPLIT = new Set(["players", "plays", "arcade"]); // kept as one row per item, not as a section row
+const dayKey = (prefix: string, key: string) => {
+  const i = key.indexOf(":", prefix.length);
+  return { day: key.slice(prefix.length, i), id: key.slice(i + 1) };
+};
+
+async function loadRows(): Promise<DB | null> {
+  const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_rows`;
+  if (!rows.length) return null;
+  const db = { ...emptyDb(), players: {}, plays: {}, arcade: {} } as unknown as Record<string, unknown> & DB;
+  for (const r of rows) {
+    const data = asObj<unknown>(r.data);
+    if (r.key.startsWith(PLAYER)) db.players[r.key.slice(PLAYER.length)] = data as PlayerRec;
+    else if (r.key.startsWith(PLAY)) { const { day, id } = dayKey(PLAY, r.key); (db.plays[day] ??= {})[id] = data as PlayRec; }
+    else if (r.key.startsWith(ARC)) { const { day, id } = dayKey(ARC, r.key); (db.arcade[day] ??= {})[id] = data as ArcadeRec; }
+    else if (r.key.startsWith(SECTION)) (db as Record<string, unknown>)[r.key.slice(SECTION.length)] = data;
+    else continue;
+    savedRows.set(r.key, sha(JSON.stringify(data)));
+  }
+  return db;
+}
+
+/** The previous layout (rabona_parts): read once to convert it, never written again. */
 async function loadParts(): Promise<DB | null> {
   const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_parts`;
   if (!rows.length) return null;
   const db = { ...emptyDb(), plays: {}, arcade: {} } as unknown as Record<string, unknown> & DB;
   for (const r of rows) {
     const data = asObj<unknown>(r.data);
-    if (r.key.startsWith(PLAYS)) db.plays[r.key.slice(PLAYS.length)] = data as Record<string, PlayRec>;
-    else if (r.key.startsWith(ARCADE)) db.arcade[r.key.slice(ARCADE.length)] = data as Record<string, ArcadeRec>;
+    if (r.key.startsWith("plays:")) db.plays[r.key.slice(6)] = data as Record<string, PlayRec>;
+    else if (r.key.startsWith("arcade:")) db.arcade[r.key.slice(7)] = data as Record<string, ArcadeRec>;
     else if (r.key.startsWith("k:")) (db as Record<string, unknown>)[r.key.slice(2)] = data;
-    saved.set(r.key, sha(JSON.stringify(data)));
   }
   return db;
 }
 
-async function savePartsNow(db: DB) {
+const CHUNK = 500; // rows per statement
+
+/**
+ * Save the rows that changed since the last save. Players and the small sections are always checked; days of
+ * games only for today, yesterday and days marked with touchPlayDays() (all days when converting). Rows that
+ * disappeared from a checked part (a deleted account, games moved to an anonymous id) are deleted.
+ */
+async function saveRowsNow(db: DB) {
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 86400_000).toISOString().slice(0, 10);
-  const changed: { key: string; json: string }[] = [];
+  const writeAll = SV.writeAllDays;
+  const touched = [...touchedDays];
+  const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {})])] : [...new Set([today, yesterday, ...touched])];
+
+  const changed: { key: string; json: string; hash: string }[] = [];
+  const present = new Set<string>();
   const consider = (key: string, value: unknown) => {
+    present.add(key);
     const json = JSON.stringify(value ?? null);
-    const h = sha(json);
-    if (saved.get(key) !== h) changed.push({ key, json });
-    return h;
+    const hash = sha(json);
+    if (savedRows.get(key) !== hash) changed.push({ key, json, hash });
   };
-  const hashes = new Map<string, string>();
-  for (const [k, v] of Object.entries(db)) if (k !== "plays" && k !== "arcade") hashes.set(`k:${k}`, consider(`k:${k}`, v));
-  const days = SV.writeAllDays ? [...new Set([...Object.keys(db.plays), ...Object.keys(db.arcade ?? {})])] : [...new Set([today, yesterday, ...touchedDays])];
+  for (const [k, v] of Object.entries(db)) if (!SPLIT.has(k)) consider(SECTION + k, v);
+  for (const [id, p] of Object.entries(db.players ?? {})) consider(PLAYER + id, p);
+  const dayPrefixes: string[] = [];
   for (const d of days) {
-    if (db.plays[d]) hashes.set(PLAYS + d, consider(PLAYS + d, db.plays[d]));
-    if (db.arcade?.[d]) hashes.set(ARCADE + d, consider(ARCADE + d, db.arcade[d]));
+    dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`);
+    for (const [id, p] of Object.entries(db.plays?.[d] ?? {})) consider(`${PLAY}${d}:${id}`, p);
+    for (const [id, a] of Object.entries(db.arcade?.[d] ?? {})) consider(`${ARC}${d}:${id}`, a);
   }
-  if (!changed.length) { touchedDays.clear(); SV.writeAllDays = false; return; }
-  const s = sql();
-  await s.begin(async (tx) => {
-    for (const c of changed) {
-      // Sent as text and cast, so Postgres parses it into a JSON object (a bare ::jsonb would store a JSON string).
-      await tx`insert into rabona_parts (key, data, updated_at) values (${c.key}, (${c.json}::text)::jsonb, now())
-        on conflict (key) do update set data = excluded.data, updated_at = excluded.updated_at`;
-    }
-  });
-  for (const c of changed) saved.set(c.key, hashes.get(c.key)!);
-  touchedDays.clear();
-  SV.writeAllDays = false;
+  // Rows saved earlier that are gone now, within the parts checked above (past days that weren't checked are kept).
+  const gone: string[] = [];
+  for (const key of savedRows.keys()) {
+    if (present.has(key)) continue;
+    if (key.startsWith(PLAYER) || key.startsWith(SECTION) || dayPrefixes.some((p) => key.startsWith(p))) gone.push(key);
+  }
+
+  if (changed.length || gone.length) {
+    await sql().begin(async (tx) => {
+      for (let i = 0; i < changed.length; i += CHUNK) {
+        const part = changed.slice(i, i + CHUNK);
+        // Sent as text and cast, so Postgres parses each one into a JSON object (a bare ::jsonb would store a string).
+        await tx`insert into rabona_rows (key, data, updated_at)
+          select k, j::jsonb, now() from unnest(${tx.array(part.map((c) => c.key))}::text[], ${tx.array(part.map((c) => c.json))}::text[]) as t(k, j)
+          on conflict (key) do update set data = excluded.data, updated_at = excluded.updated_at`;
+      }
+      for (let i = 0; i < gone.length; i += CHUNK) {
+        await tx`delete from rabona_rows where key = any(${tx.array(gone.slice(i, i + CHUNK))}::text[])`;
+      }
+    });
+    for (const c of changed) savedRows.set(c.key, c.hash);
+    for (const key of gone) savedRows.delete(key);
+  }
+  // Only forget the days this save covered: a day touched while it ran is checked next time.
+  for (const d of touched) touchedDays.delete(d);
+  if (writeAll) SV.writeAllDays = false;
+
+  const bytes = changed.reduce((n, c) => n + c.key.length + c.json.length, 0);
+  SV.lastSave = { saves: 1, rows: changed.length, deleted: gone.length, bytes, since: Date.now() };
+  const st = SV.stats;
+  st.saves++; st.rows += changed.length; st.deleted += gone.length; st.bytes += bytes;
+  if (Date.now() - st.since >= 10 * 60_000) {
+    console.log(`[rabona] saves in the last ${Math.round((Date.now() - st.since) / 60_000)} min: ${st.saves}, ` +
+      `${st.rows} rows written, ${st.deleted} deleted, ${(st.bytes / 1e6).toFixed(2)} MB sent`);
+    SV.stats = freshStats();
+  }
 }
+
+/** What the last database save wrote (rows, deleted rows, bytes of JSON sent). For checks and scripts. */
+export function lastSaveStats(): SaveStats { return { ...SV.lastSave }; }
 
 const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
@@ -344,19 +414,26 @@ async function readFileDb(): Promise<DB | null> {
 async function loadFromStorage(): Promise<DB> {
   if (STORAGE !== "postgres") return (await readFileDb()) ?? emptyDb();
   await ensureTable();
-  const parts = await loadParts();
-  if (parts) return parts;
-  // First start on split storage: convert the old single row (kept as it is, as a fallback) and save every part.
-  const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
-  const stored = rows[0]?.data;
-  // An empty database starts empty: never copy a local data file into it (that would push local test
-  // players into a shared or production branch).
-  const db = (typeof stored === "string" ? (JSON.parse(stored) as DB) : stored) ?? emptyDb();
-  if (stored) {
-    SV.writeAllDays = true;
-    await savePartsNow(db);
-    console.log(`[rabona] converted the single-row data to split storage (${Object.keys(db.plays).length} days of games)`);
+  const fromRows = await loadRows();
+  if (fromRows) return fromRows;
+  // First start on row storage: convert the previous layout (rabona_parts, or else the original single row
+  // rabona_state). The old table is only read and is left as it is, as a fallback.
+  let db = await loadParts();
+  let from = "rabona_parts";
+  if (!db) {
+    const rows = await sql()<{ data: DB | string }[]>`select data from rabona_state where id = 1`;
+    const stored = rows[0]?.data;
+    // An empty database starts empty: never copy a local data file into it (that would push local test
+    // players into a shared or production branch).
+    db = typeof stored === "string" ? (JSON.parse(stored) as DB) : (stored ?? null);
+    from = "rabona_state";
   }
+  if (!db) return emptyDb();
+  SV.writeAllDays = true;
+  await saveRowsNow(db);
+  const st = lastSaveStats();
+  console.log(`[rabona] converted ${from} to row storage: ${st.rows} rows (${Object.keys(db.players ?? {}).length} players, ` +
+    `${Object.keys(db.plays ?? {}).length} days of games)`);
   return db;
 }
 
@@ -388,7 +465,7 @@ async function load(): Promise<DB> {
 
 async function persist(db: DB) {
   if (STORAGE === "postgres") {
-    await savePartsNow(db);
+    await saveRowsNow(db);
     return;
   }
   await fs.mkdir(path.dirname(FILE), { recursive: true });
@@ -402,8 +479,9 @@ async function persist(db: DB) {
  * `fn` returns; the copy in the database is brought up to date a moment later, with all changes made in the
  * meantime folded into one write. Players never wait for the database (or for a sleeping Neon compute to wake).
  * A failed write is retried; on shutdown (deploys send SIGTERM) pending changes are flushed first.
- * The delay is 2 s (was 300 ms): each save re-sends whole sections (today's games are several MB), so folding
- * more changes into one write cuts the outbound traffic to Neon. A crash can lose up to 2 s of changes.
+ * The delay is 2 s (was 300 ms): every save hashes each player and each of today's games (tens of thousands of
+ * rows) to find what changed, so folding changes into fewer saves keeps that CPU cost and the round trips to Neon
+ * down. A crash can lose up to 2 s of changes.
  */
 const FLUSH_DELAY_MS = 2000;
 const RETRY_MS = 3000;
