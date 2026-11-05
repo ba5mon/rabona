@@ -101,6 +101,18 @@ async function main() {
   st = lastSaveStats();
   check(st.rows === 1 && st.deleted === 0, `player change: ${st.rows} row, ${kb(st.bytes)}`);
 
+  // 2d. Changes made while a save is comparing rows (it pauses for other requests) are saved too.
+  const ids = await read((db) => Object.keys(db.players).slice(0, 2));
+  await mutate((db) => { db.players[ids[0]].name += " "; });
+  const saving = flushNow();
+  for (let i = 0; i < 5; i++) await new Promise<void>((r) => setImmediate(r)); // the save is now part-way through
+  await mutate((db) => { db.players[ids[1]].name += " "; db.players[ids[0]].name += " "; });
+  await saving;
+  await flushNow();
+  await rowsMatchMemory("after changes made during a save");
+  await mutate((db) => { for (const id of ids) db.players[id].name = db.players[id].name.trimEnd(); });
+  await flushNow();
+
   // 4. Nothing changed.
   await mutate(() => {});
   await flushNow();

@@ -270,13 +270,17 @@ async function ensureTable() {
 // ---------- row storage ----------
 // Shared through globalThis like the document itself: Next.js can load this module more than once (one copy
 // per route bundle), and every copy must agree on what has been saved.
-type SaveStats = { saves: number; rows: number; deleted: number; bytes: number; since: number };
+/**
+ * checked = rows compared; prepareMs = time spent comparing them (without the pauses for other requests);
+ * dbMs = time the database write took. In the 10-minute totals, prepareMs and dbMs are the longest single save.
+ */
+type SaveStats = { saves: number; rows: number; deleted: number; bytes: number; since: number; checked: number; prepareMs: number; dbMs: number };
 type LoadedFrom = "file" | "empty" | "rabona_rows" | "rabona_parts" | "rabona_state" | "rabona_parts (again)";
 type SaveState = {
   rows: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean; replaceAll: boolean;
   stats: SaveStats; lastSave: SaveStats; loadedFrom: LoadedFrom | null;
 };
-const freshStats = (): SaveStats => ({ saves: 0, rows: 0, deleted: 0, bytes: 0, since: Date.now() });
+const freshStats = (): SaveStats => ({ saves: 0, rows: 0, deleted: 0, bytes: 0, since: Date.now(), checked: 0, prepareMs: 0, dbMs: 0 });
 const SV = ((globalThis as { __rabonaRows?: SaveState }).__rabonaRows ??= {
   rows: new Map(), touchedDays: new Set(), writeAllDays: false, replaceAll: false, stats: freshStats(), lastSave: freshStats(), loadedFrom: null,
 });
@@ -330,6 +334,12 @@ async function loadParts(): Promise<DB | null> {
 }
 
 const CHUNK = 500; // rows per statement
+/**
+ * Comparing every row takes a while on a small server, and Node can't answer requests meanwhile. So the comparison
+ * runs in slices of about this many ms, letting waiting requests through in between. Changes made during a pause
+ * are fine: each row is captured whole when it is compared, and anything changed later is caught by the next save.
+ */
+const SLICE_MS = 15;
 
 /**
  * Save the rows that changed since the last save. Players and the small sections are always checked; days of
@@ -347,19 +357,25 @@ async function saveRowsNow(db: DB) {
 
   const changed: { key: string; json: string; hash: string }[] = [];
   const present = new Set<string>();
-  const consider = (key: string, value: unknown) => {
+  let sliceStart = performance.now(), prepareMs = 0, checked = 0;
+  const consider = async (key: string, value: unknown) => {
     present.add(key);
     const json = JSON.stringify(value ?? null);
     const hash = sha(json);
     if (savedRows.get(key) !== hash) changed.push({ key, json, hash });
+    if (++checked % 64 === 0 && performance.now() - sliceStart >= SLICE_MS) {
+      prepareMs += performance.now() - sliceStart;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      sliceStart = performance.now();
+    }
   };
-  for (const [k, v] of Object.entries(db)) if (!SPLIT.has(k)) consider(SECTION + k, v);
-  for (const [id, p] of Object.entries(db.players ?? {})) consider(PLAYER + id, p);
+  for (const [k, v] of Object.entries(db)) if (!SPLIT.has(k)) await consider(SECTION + k, v);
+  for (const [id, p] of Object.entries(db.players ?? {})) await consider(PLAYER + id, p);
   const dayPrefixes: string[] = [];
   for (const d of days) {
     dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`);
-    for (const [id, p] of Object.entries(db.plays?.[d] ?? {})) consider(`${PLAY}${d}:${id}`, p);
-    for (const [id, a] of Object.entries(db.arcade?.[d] ?? {})) consider(`${ARC}${d}:${id}`, a);
+    for (const [id, p] of Object.entries(db.plays?.[d] ?? {})) await consider(`${PLAY}${d}:${id}`, p);
+    for (const [id, a] of Object.entries(db.arcade?.[d] ?? {})) await consider(`${ARC}${d}:${id}`, a);
   }
   // Rows saved earlier that are gone now, within the parts checked above (past days that weren't checked are kept).
   const gone: string[] = [];
@@ -367,7 +383,9 @@ async function saveRowsNow(db: DB) {
     if (present.has(key)) continue;
     if (key.startsWith(PLAYER) || key.startsWith(SECTION) || dayPrefixes.some((p) => key.startsWith(p))) gone.push(key);
   }
+  prepareMs += performance.now() - sliceStart;
 
+  const dbStart = performance.now();
   if (changed.length || gone.length || replace) {
     await sql().begin(async (tx) => {
       if (replace) await tx`delete from rabona_rows`; // same transaction: a failure leaves the old rows in place
@@ -390,13 +408,18 @@ async function saveRowsNow(db: DB) {
   if (writeAll) SV.writeAllDays = false;
   if (replace) SV.replaceAll = false;
 
+  const dbMs = Math.round(performance.now() - dbStart);
+  prepareMs = Math.round(prepareMs);
+
   const bytes = changed.reduce((n, c) => n + c.key.length + c.json.length, 0);
-  SV.lastSave = { saves: 1, rows: changed.length, deleted: gone.length, bytes, since: Date.now() };
+  SV.lastSave = { saves: 1, rows: changed.length, deleted: gone.length, bytes, since: Date.now(), checked, prepareMs, dbMs };
   const st = SV.stats;
-  st.saves++; st.rows += changed.length; st.deleted += gone.length; st.bytes += bytes;
+  st.saves++; st.rows += changed.length; st.deleted += gone.length; st.bytes += bytes; st.checked = checked;
+  st.prepareMs = Math.max(st.prepareMs, prepareMs); st.dbMs = Math.max(st.dbMs, dbMs);
   if (Date.now() - st.since >= 10 * 60_000) {
     console.log(`[rabona] saves in the last ${Math.round((Date.now() - st.since) / 60_000)} min: ${st.saves}, ` +
-      `${st.rows} rows written, ${st.deleted} deleted, ${(st.bytes / 1e6).toFixed(2)} MB sent`);
+      `${st.rows} rows written, ${st.deleted} deleted, ${(st.bytes / 1e6).toFixed(2)} MB sent; ` +
+      `longest: comparing ${st.prepareMs} ms (${st.checked} rows), database ${st.dbMs} ms`);
     SV.stats = freshStats();
   }
 }
@@ -529,7 +552,13 @@ async function flush(): Promise<void> {
   F.dirty = false;
   const t0 = Date.now();
   F.running = persist(g.__rabonaDb)
-    .then(() => { const ms = Date.now() - t0; if (ms > 1500) console.warn(`[rabona] slow save: ${ms} ms`); })
+    .then(() => {
+      const ms = Date.now() - t0;
+      if (ms <= 1500) return;
+      const s = SV.lastSave;
+      console.warn(`[rabona] slow save: ${ms} ms (comparing ${s.checked} rows: ${s.prepareMs} ms of work, ` +
+        `database: ${s.dbMs} ms for ${s.rows} rows written, ${s.deleted} deleted)`);
+    })
     .catch((e) => {
       console.error("[rabona] save failed, retrying:", (e as Error).message);
       F.dirty = true;
