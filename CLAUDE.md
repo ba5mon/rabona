@@ -1,0 +1,63 @@
+# RABONA: notes for Claude
+
+RABONA is a daily football trivia web game ("the rarest correct answer wins"), live at https://playrabona.app.
+Marketing material (reels, posts, captions) lives in the separate private repo `ba5mon/rabona-marketing`.
+Setup, hosting and every environment variable are documented in `DEPLOY.md`; read it before touching config.
+
+## Stack
+- Next.js 15 App Router, React 19, Tailwind v4, Auth.js v5 (Google sign-in, plus a dev Credentials login).
+- Hosted on Render (Starter, Frankfurt). **Pushing to `main` deploys to production.**
+- Neon Postgres (eu-central-1), Paddle Billing, Cloudflare DNS for playrabona.app, web push (VAPID), optional Sentry.
+- Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run check:kb`, `npm run check:daily`.
+
+## How the code is organised (the parts that bite)
+- `src/server/store.ts`: the whole game state is one in-memory document. `mutate()` changes it in memory and a
+  write-behind flush saves it about 300 ms later (retries on failure, flushes on SIGTERM). Saved as split rows in the
+  table `rabona_parts`: `k:<section>`, `plays:<date>`, `arcade:<date>`; only parts whose sha1 changed are written.
+  Past play days must be marked with `touchPlayDays()` to be rewritten. The legacy `rabona_state` row is read once
+  for migration and must stay untouched.
+- Shared state lives on `globalThis` (`__rabonaDb`, `__rabonaFlush`, `__rabonaSave`, `__rabonaBoards`,
+  `__rabonaKeepyBoards`, the board cache), because Next loads modules once per route bundle. New caches go there too.
+- `src/middleware.ts`: redirect from the old onrender.com address to the canonical domain (`src/lib/move.ts`), then the
+  coming-soon gate (`src/lib/gate.ts`: `COMING_SOON`, `PREVIEW_KEY`, the `OPEN_PAGES` / `OPEN_API` lists), then the
+  `rb_pid` cookie.
+- Answer matching: `src/server/kb/matcher.ts` and `normalize.ts` (aliases, nickname combos such as "Ronaldo CR7",
+  shared names that ask "Which one do you mean?", sound-alike `soundKey`, weighted typo cost). Extra spellings from the
+  admin "Common misses" page are merged in `src/server/kb/bank.ts` (`withExtras`).
+- Scoring uses fixed rarity tiers (`scoreFixed`, with `tierOverrides` set on /admin/tiers).
+- Admin pages are under `src/app/admin/` (questions, schedule, tiers, misses, reports, stats, vouchers, instagram);
+  admins are the emails in the `ADMIN_EMAILS` env var (`isAdmin()` in `src/server/http.ts`).
+- Instagram comment auto-replies: `src/server/instagram.ts`, webhook `/api/instagram/webhook`, admin /admin/instagram.
+
+## Rules (from the owner; always follow)
+- **Secrets:** never commit `.env.local` or `.neon`, never put secrets in code, chat or the repo. Secrets go straight
+  into Render's environment (or the cloud environment settings). Instagram tokens and app secrets: Render only.
+- **Commit or push only when the owner asks.** Remember that a push to `main` deploys the live site.
+- **Production database:** don't read or write it directly. For checks, use a Neon branch copy with an expiry date.
+- **Paddle guardrails (owner's words):** "Some Paddle entities are part of the running system, not test litter. At no
+  point — not now, not after testing, not when I say we're done — do you delete them or offer/suggest deleting them as
+  'cleanup.' … The webhook notification destination (and its signing secret) … Products and prices backing the 3-tier
+  pricing page. Any customers, subscriptions, or transactions in Paddle or in my database — these are live state
+  mirrored from real events, never disposable. … The one exception: a throwaway artifact YOU just created purely to
+  test … you may clean up ONLY that, and only after naming it and asking me first. … When in doubt, leave it and ask —
+  never delete a Paddle entity or DB row to 'tidy up.'"
+- Don't create accounts or enter passwords for the owner.
+
+## Current status and open items
+- **Keepy-Uppy arcade** (`/arcade`; `src/lib/keepy.ts`, `src/components/game/KeepyGame.tsx`, `src/server/arcade.ts`)
+  is **locked**: players see "Coming soon", admins can play to test. The owner does **not** want to launch it yet;
+  don't push for it.
+  - Before launch, the "kick zone" fix: the ball can currently be tapped anywhere, even far from the player. Planned:
+    touchable only when low enough (boots to head height) and within the player's sideways reach, the player runs at
+    a realistic speed, a faint reach hint on the grass, the same rule in the server replay (`replayKeepy`), and
+    difficulty re-tuned (a casual player should get about 10–15 touches). Remind the owner when launch comes up.
+  - Launch = set `ARCADE_OPEN=on` on Render, switch the home card back to "Play", restore the High Scores link.
+    A launch reel is ready in rabona-marketing (`arcade-reel/`).
+- Instagram auto-replies: code is done; the owner's Meta setup isn't finished (Page token, app secret and verify token
+  on Render, webhook subscription, Meta Advanced Access later).
+- Sentry: wired up, but `NEXT_PUBLIC_SENTRY_DSN` isn't set on Render yet.
+
+## Working in a cloud session
+- There is no `.env.local` here. Most code changes don't need it; for running the app locally, the needed variables
+  must be added in the cloud environment settings (see `DEPLOY.md` for the list), never committed.
+- Work on a branch; the owner merges to `main` when happy, which deploys.
