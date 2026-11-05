@@ -6,12 +6,12 @@ import {
 } from "@/lib/shared";
 import { loadChallenges, questionsFor } from "./challenges";
 import { addDays, challengeNumber, dateKey, nextResetIso } from "./daily";
-import { matchAnswer, suggestAnswer } from "./kb/matcher";
+import { labelFor, resolveAnswer, suggestAnswer, type CompiledQuestion } from "./kb/matcher";
 import { crowdFor, crowdShare, deepCuts, rarestGiven, scoreFixed, topAnswers } from "./scoring";
 import { hasUnlimited, isActive } from "./access";
 import { clearRequests, requestsFor } from "./friends";
 import { applyDataFixes } from "./fixes";
-import { mutate, read, touchPlayDays, type PlayerRec, type PlayRec } from "./store";
+import { mutate, read, touchPlayDays, type PendingSuggestion, type PlayerRec, type PlayRec } from "./store";
 
 const DURATION_MS = QUESTION_SECONDS * 1000;
 const GRACE_MS = 2500; // network latency allowance
@@ -243,7 +243,7 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
         const q = qs[i];
         return {
           index: i, text: q.text, category: q.category, difficulty: q.difficulty, remainingMs: 0, durationMs: DURATION_MS,
-          pending: { index: i, submitted: pending.raw, suggestion: pending.display },
+          pending: suggestionOf(i, pending),
         };
       }
       if (served && now - served > DURATION_MS + GRACE_MS) {
@@ -262,6 +262,23 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
   });
 }
 
+/** What the player is asked: "Did you mean X?" (one answer) or "Which one?" (several, e.g. the two Ronaldos). */
+export function suggestionOf(index: number, p: PendingSuggestion) {
+  return p.options && p.options.length > 1
+    ? { index, submitted: p.raw, suggestion: p.options[0].label, options: p.options.map((o) => o.label) }
+    : { index, submitted: p.raw, suggestion: p.options?.[0]?.label ?? p.display };
+}
+/** A pending question for a name that has to be confirmed or picked ("Ronaldo"). */
+export function pendingChoice(index: number, raw: string, at: number, q: CompiledQuestion, options: { answerIndex: number; key: string; display: string }[]): PendingSuggestion {
+  const opts = options.map((o) => ({ key: o.key, display: o.display, label: labelFor(q, o.answerIndex) }));
+  return { index, raw, key: opts[0].key, display: opts[0].display, at, options: opts };
+}
+/** The answer the player confirmed: true = the single suggestion, a number = that choice, false/other = none. */
+export function pickPending(p: PendingSuggestion, confirm: boolean | number | undefined): { key: string; display: string } | null {
+  if (typeof confirm === "number") { const o = p.options?.[confirm]; return o ? { key: o.key, display: o.display } : null; }
+  return confirm === true ? { key: p.key, display: p.display } : null;
+}
+
 /** How long a player has to answer a "Did you mean …?" before it counts as a no. */
 export const CONFIRM_MS = 60_000;
 
@@ -271,7 +288,7 @@ export const CONFIRM_MS = 60_000;
  * is shown the answer is locked in: a new submission only brings the same question back, so suggestions can't
  * be used to fish for accepted answers.
  */
-export async function submitAnswer(playerId: string, index: number, rawInput: string, confirm?: boolean): Promise<AnswerReveal | AnswerSuggestion> {
+export async function submitAnswer(playerId: string, index: number, rawInput: string, confirm?: boolean | number): Promise<AnswerReveal | AnswerSuggestion> {
   await rescoreWithFixedTiers();
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
@@ -294,19 +311,24 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
     let match: { key: string; display: string } | null;
     let late: boolean;
     if (pending) {
-      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return { index, submitted: pending.raw, suggestion: pending.display };
+      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return suggestionOf(index, pending);
       raw = pending.raw;
       at = pending.at; // the shot was taken when it was typed: thinking about the suggestion costs no time
       late = false;
-      match = confirm === true && now - pending.at <= CONFIRM_MS ? pending : null;
+      match = now - pending.at > CONFIRM_MS ? null : pickPending(pending, confirm);
     } else {
       late = now - served > DURATION_MS + GRACE_MS;
-      match = !late && raw ? matchAnswer(qs[index], raw, { typos: false }) : null;
+      const r = !late && raw ? resolveAnswer(qs[index], raw) : null;
+      match = r?.kind === "match" ? r.match : null;
+      if (r?.kind === "choose") {
+        play.pending = pendingChoice(index, raw, now, qs[index], r.options);
+        return suggestionOf(index, play.pending);
+      }
       if (!match && !late && raw) {
         const s = suggestAnswer(qs[index], raw);
         if (s) {
           play.pending = { index, raw, key: s.key, display: s.display, at: now };
-          return { index, submitted: raw, suggestion: s.display };
+          return suggestionOf(index, play.pending);
         }
       }
     }

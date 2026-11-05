@@ -211,7 +211,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
   };
 
   /** Take the shot. `confirm` answers a "Did you mean …?" (true: yes, false: no, keep what I typed). */
-  const submit = useCallback(async (q: ServedQuestion, text: string, confirm?: boolean) => {
+  const submit = useCallback(async (q: ServedQuestion, text: string, confirm?: boolean | number) => {
     if (confirm === undefined) {
       if (submittedRef.current) return;
       submittedRef.current = true;
@@ -419,13 +419,30 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
           {phase.kind === "confirm" && (
             <div className="card p-5 text-center anim-rise" role="alertdialog" aria-labelledby="dym">
               <p className="text-muted">You said <span className="text-chalk">&quot;{phase.s.submitted}&quot;</span></p>
-              <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Did you mean</p>
-              <p className="display mt-2 text-2xl font-bold leading-snug sm:text-3xl">{phase.s.suggestion}?</p>
-              <p className="mt-2 text-sm text-dim">The clock is stopped. Yes takes this answer; no keeps what you typed.</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button className="btn-primary" autoFocus disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, true)}>Yes, that&apos;s it</button>
-                <button className="btn-ghost" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>No</button>
-              </div>
+              {phase.s.options && phase.s.options.length > 1 ? (
+                <>
+                  {/* The name fits more than one answer (e.g. both Ronaldos): the player says which one they meant. */}
+                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Which one do you mean?</p>
+                  <div className="mt-4 flex flex-col items-center gap-2">
+                    {phase.s.options.map((o, i) => (
+                      <button key={o} className={i === 0 ? "btn-primary w-full max-w-xs" : "btn-ghost w-full max-w-xs"} autoFocus={i === 0} disabled={busy}
+                        onClick={() => submit(phase.q, phase.s.submitted, i)}>{o}</button>
+                    ))}
+                    <button className="text-sm text-dim underline hover:text-chalk" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>Neither</button>
+                  </div>
+                  <p className="mt-3 text-sm text-dim">The clock is stopped.</p>
+                </>
+              ) : (
+                <>
+                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Did you mean</p>
+                  <p className="display mt-2 text-2xl font-bold leading-snug sm:text-3xl">{phase.s.suggestion}?</p>
+                  <p className="mt-2 text-sm text-dim">The clock is stopped. Yes takes this answer; no keeps what you typed.</p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <button className="btn-primary" autoFocus disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, true)}>Yes, that&apos;s it</button>
+                    <button className="btn-ghost" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>No</button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 

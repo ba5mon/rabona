@@ -105,7 +105,11 @@ export interface PlayRec {
   pending?: PendingSuggestion | null;
 }
 
-export interface PendingSuggestion { index: number; raw: string; key: string; display: string; at: number }
+export interface PendingSuggestion {
+  index: number; raw: string; key: string; display: string; at: number;
+  /** "Which one?": the answers the player picks from (the name fits several, e.g. both Ronaldos). */
+  options?: { key: string; display: string; label: string }[];
+}
 
 export interface ChallengeRec {
   number: number;

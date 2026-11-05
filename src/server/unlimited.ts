@@ -7,10 +7,10 @@ import { hasUnlimited } from "./access";
 import { countsAsUsed, loadChallenges } from "./challenges";
 import { dateKey } from "./daily";
 import { syncGenerated } from "./kb/generated";
-import { COMPILED, matchAnswer, suggestAnswer } from "./kb/matcher";
+import { COMPILED, resolveAnswer, suggestAnswer } from "./kb/matcher";
 import { RESERVE_META, UNLIMITED_META, getQuestion } from "./kb/bank";
 import { crowdShare, scoreFixed, type Crowd } from "./scoring";
-import { CONFIRM_MS, GameError, ensurePlayer } from "./service";
+import { CONFIRM_MS, GameError, ensurePlayer, pendingChoice, pickPending, suggestionOf } from "./service";
 import { mutate, read, type UnlimitedState } from "./store";
 
 /**
@@ -146,7 +146,7 @@ function advance(u: UnlimitedState, points: number) {
   }
 }
 
-export async function unlimitedAnswer(playerId: string, rawInput: string, confirm?: boolean): Promise<AnswerReveal | AnswerSuggestion> {
+export async function unlimitedAnswer(playerId: string, rawInput: string, confirm?: boolean | number): Promise<AnswerReveal | AnswerSuggestion> {
   await requireSubscriber(playerId);
   await syncGenerated(); // the open question may be a generated one (e.g. after a restart)
   const typed = String(rawInput ?? "").slice(0, 80).trim();
@@ -163,18 +163,23 @@ export async function unlimitedAnswer(playerId: string, rawInput: string, confir
     let late: boolean;
     let match: { key: string; display: string } | null;
     if (pending) {
-      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return { index, submitted: pending.raw, suggestion: pending.display };
+      if (confirm === undefined && now - pending.at <= CONFIRM_MS) return suggestionOf(index, pending);
       raw = pending.raw;
       late = false;
-      match = confirm === true && now - pending.at <= CONFIRM_MS ? pending : null;
+      match = now - pending.at > CONFIRM_MS ? null : pickPending(pending, confirm);
     } else {
       late = now - u.current.servedAt > DURATION_MS + GRACE_MS;
-      match = !late && raw ? matchAnswer(q, raw, { typos: false }) : null;
+      const r = !late && raw ? resolveAnswer(q, raw) : null;
+      match = r?.kind === "match" ? r.match : null;
+      if (r?.kind === "choose") {
+        u.current.pending = pendingChoice(index, raw, now, q, r.options);
+        return suggestionOf(index, u.current.pending);
+      }
       if (!match && !late && raw) {
         const sg = suggestAnswer(q, raw);
         if (sg) {
           u.current.pending = { index, raw, key: sg.key, display: sg.display, at: now };
-          return { index, submitted: raw, suggestion: sg.display };
+          return suggestionOf(index, u.current.pending);
         }
       }
     }

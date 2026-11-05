@@ -113,6 +113,57 @@ function knownName(n: string): boolean {
   return known.keys.has(n);
 }
 
+/**
+ * Nicknames shared by two people in the curated alias list (aliases.ts): "Ronaldo" is the Brazilian Ronaldo's own
+ * name and Cristiano Ronaldo's nickname. Only this list counts, so place and club names that happen to repeat across
+ * questions never trigger a question to the player.
+ */
+const SHARED_NAMES = (() => {
+  const owners = new Map<string, Set<string>>();
+  for (const [k, aliases] of GLOBAL_BY_KEY) for (const name of [k, ...aliases.map(normalize)]) {
+    const set = owners.get(name) ?? new Set<string>();
+    set.add(k);
+    owners.set(name, set);
+  }
+  return new Set([...owners].filter(([, set]) => set.size >= 2).map(([name]) => name));
+})();
+function personOf(canonicalKey: string): string {
+  if (GLOBAL_BY_KEY.has(canonicalKey)) return canonicalKey;
+  for (const [k, aliases] of GLOBAL_BY_KEY) if (aliases.some((a) => normalize(a) === canonicalKey)) return k;
+  return canonicalKey;
+}
+
+/** "Ronaldo (R9)": the display name plus a short nickname (with a digit, like CR7 or R9) when it has one. */
+export function labelFor(q: CompiledQuestion, answer: number): string {
+  const a = q.answers[answer];
+  const short = (GLOBAL_BY_KEY.get(personOf(a.key)) ?? []).find((x) => x.length <= 4 && /\d/.test(x));
+  return short && !a.display.includes(short) ? `${a.display} (${short})` : a.display;
+}
+
+export type Resolution =
+  | { kind: "match"; match: MatchResult }
+  | { kind: "choose"; options: MatchResult[] } // the name fits several answers here, or might mean someone else
+  | null;
+
+/**
+ * For the games: a typed name is either a clear answer, or one that must be confirmed because it could mean more than
+ * one person. Several answers here sharing the name ("Ronaldo" when both Ronaldos count) → choose between them; one
+ * answer here, but the name also belongs to someone else in the bank ("Ronaldo" when only R9 counts) → confirm that
+ * one (only for nicknames shared in the curated alias list). Everything else goes through matchAnswer (and suggestAnswer for close spellings).
+ */
+export function resolveAnswer(q: CompiledQuestion, input: string): Resolution {
+  const n = normalize(input);
+  const hits = n ? q.lookup.get(n) : undefined;
+  if (hits?.length) {
+    const answers = [...new Set(hits.map((h) => h.answer))];
+    const toRes = (i: number): MatchResult => ({ answerIndex: i, key: q.answers[i].key, display: q.answers[i].display, how: "exact" });
+    if (answers.length >= 2) return { kind: "choose", options: answers.map(toRes) };
+    if (SHARED_NAMES.has(n)) return { kind: "choose", options: [toRes(answers[0])] };
+  }
+  const m = matchAnswer(q, input, { typos: false });
+  return m ? { kind: "match", match: m } : null;
+}
+
 export interface MatchResult {
   answerIndex: number;
   key: string;
@@ -163,6 +214,22 @@ export function matchAnswer(q: CompiledQuestion, input: string, opts: { typos?: 
       }
     }
     if (best <= max && answersAtBest.size === 1) return toResult([...answersAtBest][0], "fuzzy");
+  }
+
+  // A name plus a nickname that settles it ("Ronaldo CR7", "R9 Ronaldo"): every word that is a name must fit the
+  // same single answer. A word naming someone who isn't an answer here ("Ronaldo CR7" when only R9 is) blocks it.
+  const words = n.split(" ");
+  if (words.length >= 2 && words.length <= 4) {
+    let common: number[] | null = null;
+    let blocked = false;
+    for (const w of words) {
+      const hits = q.lookup.get(w);
+      if (hits?.length) {
+        const here: number[] = hits.map((h) => h.answer);
+        common = common === null ? [...new Set(here)] : (common as number[]).filter((x) => here.includes(x));
+      } else if (w.length >= 2 && knownName(w)) blocked = true;
+    }
+    if (!blocked && common !== null && (common as number[]).length === 1) return toResult((common as number[])[0], "tokens");
   }
 
   // Full name embedded in a longer input ("Sir Alex Ferguson OBE"): all canonical tokens present.

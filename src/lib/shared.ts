@@ -161,6 +161,8 @@ export interface AnswerSuggestion {
   index: number;
   submitted: string;
   suggestion: string; // "Did you mean …?"
+  /** "Which one?" choices (2+), e.g. "Cristiano Ronaldo (CR7)" and "Ronaldo (R9)"; confirm with the option's index. */
+  options?: string[];
 }
 
 export interface TopAnswer {
