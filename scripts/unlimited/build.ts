@@ -302,10 +302,12 @@ async function main() {
     return;
   }
 
+  // Questions already in a bank (they may be scheduled) are kept with fewer answers than a new one needs.
+  const KNOWN = new Set(Object.keys(JSON.parse(await fs.readFile(ASSIGN, "utf8").catch(() => "{}")) as Record<string, string>));
   // 2. Keep lists of a fair size from the kinds whose Wikidata lists are complete enough that a correct answer is
   //    never rejected. Head coaches (P286), award winners (P166) and stadium capacities are often missing entries
   //    (e.g. Everton had 8 coaches), so those kinds are built but not used.
-  const sized = candidates.filter((c) => RELIABLE.has(c.family) && c.people.length >= MIN_DAILY && c.people.length <= MAX_ANSWERS);
+  const sized = candidates.filter((c) => RELIABLE.has(c.family) && c.people.length >= (KNOWN.has(c.id) ? 3 : MIN_DAILY) && c.people.length <= MAX_ANSWERS);
   for (const c of sized) {
     const top = c.people.map((p) => fame.get(p) ?? 0).sort((a, b) => b - a).slice(0, 5);
     c.fame = top.reduce((s, x) => s + x, 0) / top.length; // a question is as appealing as its best-known answers
@@ -333,7 +335,9 @@ async function main() {
   const built = new Map<string, { c: Candidate; answers: string[] }>();
   for (const c of [...sized].sort((a, b) => b.fame - a.fame)) {
     const b = answersFor(c, ents, fame);
-    if (b.answers.length < MIN_DAILY || overlaps(new Set(b.keys))) continue;
+    // A question already in a bank stays, even if fuller lists now make it look like a hand-written one: it may
+    // already be scheduled (5 Nov 2026: today's Barcelona-Bayern question vanished from the reserve).
+    if (b.answers.length < (assign[c.id] ? 3 : MIN_DAILY) || (!assign[c.id] && overlaps(new Set(b.keys)))) continue;
     built.set(c.id, { c, answers: b.answers });
   }
   const eligible = (family: string) => [...built.values()].filter((x) => x.c.family === family && x.answers.length >= MIN_ANSWERS).length;

@@ -32,6 +32,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <span className="pixel leading-none text-pitch" style={{ fontSize: compact ? 17 : 22, textShadow: "3px 3px 0 #07051a, 5px 5px 0 #2f9e2a" }}>
         RABONA
       </span>
+      <span className="pixel self-start border-2 border-edge bg-gold px-1 py-0.5 text-[7px] uppercase leading-none text-edge" title="RABONA is still in testing: things may change">
+        Beta
+      </span>
     </span>
   );
 }

@@ -124,7 +124,9 @@ for (const [name, list] of [["Daily reserve", RESERVE_META], ["Unlimited-only ba
     total += q.answers.length;
     if (COMPILED.has(q.id)) { console.log(`${name}: id clashes with the hand-written bank:`, q.id); failures++; }
     const min = name === "Daily reserve" ? 6 : 11; // Unlimited: more than 10; daily reserve: at least 6
-    if (q.answers.length < min) { console.log(`${name}: too few answers:`, q.id, q.answers.length); failures++; }
+    // A reserve question that shrank in a rebuild is kept for days that already have it, but never scheduled again.
+    if (name === "Daily reserve" && q.answers.length < min && q.answers.length >= 3) console.log(`${name}: kept but retired (${q.answers.length} answers):`, q.id);
+    else if (q.answers.length < min) { console.log(`${name}: too few answers:`, q.id, q.answers.length); failures++; }
     for (const a of q.answers) {
       const hit = matchAnswer(q, a.display);
       if (hit?.key !== a.key) { console.log(`${name}: self-match failed:`, q.id, a.display, "→", hit?.display ?? null); failures++; break; }

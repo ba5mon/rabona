@@ -44,7 +44,9 @@ export const countsAsUsed = (id: string, d: string) => !HAND.has(id) || d >= FIN
 function dailyPool(): PoolQuestion[] {
   return [
     ...[...COMPILED.values()].filter((q) => !UNRELIABLE.test(q.id)).map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: true, hand: HAND.has(q.id) })),
-    ...RESERVE_META.map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false, hand: false })),
+    // A reserve question that fell under 6 answers in a rebuild stays in the file (it may already be scheduled)
+    // but is never picked again.
+    ...RESERVE_META.filter((q) => q.answers >= 6).map((q) => ({ id: q.id, category: q.category, difficulty: q.difficulty, family: familyOf(q.id, q.category), curated: false, hand: false })),
   ];
 }
 
