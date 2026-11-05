@@ -77,6 +77,13 @@ const NATIONS: Record<string, string> = {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let lastSparql = 0;
 
+/**
+ * Every statement of a property, not just the best-ranked ones. `wdt:` only returns "truthy" statements, and
+ * Wikidata marks a player's current club as preferred, which hides all their earlier clubs (Lewandowski came
+ * back as Chicago Fire only).
+ */
+const stmt = (prop: string) => `p:${prop}/ps:${prop}`;
+
 async function cached<T>(name: string, fetcher: () => Promise<T>): Promise<T> {
   const file = path.join(CACHE, `${name}.json`);
   try { return JSON.parse(await fs.readFile(file, "utf8")) as T; } catch { /* not cached yet */ }
@@ -153,7 +160,7 @@ async function main() {
   if (process.argv.includes("--refresh")) {
     // Fresh lists from Wikidata (new transfers, coaches, winners); names and readership stay cached.
     for (const f of await fs.readdir(CACHE).catch(() => [] as string[])) {
-      if (/^(club-|coaches|awards|goalkeepers|stadiums)/.test(f)) await fs.unlink(path.join(CACHE, f));
+      if (/^(club-|club2-|coached|coaches|awards|goalkeepers|stadiums)/.test(f)) await fs.unlink(path.join(CACHE, f));
     }
   }
   const teamIds = [...Object.keys(CLUBS), ...Object.keys(NATIONS)];
@@ -168,18 +175,33 @@ async function main() {
   const fame = new Map<string, number>();
   const teamsOf = new Map<string, Set<string>>();
   let n = 0;
+  // Wikidata often records a coach's jobs as clubs he played for (Udo Lattek: Bayern and Barcelona). A real
+  // playing spell nearly always has dates or appearances, so a bare link to a club the person coached is dropped.
+  const coached = new Set((await cached("coached", () => sparql(
+    `SELECT DISTINCT ?p ?t WHERE { VALUES ?t { ${teamIds.map((t) => `wd:${t}`).join(" ")} } { ?t p:P286/ps:P286 ?p } UNION { ?p p:P6087/ps:P6087 ?t } }`,
+  ))).map((r) => `${qid(r.p?.value)}:${qid(r.t?.value)}`));
+  const bare = new Set<string>(); // person:team links with no dates or appearances
+  const dated = new Set<string>();
   for (const club of Object.keys(CLUBS)) {
-    const rows = await cached(`club-${club}`, () => sparql(
-      `SELECT ?p ?sl ?t WHERE { ?p wdt:P54 wd:${club} ; wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl ; wdt:P54 ?t . }`,
+    const rows = await cached(`club2-${club}`, () => sparql(
+      `SELECT DISTINCT ?p ?sl ?t ?d WHERE { ?p ${stmt("P54")} wd:${club} ; ${stmt("P106")} wd:Q937857 ; wikibase:sitelinks ?sl ; p:P54 ?s . ?s ps:P54 ?t . ` +
+        `BIND(EXISTS { ?s pq:P580|pq:P582|pq:P1350 ?x } AS ?d) }`,
     ));
     for (const r of rows) {
       const p = qid(r.p?.value), t = qid(r.t?.value);
       fame.set(p, Number(r.sl?.value ?? 0));
       if (!teams.has(t)) continue;
+      (r.d?.value === "true" ? dated : bare).add(`${p}:${t}`);
       (teamsOf.get(p) ?? teamsOf.set(p, new Set()).get(p)!).add(t);
     }
     if (++n % 10 === 0) console.error(`clubs ${n}/${Object.keys(CLUBS).length}`);
   }
+  let dropped = 0;
+  for (const [p, ts] of teamsOf) for (const t of [...ts]) {
+    const k = `${p}:${t}`;
+    if (coached.has(k) && bare.has(k) && !dated.has(k)) { ts.delete(t); dropped++; }
+  }
+  console.error(`dropped ${dropped} club links that look like coaching jobs`);
 
   const candidates: Candidate[] = [];
   const clubIds = Object.keys(CLUBS);
@@ -216,7 +238,7 @@ async function main() {
   }
   // Football awards (sport: association football) with more than 10 footballer winners.
   const awardRows = await cached("awards", () => sparql(
-    `SELECT ?a ?aLabel ?x ?sl WHERE { { SELECT ?a WHERE { ?y wdt:P166 ?a ; wdt:P106 wd:Q937857 . ?a wdt:P641 wd:Q2736 . } GROUP BY ?a HAVING(COUNT(DISTINCT ?y) > 10) } ?x wdt:P166 ?a ; wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`,
+    `SELECT ?a ?aLabel ?x ?sl WHERE { { SELECT ?a WHERE { ?y wdt:P166 ?a ; wdt:P106 wd:Q937857 . ?a wdt:P641 wd:Q2736 . } GROUP BY ?a HAVING(COUNT(DISTINCT ?y) > 10) } ?x ${stmt("P166")} ?a ; wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`,
   ));
   const awards = new Map<string, { name: string; people: Set<string> }>();
   for (const r of awardRows) {
@@ -233,7 +255,7 @@ async function main() {
 
   // Goalkeepers who played for a club.
   const keeperRows = await cached("goalkeepers", () => sparql(
-    `SELECT ?p ?sl ?club WHERE { VALUES ?club { ${Object.keys(CLUBS).map((c) => `wd:${c}`).join(" ")} } ?p wdt:P54 ?club ; wdt:P413 wd:Q201330 ; wikibase:sitelinks ?sl . }`,
+    `SELECT ?p ?sl ?club WHERE { VALUES ?club { ${Object.keys(CLUBS).map((c) => `wd:${c}`).join(" ")} } ?p ${stmt("P54")} ?club ; ${stmt("P413")} wd:Q201330 ; wikibase:sitelinks ?sl . }`,
   ));
   const keepers = new Map<string, Set<string>>();
   for (const r of keeperRows) {
