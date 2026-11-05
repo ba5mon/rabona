@@ -609,6 +609,9 @@ export async function deleteAccount(playerId: string, confirm: unknown) {
       delete p.friendRequestsOut?.[playerId];
     }
     for (const [k, sub] of Object.entries(db.pushSubs)) if (sub.playerId === playerId) delete db.pushSubs[k];
+    const arcadeDays = Object.keys(db.arcade).filter((d) => db.arcade[d][playerId]); // Keepy-Uppy scores go too
+    for (const d of arcadeDays) delete db.arcade[d][playerId];
+    touchPlayDays(arcadeDays);
     delete db.players[playerId];
     return { ok: true };
   });

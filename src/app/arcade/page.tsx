@@ -1,0 +1,121 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { KitAvatar } from "@/components/KitAvatar";
+import { VipBadge } from "@/components/VipBadge";
+import { KeepyGame } from "@/components/game/KeepyGame";
+import { api, useApi } from "@/lib/api";
+import type { KeepyState, Tap } from "@/lib/keepy";
+
+interface Row { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean }
+interface Board { period: "daily" | "alltime"; rows: Row[]; you: Row | null; players: number }
+interface Result { score: number; touches: number; perfects: number; best: number; newBest: boolean; ranked: boolean; rank: number | null; players: number }
+
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** The free arcade mode: Keepy-Uppy, with its own Today / All-time tables. */
+export default function ArcadePage() {
+  const [day, setDay] = useState(todayUtc);
+  const [runId, setRunId] = useState(0);
+  const [phase, setPhase] = useState<"play" | "sending" | "done">("play");
+  const [result, setResult] = useState<Result | null>(null);
+  const [local, setLocal] = useState<{ touches: number; score: number } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [period, setPeriod] = useState<"daily" | "alltime">("daily");
+  const board = useApi<Board>(`/api/arcade/keepy?period=${period}`);
+
+  const onOver = useCallback(async (taps: Tap[], s: KeepyState) => {
+    setLocal({ touches: s.touches, score: s.score });
+    setPhase("sending");
+    setErr(null);
+    try {
+      setResult(await api<Result>("/api/arcade/keepy", { method: "POST", json: { day, taps } }));
+      board.reload();
+    } catch (e) {
+      setErr((e as Error).message);
+      setResult(null);
+    }
+    setPhase("done");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day]);
+
+  function again() {
+    setDay(todayUtc());
+    setResult(null); setLocal(null); setErr(null);
+    setPhase("play");
+    setRunId((r) => r + 1);
+  }
+
+  async function share() {
+    const n = result?.touches ?? local?.touches ?? 0;
+    const text = `⚽ I kept it up ${n} times in RABONA Keepy-Uppy${result?.rank ? ` (#${result.rank} today)` : ""}. Beat that! ${location.origin}/arcade`;
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setErr("Copied! Paste it anywhere."); } } catch {}
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center">
+        <p className="pixel text-[10px] uppercase text-cyan">Arcade · free</p>
+        <h1 className="pixel mt-2 text-2xl uppercase leading-relaxed text-pitch sm:text-3xl" style={{ textShadow: "3px 3px 0 #07051a" }}>Keepy-Uppy</h1>
+        <p className="mt-1 text-muted">Tap the ball to keep it up. Tap its centre for a <b className="text-gold">PERFECT</b> combo. Watch the wind!</p>
+      </div>
+
+      <div className="relative">
+        <KeepyGame day={day} runId={runId} onOver={onOver} />
+        {phase !== "play" && (
+          <div className="absolute inset-0 mx-auto grid max-w-[440px] place-items-center bg-[#07051a]/75 p-4">
+            <div className="card w-full p-6 text-center anim-pop">
+              <p className="pixel text-xs uppercase text-danger">Ball down!</p>
+              <p className="scoreboard mt-3 text-7xl text-gold">{result?.touches ?? local?.touches ?? 0}</p>
+              <p className="text-sm text-muted">touches · {result?.score ?? local?.score ?? 0} points{result?.perfects ? ` · ${result.perfects} perfect` : ""}</p>
+              {phase === "sending" && <p className="mt-3 text-sm text-dim">Checking the run…</p>}
+              {result && (
+                <div className="mt-3 space-y-1 text-sm">
+                  {result.newBest && <p className="pixel text-[10px] uppercase text-pitch">New best today!</p>}
+                  <p className="text-muted">Today&apos;s best: <b className="text-chalk">{result.best}</b>{result.rank ? <> · rank <b className="text-chalk">#{result.rank}</b> of {result.players}</> : null}</p>
+                  {!result.ranked && <p className="text-xs text-dim">That run was too perfect to be human, so it isn&apos;t ranked.</p>}
+                </div>
+              )}
+              {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <button className="btn-primary" onClick={again} disabled={phase === "sending"} autoFocus>Play again ▶</button>
+                <button className="btn-ghost" onClick={share} disabled={phase === "sending"}>Share</button>
+              </div>
+              <Link href="/play" className="mt-4 block text-sm text-cyan underline">Now try today&apos;s 7 questions →</Link>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="pixel text-sm uppercase leading-relaxed text-pitch">Keepy-Uppy high scores</h2>
+          <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
+            {(["daily", "alltime"] as const).map((p) => (
+              <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}
+                className={`pixel px-3 py-2 text-[9px] uppercase ${period === p ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
+                {p === "daily" ? "Today" : "All-time"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="card overflow-hidden">
+          {board.loading && !board.data && <div className="h-40 animate-pulse" />}
+          {board.data && !board.data.rows.length && <p className="p-6 text-center text-muted">No scores yet. Be the first!</p>}
+          {board.data?.rows.map((r) => (
+            <div key={r.playerId} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 ${r.isYou ? "bg-pitch/10" : ""}`}>
+              <span className={`pixel text-[10px] ${r.rank <= 3 ? "text-gold" : "text-dim"}`}>#{r.rank}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <KitAvatar avatar={r.avatar} size={26} />
+                <span className="truncate font-semibold">{r.name}</span>{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-pitch">(you)</span>}
+              </span>
+              <span className="scoreboard text-right text-gold">{r.score}<span className="block text-[.65rem] text-dim">{r.touches} touches</span></span>
+            </div>
+          ))}
+        </div>
+        {board.data?.you && board.data.you.rank > 100 && <p className="text-sm text-muted">You: #{board.data.you.rank} with {board.data.you.score}.</p>}
+        <p className="text-xs text-dim">Everyone gets the same wind each day. Scores are checked by replaying your taps on our server. Points: 1 per touch, plus a bonus for perfect (dead-centre) touches in a row.</p>
+      </section>
+    </div>
+  );
+}

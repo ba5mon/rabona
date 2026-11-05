@@ -86,6 +86,15 @@ export default function Home() {
         </div>
       </section>
       <InstallPrompt />
+      {/* Free arcade mode */}
+      <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
+        <span>
+          <span className="pixel text-[10px] uppercase text-cyan">New · Arcade · Free</span>
+          <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">Keepy-Uppy</span>
+          <span className="block text-sm text-muted">How long can you keep the ball up? Daily high scores.</span>
+        </span>
+        <span className="btn-primary shrink-0 !px-3 !py-2 !text-[10px]">Play ▶</span>
+      </Link>
 
       {/* Today's fixture */}
       <section className="card p-5 sm:p-6">

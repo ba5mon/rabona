@@ -187,10 +187,14 @@ export interface InstagramState {
   log: { at: number; commentId?: string; mediaId: string; username: string; comment: string; reply: string | null; outcome: string }[];
 }
 
+/** A player's Keepy-Uppy results for one day (arcade mode). */
+export interface ArcadeRec { best: number; touches: number; at: number; runs: number; flagged?: number }
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
   plays: Record<string, Record<string, PlayRec>>; // date -> playerId -> play
+  arcade: Record<string, Record<string, ArcadeRec>>; // date -> playerId -> Keepy-Uppy best (one row per day, like plays)
   accounts: Record<string, string>; // "provider:providerAccountId" -> playerId
   challenges: Record<string, ChallengeRec>; // UTC date -> the seven questions every player gets
   unlimitedAnswers: Record<string, Record<string, number>>; // questionId -> answer key -> count
@@ -261,6 +265,7 @@ async function ensureTable() {
 
 // ---------- split storage ----------
 const PLAYS = "plays:";
+const ARCADE = "arcade:"; // Keepy-Uppy results, one row per day like the games
 // Shared through globalThis like the document itself: Next.js can load this module more than once (one copy
 // per route bundle), and every copy must agree on what has been saved.
 type SaveState = { saved: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean };
@@ -279,10 +284,11 @@ export function touchPlayDays(days: Iterable<string>) { for (const d of days) to
 async function loadParts(): Promise<DB | null> {
   const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_parts`;
   if (!rows.length) return null;
-  const db = { ...emptyDb(), plays: {} } as unknown as Record<string, unknown> & DB;
+  const db = { ...emptyDb(), plays: {}, arcade: {} } as unknown as Record<string, unknown> & DB;
   for (const r of rows) {
     const data = asObj<unknown>(r.data);
     if (r.key.startsWith(PLAYS)) db.plays[r.key.slice(PLAYS.length)] = data as Record<string, PlayRec>;
+    else if (r.key.startsWith(ARCADE)) db.arcade[r.key.slice(ARCADE.length)] = data as Record<string, ArcadeRec>;
     else if (r.key.startsWith("k:")) (db as Record<string, unknown>)[r.key.slice(2)] = data;
     saved.set(r.key, sha(JSON.stringify(data)));
   }
@@ -300,9 +306,12 @@ async function savePartsNow(db: DB) {
     return h;
   };
   const hashes = new Map<string, string>();
-  for (const [k, v] of Object.entries(db)) if (k !== "plays") hashes.set(`k:${k}`, consider(`k:${k}`, v));
-  const days = SV.writeAllDays ? Object.keys(db.plays) : [...new Set([today, yesterday, ...touchedDays])];
-  for (const d of days) if (db.plays[d]) hashes.set(PLAYS + d, consider(PLAYS + d, db.plays[d]));
+  for (const [k, v] of Object.entries(db)) if (k !== "plays" && k !== "arcade") hashes.set(`k:${k}`, consider(`k:${k}`, v));
+  const days = SV.writeAllDays ? [...new Set([...Object.keys(db.plays), ...Object.keys(db.arcade ?? {})])] : [...new Set([today, yesterday, ...touchedDays])];
+  for (const d of days) {
+    if (db.plays[d]) hashes.set(PLAYS + d, consider(PLAYS + d, db.plays[d]));
+    if (db.arcade?.[d]) hashes.set(ARCADE + d, consider(ARCADE + d, db.arcade[d]));
+  }
   if (!changed.length) { touchedDays.clear(); SV.writeAllDays = false; return; }
   const s = sql();
   await s.begin(async (tx) => {
@@ -321,7 +330,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, unlimitedMisses: {}, missesDismissed: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -372,6 +381,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.extraAnswers ??= {};
   g.__rabonaDb.unlimitedMisses ??= {};
   g.__rabonaDb.missesDismissed ??= {};
+  g.__rabonaDb.arcade ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }
