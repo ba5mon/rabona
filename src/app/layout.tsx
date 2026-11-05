@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { Ads } from "@/components/Ads";
 import { Shell } from "@/components/Shell";
 import { canonicalOrigin } from "@/lib/move";
 import "./globals.css";
@@ -24,6 +25,7 @@ const digits = localFont({
   ],
 });
 
+const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // "ca-pub-…": turns on Google ads (components/Ads.tsx)
 const DESCRIPTION = "Seven football questions a day. Everyone gets the same ones. Only the rarest correct answers win.";
 
 // Link previews (WhatsApp, iMessage, X...). The card itself is opengraph-image.png next to this file; the
@@ -36,6 +38,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION },
   // Home-screen app (see manifest.ts): full-screen on iPhone with the dark status bar.
   appleWebApp: { capable: true, title: "RABONA", statusBarStyle: "black-translucent" },
+  // Lets Google AdSense verify the site (the ad script itself loads per player, see components/Ads.tsx).
+  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
 };
 
 // viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).
@@ -49,6 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <div className="stadium-bg" aria-hidden />
         <Shell>{children}</Shell>
+        <Ads />
         {CF_ANALYTICS_TOKEN && (
           // Cloudflare Web Analytics: cookieless visitor counts (pages, countries, referrers).
           <Script defer src="https://static.cloudflareinsights.com/beacon.min.js" strategy="afterInteractive"

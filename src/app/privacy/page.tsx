@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           <li>To keep the game fair and secure, for example to prevent cheating and abuse.</li>
         </ul>
         <p>Your answers count, anonymously, toward the answer statistics other players see (how common or rare an answer was).</p>
-        <p>We don&apos;t sell your personal information and we don&apos;t use advertising trackers.</p>
+        <p>We never sell your answers, email address or account details. Players without RABONA Unlimited see ads from Google (see &quot;Advertising&quot; below).</p>
       </Section>
 
       <Section title="Cookies and local storage">
@@ -40,8 +40,25 @@ export default function PrivacyPage() {
           <li>Sign-in session cookies: keep you signed in.</li>
           <li>Your sound on/off preference, stored in your browser.</li>
           <li>Paddle sets its own cookies on the checkout to process payments and prevent fraud.</li>
+          <li>Google AdSense cookies, for players without RABONA Unlimited only: used by Google and its partners to show and measure ads (see &quot;Advertising&quot; below).</li>
         </ul>
-        <p>These are needed for the game to work. We don&apos;t use analytics or advertising cookies.</p>
+        <p>All but the last are needed for the game to work. We don&apos;t use analytics cookies.</p>
+      </Section>
+
+      <Section title="Advertising">
+        <p>
+          If you don&apos;t have RABONA Unlimited (a subscription, the Founder&apos;s Pass or a voucher), we show ads from Google AdSense.
+          Google and its partners use cookies and similar technologies to show ads, limit how often you see the same one and measure them.
+          Where you allow it, these ads can be personalised based on your visits to RABONA and other websites.
+          Players with Unlimited see no ads, and the ad code isn&apos;t loaded for them.
+        </p>
+        <p>
+          In the European Economic Area, the UK and Switzerland, Google asks for your consent before using cookies for personalised ads, and you
+          can change your choice at any time with the privacy and cookie settings link Google shows on the page. Anywhere, you can turn off
+          personalised ads in <a className="underline" href="https://myadcenter.google.com/" target="_blank" rel="noreferrer">Google&apos;s My Ad Center</a>.
+          How Google uses this information is explained at{" "}
+          <a className="underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">policies.google.com/technologies/partner-sites</a>.
+        </p>
       </Section>
 
       <Section title="Daily reminders">
@@ -53,7 +70,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Who we share it with">
-        <p>We only share data with the service providers that run RABONA: Google (sign-in), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+        <p>We only share data with the service providers that run RABONA: Google (sign-in, and ads for players without Unlimited), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">

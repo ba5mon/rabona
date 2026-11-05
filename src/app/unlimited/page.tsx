@@ -21,6 +21,7 @@ const PERKS = [
   ["🎯", "Pick your topic", "Drill one category (Transfers, Stadiums, Managers…) or go mixed."],
   ["⚽", "The full pitch experience", "Same 25-second clock, rarity reel and long-ball scoring."],
   ["🧢", "Pure practice", "Unranked: leaderboards stay daily-only and fair for everyone."],
+  ["🚫", "No ads", "No ads anywhere on RABONA while your Unlimited is active."],
 ];
 
 function Unlimited() {
@@ -164,7 +165,7 @@ function Unlimited() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         {PERKS.map(([icon, title, body]) => (
-          <div key={title} className="card p-5">
+          <div key={title} className="card p-5 sm:last:odd:col-span-2">
             <p className="text-2xl">{icon}</p>
             <p className="pixel mt-2 text-[11px] uppercase leading-relaxed">{title}</p>
             <p className="mt-1 text-sm text-muted">{body}</p>
