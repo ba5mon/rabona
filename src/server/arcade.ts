@@ -21,6 +21,12 @@ const OPEN_AT = Date.parse(process.env.ARCADE_OPEN_AT ?? "");
 if (process.env.ARCADE_OPEN_AT && !Number.isFinite(OPEN_AT)) {
   console.warn(`[rabona] ARCADE_OPEN_AT "${process.env.ARCADE_OPEN_AT}" isn't a date-time (use e.g. 2026-11-14T18:00:00Z); ignored`);
 }
+/**
+ * Scores count from the opening moment: runs from before ARCADE_OPEN_AT (admins' tests) don't show in the tables,
+ * and a player's first run after it starts their record for that day afresh. Nothing is deleted. Without a date
+ * (ARCADE_OPEN=on only), every score counts.
+ */
+export const SCORES_FROM = Number.isFinite(OPEN_AT) ? OPEN_AT : 0;
 export function arcadeOpen(now = Date.now()): boolean {
   return ARCADE_OPEN || (Number.isFinite(OPEN_AT) && now >= OPEN_AT);
 }
@@ -63,6 +69,8 @@ export async function submitKeepy(playerId: string, body: { day?: unknown; taps?
   const rec = await mutate((db) => {
     const dayRecs = (db.arcade[day] ??= {});
     const cur = (dayRecs[playerId] ??= { best: 0, touches: 0, at: now, runs: 0 });
+    // a best from before the opening (a test run) doesn't stand in the way of real scores
+    if (cur.at < SCORES_FROM && now >= SCORES_FROM) { cur.best = 0; cur.touches = 0; cur.at = now; delete cur.flagged; }
     cur.runs++;
     if (flagged) cur.flagged = (cur.flagged ?? 0) + 1;
     const newBest = !flagged && r.score > cur.best;
@@ -89,7 +97,7 @@ export async function keepyBoard(playerId: string, period: unknown) {
       const best = new Map<string, { score: number; touches: number }>();
       const days = p === "daily" ? [today] : Object.keys(db.arcade);
       for (const d of days) for (const [pid, rec] of Object.entries(db.arcade[d] ?? {})) {
-        if (rec.best <= 0) continue;
+        if (rec.best <= 0 || rec.at < SCORES_FROM) continue; // nothing from before the opening
         const cur = best.get(pid);
         if (!cur || rec.best > cur.score) best.set(pid, { score: rec.best, touches: rec.touches });
       }

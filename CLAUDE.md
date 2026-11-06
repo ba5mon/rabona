@@ -59,7 +59,7 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
     `npx tsx scripts/keepy-sim.ts`: casual ≈ 13 touches on average, good players 100+. Test scores saved before it
     were made under the old rules. Remind the owner of it when launch comes up.
   - Launch = on Render, `ARCADE_OPEN=on` (opens now) or `ARCADE_OPEN_AT=<ISO date-time>` (opens by itself then, with a
-    countdown on /arcade and the home card until then). The home card (Play) and the High Scores link follow the switch
+    countdown on /arcade and the home card until then; scores from before that moment never show in the tables). The home card (Play) and the High Scores link follow the switch
     by themselves (`src/lib/arcade.ts`). A launch reel is ready in rabona-marketing (`arcade-reel/`).
 - Instagram auto-replies: code is done; the owner's Meta setup isn't finished (Page token, app secret and verify token
   on Render, webhook subscription, Meta Advanced Access later).
