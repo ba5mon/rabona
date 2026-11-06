@@ -7,9 +7,14 @@ import { sfx, unlockAudio } from "@/lib/sfx";
  * The Keepy-Uppy playfield: a pixel stadium, the player running after the ball, and the ball. Game logic lives in
  * src/lib/keepy.ts (including where the player is and the kick zone) and runs at a fixed 60 steps a second; every tap
  * is recorded as [frame, x, y] so the server can replay the run and score it. `onOver` gets the taps when the ball
- * drops. A button in the corner switches full screen on and off.
+ * drops. A button in the corner switches full screen on and off; `overlay` (the end-of-run panel) is drawn over the
+ * canvas inside the same box, so it shows in full screen too.
  */
-export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: Tap[], s: KeepyState) => void; runId: number }) {
+export function KeepyGame({ day, onOver, runId, overlay }: {
+  day: string; onOver: (taps: Tap[], s: KeepyState) => void; runId: number;
+  /** Shown over the canvas (the end-of-run panel), so it stays visible in full screen too. */
+  overlay?: React.ReactNode;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const state = useRef<KeepyState>(newKeepy(day));
@@ -174,13 +179,15 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
         <button
           type="button"
           onClick={toggleFull}
-          className="absolute right-2 top-2 grid size-10 place-items-center border-4 border-edge bg-[#0b0822]/80 text-chalk hover:text-gold"
+          className="absolute right-2 top-2 z-20 grid size-10 place-items-center border-4 border-edge bg-[#0b0822]/80 text-chalk hover:text-gold"
           aria-label={full ? "Exit full screen" : "Full screen"}
           title={full ? "Exit full screen" : "Full screen"}
         >
           <FullIcon exit={full} />
         </button>
+        {overlay}
       </div>
+      {full && <div className="crt-lines" aria-hidden />}
     </div>
   );
 }

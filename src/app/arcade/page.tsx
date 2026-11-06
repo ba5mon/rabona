@@ -93,32 +93,34 @@ function KeepyArcade() {
         <p className="mt-1 text-muted">Tap the ball to keep it up, but only when it&apos;s in the player&apos;s reach: below head height, over the glowing patch of grass. Tap its centre for a <b className="text-gold">PERFECT</b> combo. Watch the wind!</p>
       </div>
 
-      <div className="relative">
-        <KeepyGame day={day} runId={runId} onOver={onOver} />
-        {phase !== "play" && (
-          <div className="absolute inset-0 mx-auto grid max-w-[440px] place-items-center overflow-y-auto bg-[#07051a]/75 p-4">
-            <div className="card w-full p-6 text-center anim-pop">
-              <p className="pixel text-xs uppercase text-danger">Ball down!</p>
-              <p className="scoreboard mt-3 text-7xl text-gold">{result?.touches ?? local?.touches ?? 0}</p>
-              <p className="text-sm text-muted">touches · {result?.score ?? local?.score ?? 0} points{result?.perfects ? ` · ${result.perfects} perfect` : ""}</p>
-              {phase === "sending" && <p className="mt-3 text-sm text-dim">Checking the run…</p>}
-              {result && (
-                <div className="mt-3 space-y-1 text-sm">
-                  {result.newBest && <p className="pixel text-[10px] uppercase text-pitch">New best today!</p>}
-                  <p className="text-muted">Today&apos;s best: <b className="text-chalk">{result.best}</b>{result.rank ? <> · rank <b className="text-chalk">#{result.rank}</b> of {result.players}</> : null}</p>
-                  {!result.ranked && <p className="text-xs text-dim">That run was too perfect to be human, so it isn&apos;t ranked.</p>}
+      <KeepyGame
+        day={day} runId={runId} onOver={onOver}
+        overlay={
+          phase !== "play" && (
+            <div className="absolute inset-0 z-10 grid place-items-center overflow-y-auto bg-[#07051a]/75 p-4">
+              <div className="card w-full p-6 text-center anim-pop">
+                <p className="pixel text-xs uppercase text-danger">Ball down!</p>
+                <p className="scoreboard mt-3 text-7xl text-gold">{result?.touches ?? local?.touches ?? 0}</p>
+                <p className="text-sm text-muted">touches · {result?.score ?? local?.score ?? 0} points{result?.perfects ? ` · ${result.perfects} perfect` : ""}</p>
+                {phase === "sending" && <p className="mt-3 text-sm text-dim">Checking the run…</p>}
+                {result && (
+                  <div className="mt-3 space-y-1 text-sm">
+                    {result.newBest && <p className="pixel text-[10px] uppercase text-pitch">New best today!</p>}
+                    <p className="text-muted">Today&apos;s best: <b className="text-chalk">{result.best}</b>{result.rank ? <> · rank <b className="text-chalk">#{result.rank}</b> of {result.players}</> : null}</p>
+                    {!result.ranked && <p className="text-xs text-dim">That run was too perfect to be human, so it isn&apos;t ranked.</p>}
+                  </div>
+                )}
+                {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <button className="btn-primary" onClick={again} disabled={phase === "sending"} autoFocus>Play again ▶</button>
+                  <button className="btn-ghost" onClick={share} disabled={phase === "sending"}>Share</button>
                 </div>
-              )}
-              {err && <p className="mt-3 text-sm text-danger">{err}</p>}
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <button className="btn-primary" onClick={again} disabled={phase === "sending"} autoFocus>Play again ▶</button>
-                <button className="btn-ghost" onClick={share} disabled={phase === "sending"}>Share</button>
+                <Link href="/play" className="mt-4 block text-sm text-cyan underline">Now try today&apos;s 7 questions →</Link>
               </div>
-              <Link href="/play" className="mt-4 block text-sm text-cyan underline">Now try today&apos;s 7 questions →</Link>
             </div>
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
