@@ -110,8 +110,10 @@ no-charge test subscription are disabled in production builds automatically.
 - **Developer tools → Notifications → destination**: URL `https://playrabona.app/api/billing/webhook`,
   events `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`,
   `subscription.past_due`, `subscription.paused`, `subscription.resumed`, `subscription.trialing`,
-  `customer.created`, `customer.updated`, `transaction.completed`, `transaction.payment_failed`.
-  Its secret key goes in `PADDLE_WEBHOOK_SECRET`. This destination is permanent infrastructure: never delete it.
+  `customer.created`, `customer.updated`, `transaction.completed`, `transaction.payment_failed`,
+  `adjustment.created`, `adjustment.updated` (refunds: an approved full refund of a subscription payment ends
+  Unlimited and cancels the subscription in Paddle; a refunded Founder's Pass loses its lifetime Unlimited; partial
+  refunds change nothing; see the Refund Policy). Its secret key goes in `PADDLE_WEBHOOK_SECRET`. This destination is permanent infrastructure: never delete it.
   The same goes for the products and prices behind the pricing page and for every customer, subscription and
   transaction: they are live state, not test litter.
 - **Checkout → Checkout settings**: default payment link `https://playrabona.app/unlimited`.

@@ -183,6 +183,39 @@ async function revokeLifetime(transactionId: string) {
   });
 }
 
+/**
+ * A fully refunded subscription payment (Refund Policy: "Unlimited access for that billing period ends and the
+ * subscription is cancelled, so you won't be charged again"). Unlimited ends on the site at once, and the subscription
+ * is cancelled in Paddle immediately so there's no next charge. Paddle then sends subscription.canceled, which the
+ * mirror applies as usual. A partial refund (a goodwill gesture) changes nothing. Nothing is deleted.
+ */
+async function endRefundedSubscription(adj: AdjustmentNotification) {
+  const subscriptionId = adj.subscriptionId;
+  if (!subscriptionId || adj.type !== "full") return;
+  const at = ms(adj.updatedAt) ?? Date.now();
+  const wasLive = await mutate((db) => {
+    const m = db.paddleSubscriptions[subscriptionId];
+    if (!m) return true; // not mirrored yet: still cancel it in Paddle; its canceled event will carry the state
+    const live = m.status !== "canceled";
+    m.status = "canceled";
+    m.canceledAt ??= at;
+    m.scheduledChangeAction = null;
+    m.scheduledChangeAt = null;
+    m.updatedAt = Math.max(m.updatedAt, at); // an older "active" delivery arriving late can't switch it back on
+    const player = m.playerId ? db.players[m.playerId] : undefined;
+    if (player) player.subscription = toPlayerSubscription(m);
+    return live;
+  });
+  if (!wasLive || !API_KEY) return;
+  try {
+    await paddle().subscriptions.cancel(subscriptionId, { effectiveFrom: "immediately" });
+  } catch (e) {
+    // Already canceled in Paddle, or Paddle unreachable: access has ended here either way. Logged so a subscription
+    // that didn't cancel can be cancelled by hand in the Paddle dashboard.
+    console.error(`[rabona] refund: couldn't cancel subscription ${subscriptionId} in Paddle:`, (e as Error).message);
+  }
+}
+
 const isLifetimeTxn = (txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }) =>
   !!PRICE_ID_LIFETIME && (txn.items ?? []).some((i) => (i.price?.id ?? i.priceId) === PRICE_ID_LIFETIME);
 
@@ -345,9 +378,14 @@ export async function handleWebhook(rawBody: string, signature: string | null) {
     }
     case EventName.AdjustmentCreated:
     case EventName.AdjustmentUpdated: {
-      // An approved refund of a Founder's Pass ends its lifetime Unlimited and frees the spot (Refund Policy).
+      // An approved refund (Refund Policy): a Founder's Pass loses its lifetime Unlimited and the spot is freed; a fully
+      // refunded subscription payment ends Unlimited and cancels the subscription. Refunds start "pending_approval"
+      // and arrive again as adjustment.updated once Paddle approves them.
       const adj = event.data as AdjustmentNotification;
-      if (adj.action === "refund" && adj.status === "approved") await revokeLifetime(adj.transactionId);
+      if (adj.action === "refund" && adj.status === "approved") {
+        await revokeLifetime(adj.transactionId);
+        await endRefundedSubscription(adj);
+      }
       break;
     }
     default:
