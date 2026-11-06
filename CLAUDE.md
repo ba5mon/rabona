@@ -52,10 +52,12 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - **Keepy-Uppy arcade** (`/arcade`; `src/lib/keepy.ts`, `src/components/game/KeepyGame.tsx`, `src/server/arcade.ts`)
   is **locked**: players see "Coming soon", admins can play to test. The owner does **not** want to launch it yet;
   don't push for it.
-  - Before launch, the "kick zone" fix: the ball can currently be tapped anywhere, even far from the player. Planned:
-    touchable only when low enough (boots to head height) and within the player's sideways reach, the player runs at
-    a realistic speed, a faint reach hint on the grass, the same rule in the server replay (`replayKeepy`), and
-    difficulty re-tuned (a casual player should get about 10–15 touches). Remind the owner when launch comes up.
+  - The "kick zone" fix is built (branch `claude/wizardly-shannon-t1besm`, Nov 2026): the player is part of the game
+    logic (runs after the ball at about 3.9 m/s), a tap only touches the ball below head height and within a leg's
+    reach of the kicking foot, a kick at thin air needs 1/6 s to recover (so mashing doesn't pay), a reach band on the
+    grass glows gold when the ball is playable, and the server replay uses the same rules. Difficulty is tuned with
+    `npx tsx scripts/keepy-sim.ts`: casual ≈ 13 touches on average, good players 100+. Test scores saved before it
+    were made under the old rules. Remind the owner of it when launch comes up.
   - Launch = set `ARCADE_OPEN=on` on Render, switch the home card back to "Play", restore the High Scores link.
     A launch reel is ready in rabona-marketing (`arcade-reel/`).
 - Instagram auto-replies: code is done; the owner's Meta setup isn't finished (Page token, app secret and verify token

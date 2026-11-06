@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KEEPY, newKeepy, stepKeepy, type KeepyState, type Tap } from "@/lib/keepy";
+import { KEEPY, inReach, newKeepy, stepKeepy, type KeepyState, type Tap } from "@/lib/keepy";
 import { sfx, unlockAudio } from "@/lib/sfx";
 
 /**
- * The Keepy-Uppy playfield: a pixel stadium, a player under the ball, and the ball. Game logic lives in
- * src/lib/keepy.ts and runs at a fixed 60 steps a second; every tap is recorded as [frame, x, y] so the server can
+ * The Keepy-Uppy playfield: a pixel stadium, the player running after the ball, and the ball. Game logic lives in
+ * src/lib/keepy.ts (including where the player is and the kick zone) and runs at a fixed 60 steps a second; every tap is recorded as [frame, x, y] so the server can
  * replay the run and score it. `onOver` gets the taps when the ball drops.
  */
 export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: Tap[], s: KeepyState) => void; runId: number }) {
@@ -16,13 +16,12 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
   const queue = useRef<{ x: number; y: number }[]>([]);
   const fx = useRef<{ text: string; color: string; x: number; y: number; t: number }[]>([]);
   const kickAt = useRef(-99);
-  const playerX = useRef(KEEPY.W / 2);
   const [touches, setTouches] = useState(0);
 
   // A fresh run each time runId changes.
   useEffect(() => {
     state.current = newKeepy(day);
-    taps.current = []; queue.current = []; fx.current = []; kickAt.current = -99; playerX.current = KEEPY.W / 2;
+    taps.current = []; queue.current = []; fx.current = []; kickAt.current = -99;
     setTouches(0);
   }, [day, runId]);
 
@@ -61,6 +60,11 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
             sfx.kick(e.perfect ? 0.9 : 0.5);
             if (e.perfect) { sfx.tick(1500 + Math.min(e.combo, 5) * 180, 0.05); fx.current.push({ text: e.combo > 1 ? `PERFECT x${Math.min(e.combo, 5)}` : "PERFECT!", color: "#ffd23f", x: s.x, y: s.y - 12, t: now }); }
           }
+          if (e.kind === "whiff") {
+            kickAt.current = s.f;                                   // the player swings at thin air
+            sfx.tick(320, 0.04);
+            fx.current.push({ text: e.reason === "high" ? "TOO HIGH!" : "OUT OF REACH!", color: "#d9d4ff", x: s.px, y: KEEPY.HEAD_Y - 6, t: now });
+          }
           if (e.kind === "gust") fx.current.push({ text: e.wind > 0 ? "WIND →" : "← WIND", color: "#3ee6ff", x: 50, y: 40, t: now });
           if (e.kind === "over") sfx.groan();
         }
@@ -84,10 +88,13 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
       R(0, 98, 100, 2, "#07051a");
       for (let y = 100; y < KEEPY.H; y += 6) R(0, y, 100, 6, Math.floor(y / 6) % 2 ? "#2f9e2a" : "#3aae30");
       R(0, KEEPY.GROUND, 100, 0.6, "#e8ffe0");
-      // the player, drifting under the ball, kicking on each touch
-      // the right boot sits under the ball (the player stands just to its left)
-      playerX.current += (Math.min(85, Math.max(9, s.x - 4.4)) - playerX.current) * 0.12;
-      drawPlayer(g, k, playerX.current, KEEPY.GROUND, s.f - kickAt.current < 9);
+      // the kick zone on the grass: a faint band a leg's reach either side of the kicking foot, brighter when the
+      // ball is low enough and close enough to play
+      const live = inReach(s) && !s.over;
+      g.fillStyle = live ? "rgba(255,210,63,.55)" : "rgba(232,255,224,.24)";
+      g.fillRect(Math.round((s.px - KEEPY.REACH) * k), Math.round((KEEPY.GROUND + 0.6) * k), Math.round(KEEPY.REACH * 2 * k), Math.max(3, Math.round(3 * k)));
+      // the player, where the game logic has them (the right boot is the kicking foot; the body stands to its left)
+      drawPlayer(g, k, s.px - KEEPY.FOOT_OFFSET, KEEPY.GROUND, s.f - kickAt.current < 9);
       // shadow + ball
       const sh = Math.max(1.2, 4 - (KEEPY.GROUND - s.y) / 30);
       g.fillStyle = "rgba(7,5,26,.45)"; g.fillRect(Math.round((s.x - sh) * k), Math.round((KEEPY.GROUND - 0.5) * k), Math.round(sh * 2 * k), Math.max(2, Math.round(1 * k)));

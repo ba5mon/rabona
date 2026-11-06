@@ -90,7 +90,7 @@ function KeepyArcade() {
       <div className="text-center">
         <p className="pixel text-[10px] uppercase text-cyan">Arcade · free</p>
         <h1 className="pixel mt-2 text-2xl uppercase leading-relaxed text-pitch sm:text-3xl" style={{ textShadow: "3px 3px 0 #07051a" }}>Keepy-Uppy</h1>
-        <p className="mt-1 text-muted">Tap the ball to keep it up. Tap its centre for a <b className="text-gold">PERFECT</b> combo. Watch the wind!</p>
+        <p className="mt-1 text-muted">Tap the ball to keep it up, but only when it&apos;s in the player&apos;s reach: below head height, over the glowing patch of grass. Tap its centre for a <b className="text-gold">PERFECT</b> combo. Watch the wind!</p>
       </div>
 
       <div className="relative">
