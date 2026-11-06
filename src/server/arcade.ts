@@ -11,14 +11,30 @@ import { replayKeepy, validTaps } from "@/lib/keepy";
  * (src/lib/keepy.ts), so the score is worked out on the server and can't be faked. Each player keeps their best per
  * day; the tables are Today and All-time (a player's best day).
  */
-/** Locked ("coming soon") for players until ARCADE_OPEN=on; admins can always play it to test. */
+/**
+ * Locked ("coming soon") for players until it opens; admins can always play it to test. It opens with ARCADE_OPEN=on
+ * (right away), or by itself at ARCADE_OPEN_AT (an ISO date-time, e.g. 2026-11-14T18:00:00Z), with a countdown on the
+ * site until then. Neither set: locked, no date.
+ */
 export const ARCADE_OPEN = (process.env.ARCADE_OPEN ?? "").toLowerCase() === "on";
-export async function arcadeAccess(): Promise<{ open: boolean; admin: boolean }> {
-  const admin = await isAdmin();
-  return { open: ARCADE_OPEN, admin };
+const OPEN_AT = Date.parse(process.env.ARCADE_OPEN_AT ?? "");
+if (process.env.ARCADE_OPEN_AT && !Number.isFinite(OPEN_AT)) {
+  console.warn(`[rabona] ARCADE_OPEN_AT "${process.env.ARCADE_OPEN_AT}" isn't a date-time (use e.g. 2026-11-14T18:00:00Z); ignored`);
+}
+export function arcadeOpen(now = Date.now()): boolean {
+  return ARCADE_OPEN || (Number.isFinite(OPEN_AT) && now >= OPEN_AT);
+}
+/**
+ * Who may play, and when it opens if it hasn't. `opensIn` is milliseconds from now by the server's clock, so the
+ * site's countdowns don't depend on the visitor's clock being right.
+ */
+export async function arcadeAccess(): Promise<{ open: boolean; admin: boolean; opensAt: string | null; opensIn: number | null }> {
+  const admin = await isAdmin(), now = Date.now(), open = arcadeOpen(now);
+  const scheduled = !open && Number.isFinite(OPEN_AT);
+  return { open, admin, opensAt: scheduled ? new Date(OPEN_AT).toISOString() : null, opensIn: scheduled ? OPEN_AT - now : null };
 }
 async function requireArcade() {
-  if (ARCADE_OPEN || (await isAdmin())) return;
+  if (arcadeOpen() || (await isAdmin())) return;
   throw new GameError(403, "Keepy-Uppy is coming soon.");
 }
 

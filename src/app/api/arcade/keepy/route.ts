@@ -2,7 +2,7 @@ import { handle, playerId } from "@/server/http";
 import { arcadeAccess, keepyBoard, submitKeepy } from "@/server/arcade";
 
 export const dynamic = "force-dynamic";
-/** The Keepy-Uppy tables: ?period=daily (today) or alltime. ?access=1 only says whether you may play (locked for now). */
+/** The Keepy-Uppy tables: ?period=daily (today) or alltime. ?access=1 says whether you may play, and when it opens. */
 export const GET = (req: Request) =>
   handle(async () => {
     const q = new URL(req.url).searchParams;

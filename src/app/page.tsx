@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { ResetCountdown } from "@/components/Countdown";
+import { LiveCountdown, ResetCountdown } from "@/components/Countdown";
 import { ArcadeScene } from "@/components/game/ArcadeScene";
 import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
+import { useArcadeAccess } from "@/lib/arcade";
 import { CATEGORY_LABELS, PLANS, RARITY_TIERS, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -23,6 +24,38 @@ const FINISH: Record<string, string> = {
 };
 
 const PLACE = ["1ST", "2ND", "3RD", "4TH", "5TH"];
+
+/**
+ * The arcade card follows the server's switch: "Coming soon" while Keepy-Uppy is locked, a countdown when it opens
+ * on a date (ARCADE_OPEN_AT), and "Play" once it's open. Admins see what players see.
+ */
+function ArcadeCard() {
+  const a = useArcadeAccess().data;
+  if (a?.open) {
+    return (
+      <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
+        <span>
+          <span className="pixel text-[10px] uppercase text-cyan">New · Arcade · Free</span>
+          <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">Keepy-Uppy</span>
+          <span className="block text-sm text-muted">How long can you keep the ball up? Daily high scores.</span>
+        </span>
+        <span className="btn-primary shrink-0 !px-3 !py-2 !text-[10px]">Play ▶</span>
+      </Link>
+    );
+  }
+  return (
+    <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
+      <span>
+        <span className="pixel text-[10px] uppercase text-cyan">{a?.opensIn != null ? "Arcade · Opens in" : "Arcade · Coming soon"}</span>
+        {a?.opensIn != null
+          ? <LiveCountdown ms={a.opensIn} className="mt-2 block text-3xl text-gold" />
+          : <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">🔒 New game</span>}
+        <span className="block text-sm text-muted">A new arcade game is on its way. Stay tuned!</span>
+      </span>
+      <span className="btn-ghost shrink-0 !px-3 !py-2 !text-[10px]">Soon</span>
+    </Link>
+  );
+}
 
 export default function Home() {
   const daily = useApi<DailyInfo>("/api/daily");
@@ -87,14 +120,7 @@ export default function Home() {
       </section>
       <InstallPrompt />
       {/* Free arcade mode */}
-      <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
-        <span>
-          <span className="pixel text-[10px] uppercase text-cyan">Arcade · Coming soon</span>
-          <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch">🔒 New game</span>
-          <span className="block text-sm text-muted">A new arcade game is on its way. Stay tuned!</span>
-        </span>
-        <span className="btn-ghost shrink-0 !px-3 !py-2 !text-[10px]">Soon</span>
-      </Link>
+      <ArcadeCard />
 
       {/* Today's fixture */}
       <section className="card p-5 sm:p-6">

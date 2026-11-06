@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import { KitAvatar } from "@/components/KitAvatar";
 import { VipBadge } from "@/components/VipBadge";
 import { KeepyGame } from "@/components/game/KeepyGame";
+import { LiveCountdown } from "@/components/Countdown";
 import { api, useApi } from "@/lib/api";
+import { useArcadeAccess } from "@/lib/arcade";
 import type { KeepyState, Tap } from "@/lib/keepy";
 
 interface Row { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean }
@@ -15,16 +17,23 @@ const todayUtc = () => new Date().toISOString().slice(0, 10);
 
 const LOCK = ["..KKKKKK..", ".KK....KK.", ".K......K.", ".K......K.", "KKKKKKKKKK", "KYYYYYYYYK", "KYYYKKYYYK", "KYYYKKYYYK", "KYYYYKYYYK", "KYYYYYYYYK", "KKKKKKKKKK"];
 
-/** Keepy-Uppy is locked for players until it launches (ARCADE_OPEN=on on the server); admins can play it to test. */
+/**
+ * Keepy-Uppy is locked for players until it launches: ARCADE_OPEN=on opens it now, ARCADE_OPEN_AT opens it by itself
+ * at a date-time, with a countdown here until then. Admins can always play it to test.
+ */
 export default function ArcadePage() {
-  const access = useApi<{ open: boolean; admin: boolean }>("/api/arcade/keepy?access=1");
+  const access = useArcadeAccess();
   if (!access.data) return <div className="card mx-auto h-72 max-w-md animate-pulse" />;
-  if (!access.data.open && !access.data.admin) return <ComingSoon />;
+  const a = access.data;
+  if (!a.open && !a.admin) return <ComingSoon opensIn={a.opensIn} opensAt={a.opensAt} />;
   return (
     <>
-      {!access.data.open && (
+      {!a.open && (
         <p className="mx-auto mb-4 max-w-[440px] border-4 border-gold bg-gold/10 px-3 py-2 text-center text-sm text-gold">
-          🔒 Admin preview: Keepy-Uppy is locked for players (&quot;Coming soon&quot;) until you set ARCADE_OPEN=on.
+          🔒 Admin preview: Keepy-Uppy is locked for players (&quot;Coming soon&quot;)
+          {a.opensIn != null
+            ? <> and opens by itself in <LiveCountdown ms={a.opensIn} className="text-base" /> ({new Date(a.opensAt!).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}).</>
+            : <> until you set ARCADE_OPEN=on (now) or ARCADE_OPEN_AT (a date-time) on Render.</>}
         </p>
       )}
       <KeepyArcade />
@@ -32,7 +41,7 @@ export default function ArcadePage() {
   );
 }
 
-function ComingSoon() {
+function ComingSoon({ opensIn, opensAt }: { opensIn: number | null; opensAt: string | null }) {
   return (
     <div className="card mx-auto max-w-md p-8 text-center anim-rise">
       <p className="pixel text-[10px] uppercase text-cyan">Arcade</p>
@@ -40,6 +49,13 @@ function ComingSoon() {
         {LOCK.flatMap((row, y) => [...row].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "K" ? "#07051a" : "#ffd23f"} />)))}
       </svg>
       <h1 className="pixel mt-5 text-xl uppercase leading-relaxed text-gold" style={{ textShadow: "3px 3px 0 #07051a" }}>Coming soon</h1>
+      {opensIn != null && opensAt ? (
+        <div className="mx-auto mt-4 w-fit border-4 border-edge bg-[#0b0822] px-5 py-3">
+          <p className="pixel text-[9px] uppercase text-dim">Kick-off in</p>
+          <LiveCountdown ms={opensIn} className="block whitespace-nowrap text-4xl leading-tight text-gold" />
+          <p className="mt-1 text-xs text-muted">{new Date(opensAt).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
+        </div>
+      ) : null}
       <p className="mt-3 text-muted">A new arcade game is warming up on the touchline. ⚽ Stay tuned!</p>
       <Link href="/play" className="btn-primary mt-6">Play today&apos;s 7 questions ▶</Link>
     </div>

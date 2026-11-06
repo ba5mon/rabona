@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
+import { useArcadeAccess } from "@/lib/arcade";
 import type { LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 
@@ -16,6 +17,7 @@ const PERIODS = [
 export default function LeaderboardPage() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("daily");
   const [friends, setFriends] = useState(false);
+  const arcade = useArcadeAccess().data;
   const { data, loading, error, reload } = useApi<{ rows: LeaderboardRow[]; range: string; you: LeaderboardRow | null; totalPlayers: number }>(
     `/api/leaderboard?period=${period}${friends ? "&friends=1" : ""}`,
   );
@@ -26,6 +28,7 @@ export default function LeaderboardPage() {
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">High scores</h1>
           <p className="mt-2 text-muted">Real players only, ranked by rarity points. {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
+          {arcade?.open && <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline">⚽ Keepy-Uppy high scores →</Link></p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
