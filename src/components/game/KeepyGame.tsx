@@ -5,8 +5,9 @@ import { sfx, unlockAudio } from "@/lib/sfx";
 
 /**
  * The Keepy-Uppy playfield: a pixel stadium, the player running after the ball, and the ball. Game logic lives in
- * src/lib/keepy.ts (including where the player is and the kick zone) and runs at a fixed 60 steps a second; every tap is recorded as [frame, x, y] so the server can
- * replay the run and score it. `onOver` gets the taps when the ball drops.
+ * src/lib/keepy.ts (including where the player is and the kick zone) and runs at a fixed 60 steps a second; every tap
+ * is recorded as [frame, x, y] so the server can replay the run and score it. `onOver` gets the taps when the ball
+ * drops. A button in the corner switches full screen on and off.
  */
 export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: Tap[], s: KeepyState) => void; runId: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -17,6 +18,10 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
   const fx = useRef<{ text: string; color: string; x: number; y: number; t: number }[]>([]);
   const kickAt = useRef(-99);
   const [touches, setTouches] = useState(0);
+  // Full screen: the browser's real full screen where it exists (Android, desktop, iPad); iPhone Safari only allows
+  // it for videos, so there the game instead covers the whole window. Either way the canvas grows to fit.
+  const [full, setFull] = useState(false);
+  const fullRef = useRef(false);
 
   // A fresh run each time runId changes.
   useEffect(() => {
@@ -37,8 +42,12 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
     // Canvas fonts can't use CSS variables: resolve the pixel font's real family name once.
     const font = getComputedStyle(document.body).getPropertyValue("--font-press-start").trim() || "monospace";
     const resize = () => {
-      // As wide as the column, but never taller than the screen minus the header, title and bottom menu.
-      const w = Math.min(wrap.current!.clientWidth, 440, Math.max(240, (window.innerHeight - 330) / 1.6)), dpr = Math.min(window.devicePixelRatio || 1, 3);
+      // As wide as the column, but never taller than the screen minus the header, title and bottom menu. In full
+      // screen: as big as the screen allows at the game's 1:1.6 shape (minus the 4 px border on each side).
+      const w = fullRef.current
+        ? Math.max(240, Math.min(window.innerWidth - 8, (window.innerHeight - 8) / 1.6))
+        : Math.min(wrap.current!.clientWidth, 440, Math.max(240, (window.innerHeight - 330) / 1.6));
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       c.style.width = `${w}px`; c.style.height = `${w * 1.6}px`;
       c.width = Math.round(w * dpr); c.height = Math.round(w * 1.6 * dpr);
     };
@@ -111,6 +120,38 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, [day, runId, onOver]);
 
+  // Keep the canvas size in step with full screen, lock the page behind it, and let Esc leave the window mode.
+  useEffect(() => {
+    fullRef.current = full;
+    window.dispatchEvent(new Event("resize"));
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    // Leaving the browser's own full screen (Esc, back gesture) leaves ours too.
+    const onChange = () => { if (!fullscreenElement()) setFull(false); };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
+  }, [full]);
+
+  const toggleFull = async () => {
+    unlockAudio();
+    if (full) {
+      setFull(false);
+      if (fullscreenElement()) await exitFullscreen().catch(() => {});
+      return;
+    }
+    setFull(true);
+    await requestFullscreen(wrap.current!).catch(() => {}); // not available (iPhone): the window mode is enough
+  };
+
   const press = (e: React.PointerEvent) => {
     e.preventDefault();
     unlockAudio();
@@ -119,12 +160,58 @@ export function KeepyGame({ day, onOver, runId }: { day: string; onOver: (taps: 
   };
 
   return (
-    <div ref={wrap} className="relative mx-auto w-full max-w-[440px] select-none">
-      <canvas ref={canvas} onPointerDown={press} className="mx-auto block touch-none border-4 border-edge [image-rendering:pixelated]" aria-label="Keepy-Uppy: tap the ball to keep it up" />
-      <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
-        <span className="scoreboard text-6xl text-chalk" style={{ textShadow: "4px 4px 0 #07051a" }}>{touches}</span>
+    <div
+      ref={wrap}
+      className={full
+        ? "fixed inset-0 z-[100] flex select-none items-center justify-center bg-[#07051a] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
+        : "relative mx-auto w-full max-w-[440px] select-none"}
+    >
+      <div className="relative mx-auto w-fit">
+        <canvas ref={canvas} onPointerDown={press} className="mx-auto block touch-none border-4 border-edge [image-rendering:pixelated]" aria-label="Keepy-Uppy: tap the ball to keep it up" />
+        <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
+          <span className="scoreboard text-6xl text-chalk" style={{ textShadow: "4px 4px 0 #07051a" }}>{touches}</span>
+        </div>
+        <button
+          type="button"
+          onClick={toggleFull}
+          className="absolute right-2 top-2 grid size-10 place-items-center border-4 border-edge bg-[#0b0822]/80 text-chalk hover:text-gold"
+          aria-label={full ? "Exit full screen" : "Full screen"}
+          title={full ? "Exit full screen" : "Full screen"}
+        >
+          <FullIcon exit={full} />
+        </button>
       </div>
     </div>
+  );
+}
+
+// ---------------- full screen ----------------
+// The standard API, with Safari's prefixed one for iPad (iPhone Safari has neither for a page element).
+type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> };
+type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+function fullscreenElement() { const d = document as FsDoc; return d.fullscreenElement ?? d.webkitFullscreenElement ?? null; }
+function requestFullscreen(el: HTMLElement): Promise<void> {
+  const e = el as FsEl;
+  if (e.requestFullscreen) return e.requestFullscreen({ navigationUI: "hide" });
+  if (e.webkitRequestFullscreen) return Promise.resolve(e.webkitRequestFullscreen());
+  return Promise.reject(new Error("no fullscreen"));
+}
+function exitFullscreen(): Promise<void> {
+  const d = document as FsDoc;
+  if (d.exitFullscreen) return d.exitFullscreen();
+  if (d.webkitExitFullscreen) return Promise.resolve(d.webkitExitFullscreen());
+  return Promise.resolve();
+}
+
+/** Pixel corner brackets: pointing out to enter full screen, in to leave it. */
+function FullIcon({ exit }: { exit: boolean }) {
+  const corners = exit
+    ? ["M5 1v4H1", "M11 1v4h4", "M5 15v-4H1", "M11 15v-4h4"]
+    : ["M1 5V1h4", "M15 5V1h-4", "M1 11v4h4", "M15 11v4h-4"];
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" shapeRendering="crispEdges" aria-hidden>
+      {corners.map((d) => <path key={d} d={d} />)}
+    </svg>
   );
 }
 
