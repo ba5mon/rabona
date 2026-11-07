@@ -117,6 +117,20 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] 8 Nov daily check: answers added, ${total} answers re-marked correct`);
     },
   },
+  {
+    // 7 Nov 2026: "Milan Borjan|Milan Borijan" was added to Barcelona & Juventus (Q5) instead of the Red Star
+    // goalkeepers question (Q1), so "Milan Borijan" and "Borijan" on Q1 stayed wrong. Move it and re-mark Q1.
+    id: "2026-11-07-borjan",
+    run: async () => {
+      await mutate((db) => {
+        const juve = db.extraAnswers["wd-both-Q7156-Q1422"];
+        if (juve) db.extraAnswers["wd-both-Q7156-Q1422"] = juve.filter((a) => !/borjan|borijan/i.test(a));
+      });
+      await syncGenerated();
+      const { remarked } = await addAnswers("ul-gk-Q173009", ["Milan Borjan|Milan Borijan|Borijan|Borjan"]);
+      console.log(`[rabona] Borjan fix: ${remarked} answers re-marked correct`);
+    },
+  },
 ];
 
 const RUN = globalThis as { __rabonaFixes?: Promise<void> };
