@@ -94,6 +94,29 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] report fix: ${total} answers re-marked correct, ${resolved} reports resolved`);
     },
   },
+  {
+    // 8 Nov 2026 (game #312), checked the day before: famous right answers the harvested lists missed. If this runs
+    // after the game has started, answers already given are re-marked too.
+    id: "2026-11-08-daily-check",
+    run: async () => {
+      const ADD: Record<string, string[]> = {
+        // Barcelona and Manchester United: Memphis (Man Utd 2015–17, Barça 2021–23), Alexis (Barça 2011–14, Man Utd
+        // 2018–20), Rashford (Barça on loan 2025–26).
+        "wd-both-Q7156-Q18656": ["Memphis Depay|Memphis|Depay", "Alexis Sánchez|Alexis Sanchez|Alexis|Sanchez", "Marcus Rashford|Rashford"],
+        // Barcelona and Liverpool: Suárez and Coutinho (both Liverpool, then Barça).
+        "wd-both-Q7156-Q1130849": ["Luis Suárez|Luis Suarez|Suarez|Suárez", "Philippe Coutinho|Coutinho|Phillipe Coutinho|Countinho"],
+        // Colombia internationals at Santos: Alfredo Morelos (Santos 2023–25).
+        "ul-intl-Q212564-Q80955": ["Alfredo Morelos|Morelos"],
+      };
+      await syncGenerated();
+      let total = 0;
+      for (const [id, lines] of Object.entries(ADD)) {
+        if (!getQuestion(id)) { console.warn(`[rabona] daily check: question ${id} not found, skipped`); continue; }
+        total += (await addAnswers(id, lines)).remarked;
+      }
+      console.log(`[rabona] 8 Nov daily check: answers added, ${total} answers re-marked correct`);
+    },
+  },
 ];
 
 const RUN = globalThis as { __rabonaFixes?: Promise<void> };
