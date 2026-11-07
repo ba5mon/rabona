@@ -1,6 +1,7 @@
 import "server-only";
-import { editAnswers, remarkAnswers } from "./harvest";
-import { isReserve, isUnlimitedOnly } from "./kb/bank";
+import { addAnswers, editAnswers, remarkAnswers } from "./harvest";
+import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
+import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
 import { mutate, read } from "./store";
 
@@ -33,6 +34,64 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       let total = 0;
       for (const id of ids.filter((i) => isReserve(i) || isUnlimitedOnly(i))) total += await remarkAnswers(id);
       console.log(`[rabona] all-clubs fix: ${total} answers re-marked correct`);
+    },
+  },
+  {
+    // 7 Nov 2026: the 116 player reports up to 7 Nov 13:25 UTC, fact-checked. Adds the right answers that were
+    // missing (and common spellings of them), re-marks every daily answer already given to those questions so
+    // the players get their goals and points, then marks those reports resolved. Nothing is taken away.
+    id: "2026-11-07-player-reports",
+    run: async () => {
+      const ADD: Record<string, string[]> = {
+        // Head coaches of Bayern, caretakers included (Wikidata knew only 13). Aaron Danks: interim since Kompany fell ill, Oct 2026.
+        "wd-managers-Q15789": [
+          "Franz Beckenbauer|Beckenbauer|Beckenbaur|Bekenbauer|Franz Beckenbaur|Franz", "Felix Magath|Magath",
+          "Søren Lerby|Soren Lerby|Lerby", "Udo Lattek|Lattek", "Branko Zebec|Zebec", "Willy Sagnol|Sagnol",
+          "Reinhard Saftig|Saftig", "Richard Kohn|Kohn|Richard Dombi|Little Dombi|Dombi", "Dettmar Cramer|Cramer",
+          "Pál Csernai|Pal Csernai|Csernai", "Gyula Lóránt|Gyula Lorant|Lorant", "Erich Ribbeck|Ribbeck",
+          "Otto Rehhagel|Rehhagel", "Klaus Augenthaler|Augenthaler", "Zlatko Čajkovski|Zlatko Cajkovski|Cajkovski|Tschik Cajkovski",
+          "Aaron Danks|Danks", "Jupp Heynckes|Jupp|Heynckes|Heynkes|Heynckess",
+          "Giovanni Trapattoni|Giovani Trapattoni|Giovani Trappatoni|Giovanni Trappatoni|Trappatoni|Trapatoni",
+        ],
+        // Barcelona and Bayern: Philippe Coutinho spelled right (only "Phillipe" was in).
+        "wd-both-Q7156-Q15789": ["Phillipe Coutinho|Philippe Coutinho|Countinho|Coutin"],
+        // Barcelona and Chelsea.
+        "wd-both-Q7156-Q9616": [
+          "Marcos Alonso|Alonso|Marcus Alonso|Marco Alonso", "João Félix|Joao Felix|Felix|Jao Felix|Joa Felix|Joao Feliz",
+          "Pierre-Emerick Aubameyang|Aubameyang|Auba|Aubamyang|Aubamayang|Aubameyan",
+          "Marc Cucurella|Cucurella|Cucurela|Cucrella|Cucurila", "Marc Guiu|Guiu|Marc Giu",
+        ],
+        // Benfica and West Ham: Morato (Benfica 2019–24, West Ham on loan since Sept 2026).
+        "ul-both-Q131499-Q18747": ["Morato|Felipe Rodrigues da Silva"],
+        // Colombia internationals at Real Madrid: Linda Caicedo (Real Madrid Femenino).
+        "ul-intl-Q212564-Q8682": ["Linda Caicedo"],
+        // Newcastle and Marseille: Chancel Mbemba (Newcastle 2015–18, Marseille 2022–25).
+        "ul-both-Q18716-Q132885": ["Chancel Mbemba|Mbemba"],
+        // Barcelona and Juventus: spellings of answers added on 5 Nov.
+        "wd-both-Q7156-Q1422": [
+          "Arthur|Arthur Melo|Artur|Artur Melo|Melo", "Vidal|Arturo Vidal|Arturo",
+          "Szczesny|Wojciech Szczęsny|Szczęsny|Szceszny|Scezny|Sczesny|Szcezny|Szesney",
+        ],
+        // Serie A winners: Inter's old names, Lazio's long name.
+        "wd-champions-Q15804": ["Inter Milan|Internazionale|Ambrosiana|Ambrosiana-Inter|Ambrosiana Inter", "SS Lazio|Lazio Roma|Lazio Rom"],
+      };
+      await syncGenerated(); // the harvested (wd-) questions must be compiled before getQuestion can find them
+      let total = 0;
+      for (const [id, lines] of Object.entries(ADD)) {
+        if (!getQuestion(id)) { console.warn(`[rabona] report fix: question ${id} not found, skipped`); continue; }
+        total += (await addAnswers(id, lines)).remarked;
+      }
+      // "Lewandowski"/"Coutinho" asked "Which one do you mean?" (two entries each); players who closed it were marked wrong.
+      total += await remarkAnswers("wd-both-Q7156-Q15789");
+      const resolved = await mutate((db) => {
+        let n = 0;
+        for (const r of Object.values(db.reports)) {
+          if (r.status !== "open" || r.createdAt > 1794057923689) continue;
+          r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 7 Nov 2026"; n++;
+        }
+        return n;
+      });
+      console.log(`[rabona] report fix: ${total} answers re-marked correct, ${resolved} reports resolved`);
     },
   },
 ];
