@@ -3,7 +3,10 @@ import { addAnswers, editAnswers, remarkAnswers } from "./harvest";
 import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
 import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
-import { mutate, read } from "./store";
+import { matchAnswer } from "./kb/matcher";
+import { normalize } from "./kb/normalize";
+import { scoreFixed } from "./scoring";
+import { mutate, read, touchPlayDays } from "./store";
 
 /**
  * One-time corrections to live data, each run once per database (db.fixes) on the first request after the
@@ -129,6 +132,39 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       await syncGenerated();
       const { remarked } = await addAnswers("ul-gk-Q173009", ["Milan Borjan|Milan Borijan|Borijan|Borjan"]);
       console.log(`[rabona] Borjan fix: ${remarked} answers re-marked correct`);
+    },
+  },
+  {
+    // 7 Nov 2026, Q5 (Barcelona & Juventus): the owner's call. Everyone who wrote Arthur, or a misspelling of it,
+    // gets the point, including an "Arthur" sent just after the timer ran out ("Arther", "Artue", "arthur lima").
+    id: "2026-11-07-arthur",
+    run: async () => {
+      const day = "2026-11-07", id = "wd-both-Q7156-Q1422";
+      await syncGenerated();
+      const q = getQuestion(id);
+      const arthur = q?.answers.find((a) => a.display === "Arthur");
+      if (!q || !arthur) { console.warn("[rabona] Arthur fix: question or answer not found, skipped"); return; }
+      const given = await mutate((db) => {
+        const index = db.challenges[day]?.questionIds.indexOf(id) ?? -1;
+        if (index < 0) return 0;
+        let n = 0;
+        for (const play of Object.values(db.plays[day] ?? {})) {
+          const a = play.answers[index];
+          if (!a || a.key || !a.raw) continue;
+          const raw = normalize(a.raw);
+          const m = matchAnswer(q, a.raw); // typos allowed: "Arther" → Arthur
+          const isArthur = m?.key === arthur.key || /^(arthur|arther|artue|artur)( |$)/.test(raw);
+          if (!isArthur) continue;
+          a.key = arthur.key;
+          a.display = arthur.display;
+          a.rarity = scoreFixed(q, arthur.key, db.tierOverrides).rarity;
+          a.timedOut = false;
+          n++;
+        }
+        touchPlayDays([day]);
+        return n;
+      });
+      console.log(`[rabona] Arthur fix: ${given} players given their point`);
     },
   },
 ];
