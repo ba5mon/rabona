@@ -5,7 +5,6 @@ import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
-import { showSupport } from "@/lib/support";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
@@ -58,7 +57,7 @@ function AccountChip() {
   );
 }
 
-/** Free players only (Unlimited players already support RABONA). Sits just before Sign in / the account chip. */
+/** For everyone, signed in or not, with or without Unlimited. Sits just before Sign in / the account chip. */
 function SupportButton() {
   return (
     <Link href="/support" title="Support RABONA" aria-label="Support RABONA"
@@ -70,8 +69,6 @@ function SupportButton() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { data: account } = useAccount();
-  const support = showSupport(account);
   const inGame = path === "/play";
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   if (path === "/coming-soon") return <>{children}</>; // the pre-launch teaser stands alone
@@ -91,11 +88,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               ))}
               <Link href="/play" className="btn-primary mx-2 !px-3 !py-2 !text-[10px]">Play</Link>
-              {support && <SupportButton />}
+              <SupportButton />
               <AccountChip />
             </nav>
           )}
-          {!inGame && <div className="flex shrink-0 items-center gap-2 md:hidden">{support && <SupportButton />}<AccountChip /></div>}
+          {!inGame && <div className="flex shrink-0 items-center gap-2 md:hidden"><SupportButton /><AccountChip /></div>}
           {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk">◄ Exit</Link>}
         </div>
       </header>
@@ -106,7 +103,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/privacy" className="underline hover:text-muted">Privacy</Link> ·{" "}
           <Link href="/terms" className="underline hover:text-muted">Terms</Link> ·{" "}
           <Link href="/refunds" className="underline hover:text-muted">Refunds</Link> ·{" "}
-          <Link href="/report" className="underline hover:text-muted">Report a question</Link>
+          <Link href="/report" className="underline hover:text-muted">Report a question</Link> ·{" "}
+          <Link href="/support" className="underline hover:text-muted">❤️ Support RABONA</Link>
         </footer>
       )}
       {!inGame && (
