@@ -5,6 +5,7 @@ import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
+import { showSupport } from "@/lib/support";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
@@ -38,8 +39,9 @@ function AccountChip() {
   if (!data) return <span className="size-9" />;
   if (!data.signedIn) {
     return (
-      <Link href={`/login?callbackUrl=${encodeURIComponent(path === "/login" ? "/profile" : path)}`} className="btn-ghost !px-3 !py-2 !text-[9px]">
-        P1 Sign in
+      <Link href={`/login?callbackUrl=${encodeURIComponent(path === "/login" ? "/profile" : path)}`} className="btn-ghost whitespace-nowrap !px-3 !py-2 !text-[9px]">
+        {/* "P1" only where there's room: on phones the Support heart sits beside it. */}
+        <span className="hidden sm:inline">P1 </span>Sign in
       </Link>
     );
   }
@@ -56,8 +58,20 @@ function AccountChip() {
   );
 }
 
+/** Free players only (Unlimited players already support RABONA). Sits just before Sign in / the account chip. */
+function SupportButton() {
+  return (
+    <Link href="/support" title="Support RABONA" aria-label="Support RABONA"
+      className="btn-ghost whitespace-nowrap !px-2.5 !py-2 !text-[9px] sm:!px-3 md:!px-2.5 xl:!px-3 md:mr-1">
+      ❤️<span className="hidden sm:inline md:hidden xl:inline"> Support</span>
+    </Link>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const { data: account } = useAccount();
+  const support = showSupport(account);
   const inGame = path === "/play";
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   if (path === "/coming-soon") return <>{children}</>; // the pre-launch teaser stands alone
@@ -77,10 +91,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               ))}
               <Link href="/play" className="btn-primary mx-2 !px-3 !py-2 !text-[10px]">Play</Link>
+              {support && <SupportButton />}
               <AccountChip />
             </nav>
           )}
-          {!inGame && <div className="md:hidden"><AccountChip /></div>}
+          {!inGame && <div className="flex shrink-0 items-center gap-2 md:hidden">{support && <SupportButton />}<AccountChip /></div>}
           {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk">◄ Exit</Link>}
         </div>
       </header>

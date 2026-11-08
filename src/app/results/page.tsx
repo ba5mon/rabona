@@ -7,6 +7,8 @@ import { RarityChip, RarityStrip } from "@/components/Rarity";
 import { useApi } from "@/lib/api";
 import { shareImage, shareText } from "@/lib/share";
 import { Reminders } from "@/components/Reminders";
+import { useAccount } from "@/lib/account";
+import { showSupport } from "@/lib/support";
 import { CATEGORY_LABELS, MAX_SCORE, RARITY_TIERS, TIER_BY_ID, type ResultsPayload } from "@/lib/shared";
 
 const shift = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -33,6 +35,7 @@ function Results() {
   const sp = useSearchParams();
   const date = sp.get("date");
   const { data: r, error, loading, reload } = useApi<ResultsPayload>(`/api/results${date ? `?date=${date}` : ""}`);
+  const support = showSupport(useAccount().data);
   const [toast, setToast] = useState<string | null>(null);
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
@@ -247,6 +250,11 @@ function Results() {
         <Link href="/leaderboard" className="btn-ghost">Leaderboards</Link>
         <Link href="/profile" className="btn-ghost">Your stats</Link>
       </div>
+      {support && (
+        <p className="text-center text-sm text-dim">
+          Enjoying RABONA? <Link href="/support" className="underline hover:text-chalk">❤️ Support the game</Link>
+        </p>
+      )}
 
       {toast && <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-fit rounded-full bg-chalk px-5 py-2.5 text-sm font-semibold text-bg shadow-xl anim-rise sm:bottom-10">{toast}</div>}
     </div>

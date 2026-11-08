@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
+import { hasUnlimited } from "@/lib/support";
 
 /**
  * Google AdSense (Auto ads: where ads appear is set in the AdSense dashboard, not here).
@@ -18,8 +19,7 @@ const SCRIPT_ID = "adsense";
 export function Ads() {
   const { data } = useAccount();
   const path = usePathname();
-  const show = !!ADSENSE_CLIENT && !!data && !path.startsWith("/admin")
-    && !(data.subscription?.active || data.lifetime || data.voucherUntil);
+  const show = !!ADSENSE_CLIENT && !!data && !path.startsWith("/admin") && !hasUnlimited(data);
 
   useEffect(() => {
     if (!show || document.getElementById(SCRIPT_ID)) return;
