@@ -167,6 +167,34 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] Arthur fix: ${given} players given their point`);
     },
   },
+  {
+    // 9 Nov 2026: the 24 reports on game #312 (8 Nov), fact-checked, and every wrong answer that day checked too.
+    // Barcelona & Liverpool missed Ronald Araújo (on loan at Liverpool from Barcelona since Aug 2026) and Arthur Melo
+    // (on loan at Liverpool in 2022–23); Colombia internationals at Santos missed Jonathan Copete (Santos 2016–17 and
+    // 2020, 2 caps) and Stiven Mendoza (Santos 2023, 2 caps). Re-marks that day's answers and resolves those reports.
+    id: "2026-11-09-reports-8nov",
+    run: async () => {
+      const ADD: Record<string, string[]> = {
+        "wd-both-Q7156-Q1130849": ["Ronald Araújo|Ronald Araujo|Araujo|Araújo|Arajuo|Aurujo|Aruajo", "Arthur Melo|Arthur|Artur|Artur Melo|Melo|Arthur Mello"],
+        "ul-intl-Q212564-Q80955": ["Jonathan Copete|Copete", "Stiven Mendoza|Mendoza|Steven Mendoza"],
+      };
+      await syncGenerated();
+      let total = 0;
+      for (const [id, lines] of Object.entries(ADD)) {
+        if (!getQuestion(id)) { console.warn(`[rabona] 8 Nov fix: question ${id} not found, skipped`); continue; }
+        total += (await addAnswers(id, lines)).remarked;
+      }
+      const resolved = await mutate((db) => {
+        let n = 0;
+        for (const r of Object.values(db.reports)) {
+          if (r.status !== "open" || r.date !== "2026-11-08" || r.createdAt > 1794178354647) continue;
+          r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 9 Nov 2026"; n++;
+        }
+        return n;
+      });
+      console.log(`[rabona] 8 Nov fix: ${total} answers re-marked correct, ${resolved} reports resolved`);
+    },
+  },
 ];
 
 const RUN = globalThis as { __rabonaFixes?: Promise<void> };
