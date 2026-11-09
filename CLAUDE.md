@@ -70,15 +70,14 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 
 ## Current status and open items
 - **Keepy-Uppy arcade** (`/arcade`; `src/lib/keepy.ts`, `src/components/game/KeepyGame.tsx`, `src/server/arcade.ts`)
-  is **locked**: players see "Coming soon", admins can play to test. The owner does **not** want to launch it yet;
-  don't push for it.
-  - The "kick zone" fix is built (branch `claude/wizardly-shannon-t1besm`, Nov 2026): the player is part of the game
+  is **open to players** (the owner opened it with the switch on Render).
+  - The "kick zone" fix went live with the big update (9 Nov 2026): the player is part of the game
     logic (runs after the ball at about 3.9 m/s), a tap only touches the ball below head height and within a leg's
     reach of the kicking foot, a kick at thin air needs 1/6 s to recover (so mashing doesn't pay), a reach band on the
     grass glows gold when the ball is playable, and the server replay uses the same rules. Difficulty is tuned with
-    `npx tsx scripts/keepy-sim.ts`: casual ≈ 13 touches on average, good players 100+. Test scores saved before it
-    were made under the old rules. Remind the owner of it when launch comes up.
-  - Launch = on Render, `ARCADE_OPEN=on` (opens now) or `ARCADE_OPEN_AT=<ISO date-time>` (opens by itself then, with a
+    `npx tsx scripts/keepy-sim.ts`: casual ≈ 13 touches on average, good players 100+. Scores saved before it
+    were made under the old, easier rules.
+  - The switch: on Render, `ARCADE_OPEN=on` (opens now) or `ARCADE_OPEN_AT=<ISO date-time>` (opens by itself then, with a
     countdown on /arcade and the home card until then; scores from before that moment never show in the tables). The home card (Play) and the High Scores link follow the switch
     by themselves (`src/lib/arcade.ts`). A launch reel is ready in rabona-marketing (`arcade-reel/`).
 - Instagram auto-replies: code is done; the owner's Meta setup isn't finished (Page token, app secret and verify token
