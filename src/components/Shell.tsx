@@ -168,7 +168,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  if (path === "/coming-soon") return <>{children}</>; // the pre-launch teaser stands alone
+  if (path === "/coming-soon" || path === "/updating") return <>{children}</>; // the closed-site pages stand alone
   return (
     <div className="flex min-h-dvh flex-col">
       <NamePrompt />

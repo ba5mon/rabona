@@ -25,7 +25,7 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   `__rabonaKeepyBoards`, the board cache), because Next loads modules once per route bundle. New caches go there too.
 - `src/middleware.ts`: redirect from the old onrender.com address to the canonical domain (`src/lib/move.ts`), then the
   coming-soon gate (`src/lib/gate.ts`: `COMING_SOON`, `PREVIEW_KEY`, the `OPEN_PAGES` / `OPEN_API` lists), then the
-  `rb_pid` cookie.
+  `rb_pid` cookie. The gate also has an "updating" mode (/updating): ON unless `UPDATING=off` on Render.
 - Answer matching: `src/server/kb/matcher.ts` and `normalize.ts` (aliases, nickname combos such as "Ronaldo CR7",
   shared names that ask "Which one do you mean?", sound-alike `soundKey`, weighted typo cost). Extra spellings from the
   admin "Common misses" page are merged in `src/server/kb/bank.ts` (`withExtras`).

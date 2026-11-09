@@ -83,6 +83,7 @@ Secrets go only here (or in the cloud environment settings for a Claude session)
 | `ARCADE_OPEN` | `on` opens the Keepy-Uppy arcade (/arcade) to everyone. Unset, players see "Coming soon" and only admins can play it |
 | `ARCADE_OPEN_AT` | opens the arcade **by itself** at this moment, an ISO date-time such as `2026-11-14T18:00:00Z` (`Z` = UTC; or with an offset, `2026-11-14T21:00:00+03:00`). Until then the arcade page and the home card show a countdown; at zero the pages reload and the game, its high scores and the home card's Play button appear. No redeploy needed. **Scores count from this moment:** runs from before it (admins' tests) never show in the tables (they stay stored, nothing is deleted). `ARCADE_OPEN=on` still opens it at once |
 | `COMING_SOON` / `PREVIEW_KEY` | `on` shows everyone a Coming soon page (legal pages stay open); open any page with `?preview=YOUR_KEY` to use the full site, `?preview=off` to drop it. Remove `COMING_SOON` to launch |
+| `UPDATING` | The "We're updating" page: **on unless set to `off`**, so a release that ships it opens closed. Same `?preview=YOUR_KEY` to use the full site meanwhile. Set `UPDATING=off` to open the update to players. `COMING_SOON=on` takes precedence |
 | `NEXT_PUBLIC_LEGAL_NAME` | your company's legal name, e.g. `Rabona Games LLC` |
 | `NEXT_PUBLIC_LEGAL_ADDRESS` | the company address shown in the giveaway rules |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | a support/privacy email you monitor |
