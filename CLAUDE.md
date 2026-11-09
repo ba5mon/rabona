@@ -39,6 +39,20 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Admin pages are under `src/app/admin/` (questions, schedule, tiers, misses, reports, stats, vouchers, instagram);
   admins are the emails in the `ADMIN_EMAILS` env var (`isAdmin()` in `src/server/http.ts`).
 - Instagram comment auto-replies: `src/server/instagram.ts`, webhook `/api/instagram/webhook`, admin /admin/instagram.
+- Menu: a ☰ drawer on every screen size (`Shell.tsx`); the bottom of the screen is kept free for ads.
+- Nominees and trophies (`src/server/awards.ts`, /nominees): nominee points = daily rarity points + a Keepy-Uppy
+  bonus per day's finish (only while the arcade is open). Weeks (Mon–Sun), months and years (to 31 Dec), UTC, are
+  settled lazily after they end into `db.awards`; first awards: week of 9 Nov 2026, Nov 2026, 2026. The current
+  holder's POTW/POTM/POTY badge shows by their name on the tables.
+- Coins (earned only, never sold), achievements and daily tasks: `src/lib/economy.ts` (definitions),
+  `src/server/economy.ts` (credits; finished days' table rewards and trophies paid once each, recorded in
+  `db.payouts`, from 9 Nov 2026). Store: `src/lib/store-items.ts`, `src/server/shop.ts`, /store; premium kit patterns
+  and colourways are checked on profile save; the look (bg, frame, name colour, flair) shows on every table.
+- Languages (en, es, fr, pt, ar with right-to-left): `rb_lang` cookie (from Accept-Language on the first visit,
+  picker in the menu); UI text in `<T>` (`src/components/T.tsx`), dictionaries `src/i18n/<lang>.json` keyed by the
+  English text (missing → English). Admin and legal pages stay English. Bank question patterns are translated in
+  `src/server/question-i18n.ts`; hand-written questions stay English. New player-facing text: wrap it in `<T>` and add
+  the four translations.
 
 ## Rules (from the owner; always follow)
 - **Secrets:** never commit `.env.local` or `.neon`, never put secrets in code, chat or the repo. Secrets go straight
