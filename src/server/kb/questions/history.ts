@@ -28,6 +28,7 @@ export const history = [
   q("hi-falcao-clubs", "history", 3, "Name a club Radamel Falcao has played for (up to 2025).", [
     "Atlético Madrid", "Porto", "AS Monaco", "Manchester United", "Chelsea", "River Plate", "Galatasaray",
     "Rayo Vallecano|Rayo", "Millonarios",
+    "Lanceros Boyacá|Lanceros Boyaca|Lanceros",
   ]),
   q("hi-crespo-clubs", "history", 2, "Name a club Hernán Crespo played for.", [
     "Chelsea", "Inter", "AC Milan", "Lazio", "Parma", "River Plate", "Genoa",

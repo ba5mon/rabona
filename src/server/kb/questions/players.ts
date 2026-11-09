@@ -8,6 +8,7 @@ export const players = [
     "Tim Howard|Howard", "Paul Robinson", "Asmir Begović|Begovic|Asmir Begovic", "Ivan Provedel|Provedel",
     "Vincent Enyeama|Enyeama", "Jimmy Glass", "Brad Friedel|Friedel", "Jens Lehmann|Lehmann",
     "Pat Jennings|Jennings", "Peter Shilton|Shilton", "Edwin van der Sar|Van der Sar", "Sinan Bolat|Bolat",
+    "Steve Ogrizovic|Ogrizovic",
   ]),
   q("pl-england-centurions", "players", 2, "Name a man who has won 100 or more caps for England.", [
     "Wayne Rooney", "David Beckham", "Steven Gerrard", "Harry Kane", "Peter Shilton|Shilton", "Frank Lampard",
@@ -36,6 +37,7 @@ export const players = [
     "Didier Deschamps|Deschamps", "Frank Rijkaard|Rijkaard", "Ronald Koeman|Koeman", "Paulo Sousa",
     "Christian Panucci|Panucci", "Dejan Savićević|Savicevic|Dejan Savicevic", "Vladimir Jugović|Jugovic|Vladimir Jugovic",
     "Miodrag Belodedici|Belodedici",
+    "Deco", "Paulo Ferreira", "José Bosingwa|Jose Bosingwa|Bosingwa", "Lucas Hernández|Lucas Hernandez",
   ]),
   q("pl-france-wc-winners", "players", 2, "Name a player in France's World Cup-winning squad of 1998 or 2018.", [
     "Zinedine Zidane", "Kylian Mbappé", "Antoine Griezmann", "Thierry Henry", "Paul Pogba", "N'Golo Kanté",
@@ -103,7 +105,7 @@ export const players = [
     "Christian Fuchs|Fuchs", "Danny Simpson|Simpson", "Leonardo Ulloa|Ulloa", "Andy King", "Jeffrey Schlupp|Schlupp",
     "Demarai Gray", "Marcin Wasilewski|Wasilewski", "Daniel Amartey|Amartey", "Gökhan Inler|Inler|Gokhan Inler",
     "Nathan Dyer|Dyer", "Andrej Kramarić|Kramaric|Andrej Kramaric", "Ritchie De Laet|De Laet",
-    "Yohan Benalouane|Benalouane", "Mark Schwarzer|Schwarzer", "Nampalys Mendy",
+    "Yohan Benalouane|Benalouane", "Mark Schwarzer|Schwarzer",
   ]),
   q("pl-invincibles", "players", 2, "Name a player who appeared for Arsenal in the unbeaten 2003–04 Premier League season.", [
     "Thierry Henry", "Dennis Bergkamp", "Patrick Vieira|Vieira", "Robert Pires|Pires|Robert Pirès", "Sol Campbell|Campbell",
@@ -111,6 +113,7 @@ export const players = [
     "Gilberto Silva|Gilberto", "Ray Parlour|Parlour", "Edu", "José Antonio Reyes|Reyes|Jose Antonio Reyes",
     "Sylvain Wiltord|Wiltord", "Nwankwo Kanu|Kanu", "Martin Keown|Keown", "Gaël Clichy|Clichy|Gael Clichy",
     "Pascal Cygan|Cygan", "Jérémie Aliadière|Aliadiere|Jeremie Aliadiere", "David Bentley|Bentley",
+    "Justin Hoyte|Hoyte",
   ]),
   q("pl-wc-captains", "players", 3, "Name a captain who lifted the men's World Cup (1930–2022).", [
     "Lionel Messi", "Diego Maradona", "Franz Beckenbauer", "Bobby Moore|Moore", "Cafu", "Iker Casillas",
@@ -130,6 +133,7 @@ export const players = [
   q("pl-libertadores-ucl", "players", 3, "Name a player who has won both the Copa Libertadores and the European Cup / Champions League.", [
     "Neymar", "Ronaldinho", "Cafu", "Carlos Tevez|Tevez", "Marcelo|Marcelo Vieira", "Dida", "Danilo",
     "Walter Samuel|Samuel", "Roque Júnior|Roque Junior", "David Luiz",
+    "Rafinha|Márcio Rafael Ferreira de Souza",
   ]),
   q("pl-argentine-ucl", "players", 3, "Name an Argentine-born player who has won the European Cup / Champions League.", [
     "Lionel Messi", "Ángel Di María", "Alfredo Di Stéfano", "Javier Zanetti|Zanetti|Pupi", "Diego Milito|Milito|Il Principe",
@@ -141,5 +145,6 @@ export const players = [
     "Cristiano Ronaldo", "Luka Modrić", "Toni Kroos", "Karim Benzema", "Dani Carvajal|Carvajal", "Nacho|Nacho Fernández|Nacho Fernandez",
     "Marcelo|Marcelo Vieira", "Gareth Bale", "Casemiro", "Isco", "Lucas Vázquez|Lucas Vazquez", "Paolo Maldini",
     "Alessandro Costacurta|Costacurta|Billy Costacurta", "Alfredo Di Stéfano", "Paco Gento|Gento|Francisco Gento",
+    "Rafael Lesmes|Lesmes", "Marquitos|Marcos Alonso Imaz", "José María Zárraga|Jose Maria Zarraga|Zárraga|Zarraga", "Juan Alonso",
   ]),
 ];

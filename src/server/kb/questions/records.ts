@@ -23,5 +23,6 @@ export const records = [
   q("rc-pl-two-clubs", "records", 3, "Name a player who won the Premier League title with two different clubs.", [
     "N'Golo Kanté", "Riyad Mahrez", "James Milner|Milner|Milly", "Ashley Cole", "Carlos Tevez|Tevez", "Nicolas Anelka",
     "Kolo Touré", "Gaël Clichy|Clichy|Gael Clichy", "Henning Berg|Berg",
+    "Robert Huth|Huth",
   ]),
 ];

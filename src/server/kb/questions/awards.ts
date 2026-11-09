@@ -77,6 +77,7 @@ export const awards = [
     "Frédéric Kanouté|Kanoute|Frederic Kanoute", "Rashidi Yekini|Yekini", "Patrick Mboma|Mboma",
     "Mustapha Hadji|Hadji", "Rabah Madjer|Madjer", "Thomas N'Kono|NKono|N'Kono", "Lakhdar Belloumi|Belloumi",
     "Badou Zaki|Zaki", "Salif Keïta|Salif Keita", "Ahmed Faras|Faras",
+    "Ibrahim Sunday|Sunday", "Chérif Souleymane|Cherif Souleymane|Souleymane", "Tshimen Bwanga|Bwanga", "Paul Moukila|Moukila", "Tarak Dhiab|Dhiab", "Abdul Razak|Razak", "Jean Manga-Onguéné|Manga-Onguene|Manga Onguene|Jean Manga Onguene", "Mahmoud El Khatib|El Khatib|Mahmoud El-Khatib|Bibo", "Théophile Abega|Theophile Abega|Abega", "Mohamed Timoumi|Timoumi", "Kalusha Bwalya|Kalusha|Bwalya", "Victor Ikpeba|Ikpeba",
   ]),
   q("aw-ballon-dor-english-club", "awards", 3, "Name a player who won the Ballon d'Or while playing for an English club.", [
     "Cristiano Ronaldo", "Rodri", "Michael Owen", "George Best", "Bobby Charlton", "Denis Law",

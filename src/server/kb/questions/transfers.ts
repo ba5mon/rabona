@@ -69,6 +69,7 @@ export const transfers = [
     "Neymar", "Cristiano Ronaldo", "Paul Pogba", "Gareth Bale", "Zinedine Zidane", "Luís Figo", "Kaká", "Ronaldo",
     "Diego Maradona", "Johan Cruyff", "Alan Shearer", "Christian Vieri|Vieri|Bobo Vieri", "Hernán Crespo|Crespo|Hernan Crespo",
     "Roberto Baggio", "Denílson|Denilson", "Gianluigi Lentini|Lentini", "Paolo Rossi", "Giuseppe Savoldi|Savoldi|Beppe Savoldi",
+    "Ruud Gullit|Gullit",
   ]),
   q("tr-saudi-2023", "transfers", 2, "Name a player who joined a Saudi Pro League club during the big-name signing wave of Dec 2022 – Jan 2024.", [
     "Cristiano Ronaldo", "Neymar", "Karim Benzema", "Sadio Mané", "N'Golo Kanté", "Riyad Mahrez",
@@ -78,5 +79,6 @@ export const transfers = [
     "Allan Saint-Maximin|Saint-Maximin|ASM|Saint Maximin", "Franck Kessié|Kessie|Franck Kessie", "Yannick Carrasco|Carrasco",
     "Seko Fofana|Fofana", "Malcom", "Otávio|Otavio", "Gabri Veiga|Veiga", "Alex Telles|Telles", "Jota|José Ignacio Peleteiro|Jose Ignacio Peleteiro",
     "Georginio Wijnaldum|Wijnaldum|Gini Wijnaldum", "Moussa Dembélé|Moussa Dembele", "Demarai Gray", "Roger Ibañez|Ibanez|Roger Ibanez",
+    "Yassine Bounou|Bounou|Bono",
   ]),
 ];

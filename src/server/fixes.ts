@@ -231,6 +231,15 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] step 2: ${total} answers given their point, ${resolved} report resolved`);
     },
   },
+  {
+    // Step 3 of the question check: names added to the hand-written questions. Only pl-five-ucl has been a daily
+    // question so far (2 Nov); nobody typed the new names then, but this gives the point to anyone who did.
+    id: "2026-11-09-step3",
+    run: async () => {
+      const n = await creditNewAnswers("pl-five-ucl", ["Rafael Lesmes|Lesmes", "Marquitos|Marcos Alonso Imaz", "José María Zárraga|Jose Maria Zarraga|Zárraga|Zarraga", "Juan Alonso"]);
+      console.log(`[rabona] step 3: ${n} answers given their point`);
+    },
+  },
 ];
 
 /**
