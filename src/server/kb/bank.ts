@@ -38,12 +38,25 @@ export const UNLIMITED_META = meta(UNLIMITED);
 
 /** Accepted answers an admin added (db.extraAnswers), merged into reserve and Unlimited questions when compiled. */
 let EXTRAS = new Map<string, string[]>();
-export function setBankExtras(extras: Record<string, string[]>) {
-  const next = new Map(Object.entries(extras).filter(([id]) => reserveById.has(id) || unlimitedById.has(id)));
-  for (const id of new Set([...EXTRAS.keys(), ...next.keys()])) {
-    if ((EXTRAS.get(id) ?? []).join("\n") !== (next.get(id) ?? []).join("\n")) cache.delete(id); // recompile with them
+/** Answers an admin removed as wrong (db.removedAnswers), dropped from reserve and Unlimited questions when compiled. */
+let REMOVED = new Map<string, string[]>();
+export function setBankExtras(extras: Record<string, string[]>, removed: Record<string, string[]> = {}) {
+  const mine = (o: Record<string, string[]>) => new Map(Object.entries(o).filter(([id]) => reserveById.has(id) || unlimitedById.has(id)));
+  const next = mine(extras), nextRemoved = mine(removed);
+  for (const id of new Set([...EXTRAS.keys(), ...next.keys(), ...REMOVED.keys(), ...nextRemoved.keys()])) {
+    const was = (EXTRAS.get(id) ?? []).join("\n") + "\n--\n" + (REMOVED.get(id) ?? []).join("\n");
+    const now = (next.get(id) ?? []).join("\n") + "\n--\n" + (nextRemoved.get(id) ?? []).join("\n");
+    if (was !== now) cache.delete(id); // recompile with them
   }
   EXTRAS = next;
+  REMOVED = nextRemoved;
+}
+
+/** Drop answers whose canonical name (the part before the first "|") is in `names`, ignoring accents and case. */
+export function withoutRemoved(answers: string[], names: string[] | undefined): string[] {
+  if (!names?.length) return answers;
+  const drop = new Set(names.map(normalize));
+  return answers.filter((a) => !drop.has(normalize(a.split("|")[0])));
 }
 
 const CACHE_MAX = 400;
@@ -61,8 +74,8 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   }
   const raw = reserveById.get(id) ?? unlimitedById.get(id);
   if (!raw) return undefined;
-  const fix = CORRECTIONS[id], drop = new Set((fix?.remove ?? []).map(normalize));
-  const base = drop.size ? raw.answers.filter((a) => !drop.has(normalize(a.split("|")[0]))) : raw.answers;
+  const fix = CORRECTIONS[id];
+  const base = withoutRemoved(raw.answers, [...(fix?.remove ?? []), ...(REMOVED.get(id) ?? [])]);
   const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views: raw.views });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);

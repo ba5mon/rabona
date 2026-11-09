@@ -13,6 +13,7 @@
     "kb:unlimited": "tsx --conditions=react-server scripts/unlimited/build.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
     "@neon/config": "^1.10.0",
     "@neon/env": "^1.6.8",
     "@paddle/paddle-js": "^1.6.5",

@@ -30,6 +30,10 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   shared names that ask "Which one do you mean?", sound-alike `soundKey`, weighted typo cost). Extra spellings from the
   admin "Common misses" page are merged in `src/server/kb/bank.ts` (`withExtras`).
 - Scoring uses fixed rarity tiers (`scoreFixed`, with `tierOverrides` set on /admin/tiers).
+- Answer corrections: `src/server/kb/corrections.ts` (hand-checked adds and removes for the Wikidata-built banks, survive the
+  weekly rebuild); admins can also add answers and remove wrong ones on /admin/schedule (`db.extraAnswers`,
+  `db.removedAnswers`; removing never takes points away). "AI check" there asks Claude (`src/server/ai-check.ts`,
+  needs `ANTHROPIC_API_KEY` on Render) to fact-check a question.
 - Admin pages are under `src/app/admin/` (questions, schedule, tiers, misses, reports, stats, vouchers, instagram);
   admins are the emails in the `ADMIN_EMAILS` env var (`isAdmin()` in `src/server/http.ts`).
 - Instagram comment auto-replies: `src/server/instagram.ts`, webhook `/api/instagram/webhook`, admin /admin/instagram.

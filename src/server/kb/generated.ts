@@ -2,7 +2,7 @@ import "server-only";
 import type { Category } from "@/lib/shared";
 import { read } from "../store";
 import { COMPILED, compile } from "./matcher";
-import { setBankExtras, withExtras } from "./bank";
+import { setBankExtras, withExtras, withoutRemoved } from "./bank";
 import { QUESTION_BANK } from "./questions";
 
 /**
@@ -15,12 +15,13 @@ import { QUESTION_BANK } from "./questions";
 const versions = new Map<string, string>();
 
 export async function syncGenerated(): Promise<void> {
-  const { approved, extras } = await read((db) => ({
+  const { approved, extras, removed } = await read((db) => ({
     approved: Object.values(db.generatedQuestions).filter((q) => q.status === "approved"),
     extras: db.extraAnswers ?? {},
+    removed: db.removedAnswers ?? {},
   }));
   for (const q of approved) {
-    const answers = withExtras(q.answers, extras[q.id]);
+    const answers = withoutRemoved(withExtras(q.answers, extras[q.id]), removed[q.id]);
     const version = `${q.text}\n${q.difficulty}\n${q.category}\n${answers.join("\n")}\n${JSON.stringify(q.familiarity ?? {})}`;
     if (versions.get(q.id) === version) continue;
     COMPILED.set(q.id, compile({
@@ -30,11 +31,11 @@ export async function syncGenerated(): Promise<void> {
   }
   // Hand-written questions with admin-added answers (and back to the original when those are removed).
   for (const def of QUESTION_BANK) {
-    const answers = withExtras(def.answers, extras[def.id]);
+    const answers = withoutRemoved(withExtras(def.answers, extras[def.id]), removed[def.id]);
     const version = answers.join("\n");
     if ((versions.get(def.id) ?? def.answers.join("\n")) === version) continue;
     COMPILED.set(def.id, compile({ ...def, answers }));
     versions.set(def.id, version);
   }
-  setBankExtras(extras);
+  setBankExtras(extras, removed);
 }
