@@ -126,7 +126,13 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
           <button onClick={onClose} aria-label="Close menu" className="grid size-10 place-items-center text-muted hover:text-chalk"><PixelIcon name="close" size={14} /></button>
         </div>
         <div className="flex-1 overflow-y-auto py-2">
-          <Link href="/play" onClick={onClose} className="btn-primary mx-4 my-2 flex justify-center !py-3"><T>{"Play today"}</T></Link>
+          {/* One big button per game. Keepy-Uppy's appears once the arcade is open (admins see it to test). */}
+          <div className="mx-4 my-2 grid gap-2">
+            <Link href="/play" onClick={onClose} className="btn-primary flex justify-center !py-3"><T>{"Daily RABONA"}</T></Link>
+            {(arcade?.open || arcade?.admin) && (
+              <Link href="/arcade" onClick={onClose} className="btn-primary flex justify-center !bg-cyan !py-3 !text-edge"><T>{"Keepy-Uppy"}</T></Link>
+            )}
+          </div>
           <ul className="mt-2">{NAV.map(item)}</ul>
           <ul className="mt-2 border-t-4 border-edge pt-2">{more.map(item)}</ul>
         </div>

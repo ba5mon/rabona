@@ -1,3 +1,6 @@
+"use client";
+import { T } from "./T";
+
 /** Club crest: a pitch-green shield with a pixel "R". Also drawn as src/app/icon.svg and apple-icon.png. */
 export const CREST = [
   "GGGGGGGGGGGG",
@@ -30,10 +33,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark size={compact ? 26 : 32} />
       <span className="pixel leading-none text-pitch" style={{ fontSize: compact ? 17 : 22, textShadow: "3px 3px 0 #07051a, 5px 5px 0 #2f9e2a" }}>
-        RABONA
+        <T>{"RABONA"}</T>
       </span>
       <span className="pixel self-start border-2 border-edge bg-gold px-1 py-0.5 text-[7px] uppercase leading-none text-edge" title="RABONA is still in testing: things may change">
-        Beta
+        <T>{"Beta"}</T>
       </span>
     </span>
   );
