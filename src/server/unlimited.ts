@@ -1,4 +1,6 @@
 import "server-only";
+import { localizeQuestion, requestLang } from "./question-i18n";
+import type { Lang } from "@/lib/i18n";
 import {
   QUESTION_SECONDS, QUESTIONS_PER_DAY, type AnswerReveal, type AnswerSuggestion, type Category, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
@@ -73,6 +75,7 @@ export async function unlimitedInfo(playerId: string): Promise<UnlimitedInfo> {
 
 export async function unlimitedNext(playerId: string, category: Category | null): Promise<ServedQuestion> {
   await requireSubscriber(playerId);
+  const lang = await requestLang();
   const pool = await unlimitedPool();
   return mutate((db) => {
     const p = db.players[playerId];
@@ -83,11 +86,11 @@ export async function unlimitedNext(playerId: string, category: Category | null)
       const pending = u.current.pending;
       if (pending && now - pending.at <= CONFIRM_MS) {
         const q = questionById(u.current.qid);
-        if (q) return { ...serve(q.id, u.setIndex, u.current.servedAt, now), remainingMs: 0, pending: { index: u.setIndex, submitted: pending.raw, suggestion: pending.display } };
+        if (q) return { ...serve(q.id, u.setIndex, u.current.servedAt, now, lang), remainingMs: 0, pending: { index: u.setIndex, submitted: pending.raw, suggestion: pending.display } };
       }
       if (!pending && now - u.current.servedAt <= DURATION_MS + GRACE_MS) {
         const q = questionById(u.current.qid);
-        if (q) return serve(q.id, u.setIndex, u.current.servedAt, now);
+        if (q) return serve(q.id, u.setIndex, u.current.servedAt, now, lang);
       }
       // Abandoned mid-clock: counts as a miss.
       u.answered++;
@@ -107,7 +110,7 @@ export async function unlimitedNext(playerId: string, category: Category | null)
     u.seen.push(q.id);
     if (u.seen.length > SEEN_MAX) u.seen.splice(0, u.seen.length - SEEN_MAX);
     u.current = { qid: q.id, servedAt: now, answered: false };
-    return serve(q.id, u.setIndex, now, now);
+    return serve(q.id, u.setIndex, now, now, lang);
   });
 }
 
@@ -129,10 +132,10 @@ export function pickNext<Q extends { id: string }>(u: UnlimitedState, candidates
   return random(oldestFirst.slice(0, Math.max(1, Math.ceil(oldestFirst.length / 3))));
 }
 
-function serve(qid: string, index: number, servedAt: number, now: number): ServedQuestion {
+function serve(qid: string, index: number, servedAt: number, now: number, lang: Lang = "en"): ServedQuestion {
   const q = questionById(qid)!;
   return {
-    index, text: q.text, category: q.category, difficulty: q.difficulty,
+    index, text: localizeQuestion(q.text, lang), category: q.category, difficulty: q.difficulty,
     remainingMs: Math.max(0, servedAt + DURATION_MS - now), durationMs: DURATION_MS,
   };
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { holderBadges, settleAwards, trophiesOf } from "./awards";
 import { syncAfterPlay } from "./economy";
+import { localizeQuestion, requestLang } from "./question-i18n";
 import { kitAllowed } from "./shop";
 import { lookFrom } from "@/lib/store-items";
 import {
@@ -218,6 +219,7 @@ function timeoutRecord(at: number) {
 
 /** Serve the current question, starting its server-side clock. Abandoned questions expire. */
 export async function nextQuestion(playerId: string): Promise<ServedQuestion | { done: true }> {
+  const lang = await requestLang();
   await ensurePlayer(playerId);
   const date = await activeGameDate(playerId);
   await loadChallenges([date]);
@@ -246,7 +248,7 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
       if (pending) {
         const q = qs[i];
         return {
-          index: i, text: q.text, category: q.category, difficulty: q.difficulty, remainingMs: 0, durationMs: DURATION_MS,
+          index: i, text: localizeQuestion(q.text, lang), category: q.category, difficulty: q.difficulty, remainingMs: 0, durationMs: DURATION_MS,
           pending: suggestionOf(i, pending),
         };
       }
@@ -257,7 +259,7 @@ export async function nextQuestion(playerId: string): Promise<ServedQuestion | {
       if (!served) play.servedAt[i] = now;
       const q = qs[i];
       return {
-        index: i, text: q.text, category: q.category, difficulty: q.difficulty,
+        index: i, text: localizeQuestion(q.text, lang), category: q.category, difficulty: q.difficulty,
         remainingMs: Math.max(0, play.servedAt[i]! + DURATION_MS - now), durationMs: DURATION_MS,
       };
     }
@@ -361,6 +363,7 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
 // ---------------- Results ----------------
 
 export async function results(playerId: string, date: string): Promise<ResultsPayload> {
+  const lang = await requestLang();
   await rescoreWithFixedTiers();
   const player = await ensurePlayer(playerId);
   const today = dateKey();
@@ -382,7 +385,7 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
       const crowd = crowdFor(i, all);
       const a = mine?.answers[i] ?? null;
       return {
-        index: i, text: q.text, category: q.category, difficulty: q.difficulty,
+        index: i, text: localizeQuestion(q.text, lang), category: q.category, difficulty: q.difficulty,
         submitted: a ? a.raw : null, matched: a?.display ?? null, correct: !!a?.key, timedOut: !!a?.timedOut,
         rarity: scored[i]?.rarity ?? null, points: scored[i]?.points ?? 0,
         realValidCount: crowd.realTotal,
