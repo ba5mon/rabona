@@ -24,8 +24,8 @@ export default function HowToPlay() {
         {STEPS.map((s) => (
           <div key={s.n} className="card p-6">
             <p className="scoreboard text-sm text-pitch">{s.n}</p>
-            <h2 className="pixel mt-1 text-xs uppercase leading-relaxed text-gold">{s.t}</h2>
-            <p className="mt-2 text-muted">{s.d}</p>
+            <h2 className="pixel mt-1 text-xs uppercase leading-relaxed text-gold"><T>{s.t}</T></h2>
+            <p className="mt-2 text-muted"><T>{s.d}</T></p>
           </div>
         ))}
       </section>
@@ -44,7 +44,7 @@ export default function HowToPlay() {
               {RARITY_TIERS.map((t) => (
                 <tr key={t.id}>
                   <td className="py-3"><RarityChip rarity={t.id} /></td>
-                  <td className="text-muted">{t.blurb}</td>
+                  <td className="text-muted"><T>{t.blurb}</T></td>
                   <td className="scoreboard text-right text-xl font-bold" style={{ color: t.color }}>{t.points}</td>
                 </tr>
               ))}

@@ -159,7 +159,7 @@ function Results() {
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {breakdown.map((b) => (
-              <span key={b.id} className={b.n ? "" : "text-dim"}><span className="inline-block size-2 rounded-full mr-1.5" style={{ background: b.color }} />{b.label} <span className="scoreboard">{b.n}</span></span>
+              <span key={b.id} className={b.n ? "" : "text-dim"}><span className="inline-block size-2 rounded-full mr-1.5" style={{ background: b.color }} /><T>{b.label}</T> <span className="scoreboard">{b.n}</span></span>
             ))}
           </div>
         </section>

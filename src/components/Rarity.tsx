@@ -16,7 +16,7 @@ export function RarityChip({ rarity, small = false }: { rarity: RarityId | null;
       style={{ color: t.color, borderColor: `${t.color}55`, background: `${t.color}12` }}
     >
       <span className="inline-block size-1.5 rounded-full" style={{ background: t.color }} />
-      {t.label}
+      <T>{t.label}</T>
     </span>
   );
 }

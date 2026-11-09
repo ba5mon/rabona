@@ -250,7 +250,7 @@ export default function ProfilePage() {
           <ul className="mt-3 space-y-2">
             {[...RARITY_TIERS].reverse().map((t) => (
               <li key={t.id} className="grid grid-cols-[8rem_1fr_2.5rem] items-center gap-3 text-sm">
-                <span style={{ color: t.color }} className="font-semibold">{t.label}</span>
+                <span style={{ color: t.color }} className="font-semibold"><T>{t.label}</T></span>
                 <span className="h-2 rounded-full bg-white/5"><span className="block h-2 rounded-full" style={{ width: `${totalAnswers ? (s.rarityCounts[t.id] / totalAnswers) * 100 : 0}%`, background: t.color }} /></span>
                 <span className="scoreboard text-right">{s.rarityCounts[t.id]}</span>
               </li>

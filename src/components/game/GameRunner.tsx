@@ -490,7 +490,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
             <>
               <Confetti count={CONFETTI[r.rarity]} colors={[tier.color, "#fff6e3", "#7cf03d"]} />
               <div className="mx-auto inline-block border-4 border-edge px-5 py-3 anim-pop sheen" style={{ background: tier.color }}>
-                <p className="pixel whitespace-nowrap text-sm uppercase text-edge sm:text-base">{tier.label}</p>
+                <p className="pixel whitespace-nowrap text-sm uppercase text-edge sm:text-base"><T>{tier.label}</T></p>
               </div>
               <p className="scoreboard mt-2 text-6xl leading-none" style={{ color: tier.color }}>+<CountUp to={r.points} /></p>
               <p className="pixel mt-2 text-[9px] uppercase text-chalk">{FINISH_TEXT[r.rarity]}</p>

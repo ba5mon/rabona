@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/T";
 import { useEffect, useState } from "react";
 import { RARITY_TIERS, type RarityId } from "@/lib/shared";
 import { sfx } from "@/lib/sfx";
@@ -28,7 +29,7 @@ export function RarityReel({ result, duration }: { result: RarityId; duration: n
       }}>
         {rows.map((t, i) => (
           <div key={i} className="pixel grid place-items-center text-sm uppercase" style={{ height: ROW, color: t.color }}>
-            {t.label}
+            <T>{t.label}</T>
           </div>
         ))}
       </div>

@@ -64,10 +64,10 @@ export default function Home() {
   const d = daily.data;
 
   const cta = !d ? null : d.status === "completed"
-    ? { href: "/results", label: "Match report" }
+    ? { href: "/results", label: "Match report", vars: undefined }
     : d.status === "in_progress"
-      ? { href: "/play", label: `Continue ${d.answeredCount}/7` }
-      : { href: "/play", label: "Press start" };
+      ? { href: "/play", label: "Continue {n}/7", vars: { n: d.answeredCount } }
+      : { href: "/play", label: "Press start", vars: undefined };
 
   return (
     <div className="space-y-12">
@@ -95,7 +95,7 @@ export default function Home() {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             {cta ? (
               <Link href={cta.href} className="btn-primary !text-sm">
-                <span className="blink">▶</span> {cta.label}
+                <span className="blink">▶</span> <T vars={cta.vars}>{cta.label}</T>
               </Link>
             ) : <span className="btn-primary opacity-60"><T>{"Loading"}</T></span>}
             <Link href="/how-to-play" className="btn-ghost"><T>{"How to play"}</T></Link>
@@ -167,7 +167,7 @@ export default function Home() {
               <li key={t.id} className="flex items-center gap-3 border-4 border-edge bg-[#0b0822] px-3 py-2">
                 <span className="size-4 shrink-0 border-2 border-edge" style={{ background: t.color }} />
                 <span className="flex-1">
-                  <span className="pixel text-[10px] uppercase" style={{ color: t.color }}>{t.label}</span>
+                  <span className="pixel text-[10px] uppercase" style={{ color: t.color }}><T>{t.label}</T></span>
                   <span className="block text-sm text-dim">{FINISH[t.id]}</span>
                 </span>
                 <span className="scoreboard text-3xl" style={{ color: t.color }}>{t.points}</span>
