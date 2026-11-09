@@ -44,7 +44,13 @@ export function shirtPixels(avatar: string): (string | null)[][] {
       if (a.pattern === "hoops") alt = y % 4 === 1;
       if (a.pattern === "sash") alt = Math.abs(x - y + 1) <= 1;
       if (a.pattern === "halves") alt = x >= 8;
-      return alt && (body || a.pattern === "halves" || a.pattern === "hoops") ? secondary : primary;
+      if (a.pattern === "checks") alt = (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 1;
+      if (a.pattern === "pinstripe") alt = x % 2 === 1 && y >= 3;
+      if (a.pattern === "chevron") alt = y === 7 + Math.abs(x - 7.5) - 0.5 || y === 8 + Math.abs(x - 7.5) - 0.5;
+      if (a.pattern === "quarters") alt = (x >= 8) !== (y >= 10);
+      if (a.pattern === "camo") alt = ((x * 7 + y * 13) % 11 < 4) || ((x * 5 + y * 3) % 9 === 0);
+      const everywhere = a.pattern === "halves" || a.pattern === "hoops" || a.pattern === "checks" || a.pattern === "quarters" || a.pattern === "camo";
+      return alt && (body || everywhere) ? secondary : primary;
     }),
   );
   // Squad number on the chest.

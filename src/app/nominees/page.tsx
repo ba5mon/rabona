@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { KitAvatar } from "@/components/KitAvatar";
+import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
+import type { Look } from "@/lib/store-items";
 import { LiveCountdown } from "@/components/Countdown";
 import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge";
 import { VipBadge } from "@/components/VipBadge";
@@ -10,7 +11,7 @@ import type { AwardKind } from "@/lib/shared";
 
 interface Row {
   rank: number; playerId: string; name: string; avatar: string; vip: boolean; isYou: boolean;
-  points: number; daily: number; keepy: number; games: number; holds: AwardKind[];
+  points: number; daily: number; keepy: number; games: number; holds: AwardKind[]; look?: Look;
 }
 interface Payload {
   kind: AwardKind; key: string; from: string; to: string; decidesIn: number; keepyCounts: boolean;
@@ -112,10 +113,10 @@ function NomineeRow({ r }: { r: Row }) {
     <li className={`grid grid-cols-[3rem_1fr_5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
       <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : r.isYou ? "text-pitch" : "text-dim"}`}>#{r.rank}</span>
       <span className="flex min-w-0 items-center gap-3">
-        <KitAvatar avatar={r.avatar} size={34} />
+        <PlayerAvatar avatar={r.avatar} look={r.look} size={34} />
         <span className="min-w-0">
           <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+            <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}><PlayerName name={r.name} look={r.look} />{r.isYou && " (you)"}</span>
             <TrophyBadges holds={r.holds} />
             {r.vip && <VipBadge />}
           </span>

@@ -1,3 +1,4 @@
+import type { Look } from "./store-items";
 // Client-safe shared types and constants. Nothing in here reveals answers.
 
 export type Category =
@@ -54,9 +55,13 @@ export const GAME_NAME = "RABONA";
 
 export interface Avatar {
   color: number; // index into KIT_COLORS
-  pattern: "plain" | "stripes" | "hoops" | "sash" | "halves";
+  pattern: Pattern;
   number: number;
 }
+
+/** The first FREE_PATTERNS patterns and FREE_COLORS colourways are free; the rest are bought in the store. */
+export type Pattern = "plain" | "stripes" | "hoops" | "sash" | "halves" | "checks" | "pinstripe" | "chevron" | "quarters" | "camo";
+export const FREE_COLORS = 12;
 
 export const KIT_COLORS: [string, string][] = [
   ["#16a34a", "#ffffff"],
@@ -71,9 +76,17 @@ export const KIT_COLORS: [string, string][] = [
   ["#7f1d1d", "#38bdf8"],
   ["#0f766e", "#fde68a"],
   ["#db2777", "#111827"],
+  // Store colourways (index ≥ FREE_COLORS).
+  ["#111111", "#d4a017"], // black & gold
+  ["#39ff14", "#0b0b0b"], // neon
+  ["#e5e4e2", "#1e3a8a"], // platinum
+  ["#5b21b6", "#22d3ee"], // galaxy
+  ["#b91c1c", "#fbbf24"], // fire
+  ["#14532d", "#f5f5dc"], // vintage
 ];
 
-export const PATTERNS: Avatar["pattern"][] = ["plain", "stripes", "hoops", "sash", "halves"];
+export const PATTERNS: Pattern[] = ["plain", "stripes", "hoops", "sash", "halves", "checks", "pinstripe", "chevron", "quarters", "camo"];
+export const FREE_PATTERNS = 5;
 
 export function encodeAvatar(a: Avatar): string {
   return `${a.color}-${a.pattern}-${a.number}`;
@@ -129,6 +142,7 @@ export interface PublicPlayer {
   avatar: string;
   friendCode: string;
   vip: boolean; // active RABONA Unlimited subscriber
+  look?: Look;
 }
 
 export type AwardKind = "week" | "month" | "year";
@@ -226,6 +240,8 @@ export interface LeaderboardRow {
   vip: boolean; // active RABONA Unlimited subscriber
   /** Awards this player currently holds (Player of the Week / Month / Year): a badge by their name. */
   holds?: AwardKind[];
+  /** Store look: background, frame, name colour, flair. */
+  look?: Look;
 }
 
 export interface ProfilePayload {

@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { KitAvatar } from "@/components/KitAvatar";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { signOut } from "next-auth/react";
 import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
-import { FOUNDER, KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
+import { FOUNDER, FREE_COLORS, FREE_PATTERNS, KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge";
 import { Reminders } from "@/components/Reminders";
@@ -115,6 +116,7 @@ function AccountPanel() {
 
 export default function ProfilePage() {
   const { data, error, loading, reload } = useApi<ProfilePayload>("/api/profile");
+  const owned = useApi<{ owned: string[]; coins: number }>("/api/store").data; // store patterns and colourways you've bought
   const { data: account } = useAccount();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<Avatar>(decodeAvatar(null));
@@ -176,7 +178,7 @@ export default function ProfilePage() {
       <section className="card p-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           <div className="grid size-28 shrink-0 place-items-center rounded-3xl border border-line bg-black/30">
-            <KitAvatar avatar={encodeAvatar(avatar)} size={96} />
+            <PlayerAvatar avatar={encodeAvatar(avatar)} look={data.player.look} size={88} />
           </div>
           <div className="flex-1 space-y-3">
             <label className="block">
@@ -191,17 +193,26 @@ export default function ProfilePage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[.18em] text-muted">Kit colours</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {KIT_COLORS.map(([p, s2], i) => (
-                <button key={i} aria-label={`Kit colour ${i + 1}`} onClick={() => setAvatar({ ...avatar, color: i })}
-                  className={`size-8 rounded-full border-2 ${avatar.color === i ? "border-pitch" : "border-transparent"}`}
-                  style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }} />
-              ))}
+              {KIT_COLORS.map(([p, s2], i) => {
+                const locked = i >= FREE_COLORS && !owned?.owned.includes(`color:${i}`);
+                return locked ? (
+                  <Link key={i} href="/store" title="In the store" aria-label={`Kit colour ${i + 1}, in the store`}
+                    className="relative size-8 rounded-full border-2 border-transparent opacity-50"
+                    style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }}><span className="absolute -right-1 -top-1 text-[10px]">🔒</span></Link>
+                ) : (
+                  <button key={i} aria-label={`Kit colour ${i + 1}`} onClick={() => setAvatar({ ...avatar, color: i })}
+                    className={`size-8 rounded-full border-2 ${avatar.color === i ? "border-pitch" : "border-transparent"}`}
+                    style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }} />
+                );
+              })}
             </div>
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[.18em] text-muted">Pattern</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {PATTERNS.map((p) => (
+              {PATTERNS.map((p, i) => i >= FREE_PATTERNS && !owned?.owned.includes(`pattern:${p}`) ? (
+                <Link key={p} href="/store" title="In the store" className="rounded-full border border-line px-3 py-1 text-sm capitalize text-dim">🔒 {p}</Link>
+              ) : (
                 <button key={p} onClick={() => setAvatar({ ...avatar, pattern: p })}
                   className={`rounded-full border px-3 py-1 text-sm capitalize ${avatar.pattern === p ? "border-pitch text-pitch" : "border-line-strong text-muted"}`}>{p}</button>
               ))}
@@ -215,6 +226,7 @@ export default function ProfilePage() {
         </div>
         <div className="mt-6 flex items-center gap-4">
           <button className="btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save profile"}</button>
+          <Link href="/store" className="btn-ghost">🛍️ Store{owned ? ` · ${owned.coins.toLocaleString("en-US")} coins` : ""}</Link>
           {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
         </div>
       </section>

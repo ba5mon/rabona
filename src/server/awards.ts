@@ -4,6 +4,7 @@ import { addDays, dateKey } from "./daily";
 import { hasUnlimited } from "./access";
 import { completedPlays, ensurePlayer, totalFor } from "./service";
 import { mutate, read, type AwardKind, type AwardRec } from "./store";
+import { lookFrom, type Look } from "@/lib/store-items";
 
 /**
  * Nominees and trophies, like a football league's awards: Player of the Week (Monday to Sunday), Player of the
@@ -141,7 +142,7 @@ export function trophiesOf(db: Db, playerId: string): AwardRec[] {
 
 export interface NomineeRow {
   rank: number; playerId: string; name: string; avatar: string; vip: boolean; isYou: boolean;
-  points: number; daily: number; keepy: number; games: number; holds: AwardKind[];
+  points: number; daily: number; keepy: number; games: number; holds: AwardKind[]; look: Look;
 }
 
 type Cached = { at: number; rows: Omit<NomineeRow, "isYou">[] };
@@ -164,7 +165,7 @@ export async function nominees(playerId: string, kindIn: unknown) {
       return list.map(([id, t], i) => {
         const p = db.players[id];
         const rank = i > 0 && list[i - 1][1].points === t.points ? -1 : i + 1;
-        return { rank, playerId: id, name: p.name, avatar: p.avatar, vip: hasUnlimited(p), ...t, holds: badges.get(id) ?? [] };
+        return { rank, playerId: id, name: p.name, avatar: p.avatar, vip: hasUnlimited(p), ...t, holds: badges.get(id) ?? [], look: lookFrom(p.equipped) };
       });
     });
     for (let i = 0; i < rows.length; i++) if (rows[i].rank === -1) rows[i].rank = rows[i - 1].rank;

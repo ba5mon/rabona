@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { KitAvatar } from "@/components/KitAvatar";
+import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
 import { useApi } from "@/lib/api";
 import { useArcadeAccess } from "@/lib/arcade";
 import type { LeaderboardRow } from "@/lib/shared";
@@ -99,10 +99,10 @@ function Row({ r }: { r: LeaderboardRow }) {
         {ordinal(r.rank)}
       </span>
       <span className="flex min-w-0 items-center gap-3">
-        <KitAvatar avatar={r.avatar} size={34} />
+        <PlayerAvatar avatar={r.avatar} look={r.look} size={34} />
         <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span className={`min-w-0 max-w-full truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}><PlayerName name={r.name} look={r.look} />{r.isYou && " (you)"}</span>
             <TrophyBadges holds={r.holds} />
             {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
           </span>

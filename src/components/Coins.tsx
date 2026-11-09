@@ -12,9 +12,9 @@ export function CoinIcon({ size = 14 }: { size?: number }) {
 }
 
 /** "🪙 1,250" with the pixel coin. `plus` shows it as a reward ("+50"). */
-export function CoinCount({ coins, big = false, plus = false }: { coins: number; big?: boolean; plus?: boolean }) {
+export function CoinCount({ coins, big = false, plus = false, className = "text-gold" }: { coins: number; big?: boolean; plus?: boolean; className?: string }) {
   return (
-    <span className={`scoreboard inline-flex shrink-0 items-center gap-1.5 leading-none text-gold ${big ? "text-3xl" : "text-sm"}`}>
+    <span className={`scoreboard inline-flex shrink-0 items-center gap-1.5 leading-none ${className} ${big ? "text-3xl" : "text-sm"}`}>
       <CoinIcon size={big ? 22 : 12} />{plus ? "+" : ""}{coins.toLocaleString("en-US")}
     </span>
   );

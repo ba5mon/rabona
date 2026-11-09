@@ -1,8 +1,10 @@
 import "server-only";
 import { holderBadges, settleAwards, trophiesOf } from "./awards";
 import { syncAfterPlay } from "./economy";
+import { kitAllowed } from "./shop";
+import { lookFrom } from "@/lib/store-items";
 import {
-  KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
+  FREE_COLORS, FREE_PATTERNS, PATTERNS, QUESTION_SECONDS, decodeAvatar, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
   type AnswerReveal, type AnswerSuggestion, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
   type QuestionResult, type RarityId, type ResultsPayload, type ServedQuestion,
 } from "@/lib/shared";
@@ -45,8 +47,8 @@ export async function ensurePlayer(id: string): Promise<PlayerRec> {
       id,
       name: `Fan ${id.replace(/-/g, "").slice(0, 4).toUpperCase()}`,
       avatar: encodeAvatar({
-        color: Math.floor(Math.random() * KIT_COLORS.length),
-        pattern: PATTERNS[Math.floor(Math.random() * PATTERNS.length)],
+        color: Math.floor(Math.random() * FREE_COLORS),
+        pattern: PATTERNS[Math.floor(Math.random() * FREE_PATTERNS)],
         number: 1 + Math.floor(Math.random() * 23),
       }),
       friendCode: newFriendCode(codes),
@@ -58,7 +60,7 @@ export async function ensurePlayer(id: string): Promise<PlayerRec> {
   });
 }
 
-const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode, vip: hasUnlimited(p) });
+const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p.avatar, friendCode: p.friendCode, vip: hasUnlimited(p), look: lookFrom(p.equipped) });
 
 // ---------------- Scoring helpers ----------------
 
@@ -479,7 +481,7 @@ export async function leaderboard(
       return {
         rank: ranks[i], playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
         streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: hasUnlimited(p),
-        holds: badges.get(id) ?? [],
+        holds: badges.get(id) ?? [], look: lookFrom(p.equipped),
       };
     };
     const rows = ranked.slice(0, BOARD_ROWS).map((_, i) => row(i));
@@ -559,7 +561,10 @@ export async function updateProfile(playerId: string, name: unknown, avatar: unk
       p.name = n;
       p.nameChosen = true;
     }
-    if (typeof avatar === "string" && /^\d{1,2}-(plain|stripes|hoops|sash|halves)-\d{1,2}$/.test(avatar) && avatar !== p.avatar) { p.avatar = avatar; p.kitChanged = true; }
+    if (typeof avatar === "string" && /^\d{1,2}-[a-z]+-\d{1,2}$/.test(avatar) && avatar === encodeAvatar(decodeAvatar(avatar)) && avatar !== p.avatar) {
+      if (!kitAllowed(p, avatar)) throw new GameError(403, "That kit design is in the store: buy it first.");
+      p.avatar = avatar; p.kitChanged = true;
+    }
     return pub(p);
   });
 }
