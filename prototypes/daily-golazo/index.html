@@ -1,0 +1,599 @@
+<title>RABONA Solo Run</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* RABONA's own look (src/app/globals.css on playrabona.app): night-stadium background, notched pixel cards, Press Start 2P
+   numbers and buttons, Pixelify Sans text, CRT scanlines. While playing, the game is one screen that fits above the
+   phone keyboard; after the run the page scrolls with the recap. */
+:root {
+  --bg: #120e2e; --bg-2: #1a1540; --card: #211a50; --card-2: #2a2263; --line: rgba(190, 180, 255, 0.16); --line-strong: #4a3f9e;
+  --edge: #07051a; --chalk: #fff6e3; --muted: #b8b0e8; --dim: #8279c4; --pitch: #7cf03d; --pitch-deep: #2f9e2a;
+  --danger: #ff4d6d; --gold: #ffd23f; --cyan: #3ee6ff; --pink: #ff5fa2;
+  --press: "Press Start 2P", "Courier New", monospace; --pixel: "Pixelify Sans", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; border-radius: 0 !important }
+[hidden] { display: none !important }
+html { background: var(--bg) }
+body { background: var(--bg); color: var(--chalk); font-family: var(--pixel); font-size: 17px; line-height: 1.35; position: relative; min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 28px; }
+.stadium-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(rgba(255,246,227,.55) 1px, transparent 1.5px) 0 0 / 46px 46px,
+    radial-gradient(rgba(62,230,255,.35) 1px, transparent 1.5px) 23px 17px / 61px 61px,
+    radial-gradient(70rem 26rem at 50% 115%, rgba(124,240,61,.22), transparent 70%),
+    radial-gradient(50rem 30rem at 12% -10%, rgba(255,95,162,.18), transparent 65%),
+    radial-gradient(50rem 30rem at 90% -10%, rgba(62,230,255,.16), transparent 65%),
+    linear-gradient(180deg, #0d0a24, #1a1145 60%, #120e2e); }
+.crt { position: fixed; inset: 0; z-index: 70; pointer-events: none; background-image: linear-gradient(180deg, rgba(0,0,0,0.13) 0 1px, transparent 1px); background-size: 100% 3px }
+.notch { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)) }
+.card { background: var(--card); border: 4px solid var(--edge);
+  box-shadow: inset 4px 4px 0 rgba(255,255,255,.07), inset -4px -4px 0 rgba(0,0,0,.28), inset 0 0 0 7px var(--card), inset 0 0 0 8px rgba(190,180,255,.12) }
+.press { font-family: var(--press); letter-spacing: 0; text-transform: uppercase }
+.chip { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--press); font-size: 9px; line-height: 1.4; text-transform: uppercase; padding: .4rem .55rem; border: 3px solid var(--edge); background: var(--card-2); color: var(--muted) }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; font-family: var(--press); font-size: 11px; line-height: 1.4; text-transform: uppercase; padding: .85rem 1rem; border: 4px solid var(--edge); cursor: pointer; user-select: none; transition: transform .06s steps(1), filter .1s;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)) }
+.btn-primary { background: var(--pitch); color: #0b2a06; box-shadow: inset 3px 3px 0 rgba(255,255,255,.45), inset -3px -5px 0 rgba(0,0,0,.28) }
+.btn-primary:active { transform: translateY(3px); box-shadow: inset 3px 3px 0 rgba(0,0,0,.2) }
+.btn-primary:disabled { filter: grayscale(.7) brightness(.8); cursor: not-allowed; transform: none }
+.btn-ghost { background: var(--card-2); color: var(--chalk); box-shadow: inset 3px 3px 0 rgba(255,255,255,.1), inset -3px -4px 0 rgba(0,0,0,.3) }
+.btn-ghost:active { transform: translateY(3px) }
+.input-pitch { width: 100%; min-width: 0; background: #0b0822; border: 4px solid var(--edge); color: var(--chalk); outline: none; padding: .6rem .8rem; font-family: var(--pixel); font-size: 1.2rem; caret-color: var(--pitch);
+  box-shadow: inset 4px 4px 0 rgba(0,0,0,.5), inset -2px -2px 0 rgba(255,255,255,.06) }
+.input-pitch:focus { border-color: var(--pitch) }
+.input-pitch::placeholder { color: var(--dim) }
+.input-pitch[readonly] { color: var(--dim) }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
+
+.app, .end { max-width: 440px; margin: 0 auto }
+.app { display: flex; flex-direction: column; gap: 8px }
+body.playing { overflow: hidden }
+body.playing .app { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100vh); margin: 0 auto; max-width: 472px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)) }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none }
+.brand { display: flex; align-items: center; gap: 8px }
+.brand b { font-family: var(--press); font-size: 15px; color: var(--pitch); text-shadow: 3px 3px 0 var(--edge); font-weight: 400 }
+.tools { display: flex; gap: 4px }
+.tools .chip { cursor: pointer; padding: .35rem .45rem }
+.tools .chip[aria-pressed="true"].run { background: var(--gold); color: var(--edge) }
+.hud { display: flex; align-items: center; gap: 8px; flex: none }
+.hud .num { font-family: var(--press); font-size: 13px; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 var(--edge) }
+.hud .t .num { color: var(--cyan) }
+.hud small { display: block; font-family: var(--press); font-size: 7px; color: var(--dim); margin-bottom: 3px }
+.pips { display: flex; gap: 3px; flex: 1; align-items: center }
+.pip { flex: 1; height: 10px; background: #0b0822; border: 3px solid var(--edge) }
+.pip.beat { background: var(--pitch) } .pip.lost { background: var(--danger) } .pip.now { background: var(--card-2); animation: blink 1s steps(1) infinite }
+.goalpip { font-family: var(--press); font-size: 7px; padding: 2px 3px; border: 3px solid var(--edge); background: #0b0822; color: var(--dim) }
+.goalpip.scored { background: var(--gold); color: var(--edge) }
+.stage { position: relative; border: 4px solid var(--edge); background: #07051a; overflow: hidden; height: 42vh; height: 42svh }
+body.playing .stage { flex: 1 1 auto; height: auto; min-height: 110px; max-height: 108vw }
+canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated }
+.callout { position: absolute; left: 0; right: 0; top: 10%; text-align: center; pointer-events: none; opacity: 0; font-family: var(--press); text-transform: uppercase; white-space: nowrap; font-size: clamp(20px, 8vw, 32px);
+  text-shadow: 3px 3px 0 var(--edge), -2px -2px 0 var(--edge), 2px -2px 0 var(--edge), -2px 2px 0 var(--edge) }
+.callout.go { animation: callout 1.4s steps(16) both }
+.callout.good { color: var(--pitch) } .callout.bad { color: var(--danger) } .callout.goal { color: var(--gold); font-size: clamp(30px, 12vw, 48px) }
+@keyframes callout { 0% { transform: scale(0.2); opacity: 0 } 15% { transform: scale(1.25); opacity: 1 } 25% { transform: scale(1) } 80% { opacity: 1 } 100% { transform: translateY(-10px); opacity: 0 } }
+@keyframes blink { 50% { opacity: 0 } }
+.play { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: none }
+.eyebrow { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.eyebrow .who { font-family: var(--press); font-size: 9px; color: var(--gold) }
+.q { font-size: 19px; font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.25 }
+.timer { height: 8px; background: #0b0822; border: 3px solid var(--edge) }
+.timer i { display: block; height: 100%; width: 100%; background: var(--cyan) }
+.timer.low i { background: var(--danger); animation: blink .5s steps(1) infinite }
+form { display: flex; gap: 6px }
+.verdict { font-size: 15px; color: var(--muted); min-height: 1.35em }
+.verdict b { color: var(--chalk) }
+.pop { font-family: var(--press); font-size: 11px; color: var(--pitch) }
+.end { margin-top: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px }
+.end h2 { font-family: var(--press); font-weight: 400; font-size: 16px; line-height: 1.5; margin: 0; text-shadow: 3px 3px 0 var(--edge) }
+.end h2.win { color: var(--gold) } .end h2.lose { color: var(--danger) }
+.total { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center }
+.total div { background: #0b0822; border: 3px solid var(--edge); padding: 8px 4px; font-family: var(--press); font-size: 7px; color: var(--dim) }
+.total b { display: block; font-weight: 400; font-size: 15px; color: var(--gold); margin-top: 6px; font-variant-numeric: tabular-nums }
+.total div:nth-child(2) b { color: var(--pitch) } .total div:nth-child(3) b { color: var(--cyan) }
+.recap { display: grid; gap: 8px; font-size: 15px }
+.recap div { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start }
+.recap .mark { font-family: var(--press); font-size: 11px; padding-top: 3px }
+.recap .ok { color: var(--pitch) } .recap .no { color: var(--danger) } .recap .skip { color: var(--dim) }
+.recap em { color: var(--muted); font-style: normal }
+.recap .pts { font-family: var(--press); font-size: 8px; color: var(--gold); white-space: nowrap }
+.share { font-family: var(--press); font-size: 10px; line-height: 1.8; background: #0b0822; border: 3px dashed var(--line-strong); padding: 10px; white-space: pre-wrap; user-select: all }
+.rules { font-size: 14px; color: var(--muted); margin: 0 }
+.row { display: flex; gap: 8px } .row .btn { flex: 1 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
+</style>
+
+<div class="stadium-bg" aria-hidden="true"></div>
+<div class="crt" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <header>
+    <div class="brand"><b>RABONA</b><span class="chip">SOLO RUN</span></div>
+    <div class="tools" role="group" aria-label="Pick a run">
+      <button type="button" class="chip run" data-run="0" aria-pressed="true">#1</button>
+      <button type="button" class="chip run" data-run="1" aria-pressed="false">#2</button>
+      <button type="button" class="chip run" data-run="2" aria-pressed="false">#3</button>
+      <button type="button" class="chip" id="sound" aria-pressed="true" aria-label="Sound">♪</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <span><small>SCORE</small><span class="num" id="score">0</span></span>
+    <div class="pips" id="pips" aria-label="Defenders beaten"></div>
+    <span class="t"><small>TIME</small><span class="num" id="clock">0.0s</span></span>
+  </div>
+
+  <div class="stage notch">
+    <canvas id="pitch" aria-label="The pitch from behind your player: five defenders and the keeper between you and the goal"></canvas>
+    <div class="callout" id="flash" aria-live="polite"></div>
+  </div>
+
+  <section class="card notch play" id="play">
+    <div class="eyebrow"><span class="who" id="who">DEFENDER 1 OF 5</span><span class="chip" id="topic">WORLD CUP</span></div>
+    <p class="q" id="q">Which country won the 2010 World Cup?</p>
+    <div class="timer" id="timer"><i id="bar"></i></div>
+    <form id="form" autocomplete="off">
+      <input class="input-pitch" id="answer" name="answer" placeholder="One answer. Make it count." aria-label="Your answer" enterkeyhint="go" autocapitalize="words" spellcheck="false">
+      <button class="btn btn-primary" type="submit" id="go">GO</button>
+    </form>
+    <div class="verdict" id="verdict"></div>
+  </section>
+</div>
+
+<section class="card notch end" id="end" hidden>
+  <h2 id="endTitle">GOAL!</h2>
+  <div class="total" id="total"></div>
+  <div class="recap" id="recap"></div>
+  <div class="share" id="share"></div>
+  <div class="row"><button class="btn btn-primary" type="button" id="copy">COPY RESULT</button></div>
+  <div class="row">
+    <button class="btn btn-ghost" type="button" id="again">PLAY AGAIN</button>
+    <button class="btn btn-ghost" type="button" id="next">NEXT RUN</button>
+  </div>
+  <p class="rules">5 questions, one right answer each, 20 seconds a question. Right and you dribble past, wrong and you're tackled. Each defender is 100 points plus up to 100 for speed; the goal is worth 250 more.</p>
+</section>
+
+<script>
+// ---------- the runs: five questions each, one right answer, easiest at the halfway line, hardest at the box ----------
+const RUNS = [
+  [
+    { topic: "WORLD CUP", q: "Which country won the 2010 World Cup?", a: "Spain", alt: ["espana"] },
+    { topic: "PREMIER LEAGUE", q: "Which club won the 2015–16 Premier League as 5000–1 outsiders?", a: "Leicester City", alt: ["leicester", "lcfc", "the foxes"] },
+    { topic: "WORLD CUP", q: "Who scored the winning goal in the 2010 World Cup final?", a: "Andrés Iniesta", alt: ["iniesta", "andres iniesta"] },
+    { topic: "CHAMPIONS LEAGUE", q: "Which club won the 2004 Champions League under José Mourinho?", a: "Porto", alt: ["fc porto"] },
+    { topic: "EUROS", q: "Who scored the winning goal in the Euro 2016 final?", a: "Éder", alt: ["eder", "ederzito"] },
+  ],
+  [
+    { topic: "CLUBS", q: "Which club is nicknamed \"The Old Lady\"?", a: "Juventus", alt: ["juve", "la vecchia signora"] },
+    { topic: "PREMIER LEAGUE", q: "Who managed Arsenal's unbeaten 2003–04 \"Invincibles\"?", a: "Arsène Wenger", alt: ["wenger", "arsene wenger", "arsene"] },
+    { topic: "EUROS", q: "Which country won Euro 2004?", a: "Greece", alt: ["hellas"] },
+    { topic: "WORLD CUP", q: "Who scored the winning goal in the 2014 World Cup final?", a: "Mario Götze", alt: ["gotze", "goetze", "mario gotze", "mario goetze"] },
+    { topic: "BALLON D'OR", q: "Who is the only goalkeeper to win the Ballon d'Or?", a: "Lev Yashin", alt: ["yashin", "lev jashin", "jashin"] },
+  ],
+  [
+    { topic: "WORLD CUP", q: "Which country won the first World Cup, in 1930?", a: "Uruguay", alt: [] },
+    { topic: "PREMIER LEAGUE", q: "Who is the Premier League's all-time top scorer?", a: "Alan Shearer", alt: ["shearer"] },
+    { topic: "CHAMPIONS LEAGUE", q: "Who scored Man United's winner in the 1999 Champions League final?", a: "Ole Gunnar Solskjær", alt: ["solskjaer", "solskjer", "ole gunnar solskjaer", "ole"] },
+    { topic: "BALLON D'OR", q: "Who won the 2018 Ballon d'Or, ending ten years of Messi and Ronaldo?", a: "Luka Modrić", alt: ["modric", "luka modric"] },
+    { topic: "EUROS", q: "Whose chipped penalty won the Euro 1976 final shootout for Czechoslovakia?", a: "Antonín Panenka", alt: ["panenka", "antonin panenka"] },
+  ],
+];
+const SECONDS = 20;
+// Scoring: 100 per defender beaten, plus a speed bonus of up to 100 (all of it for an instant answer, none at 20 s),
+// plus 250 for the goal. A perfect run is worth at most 1,250.
+const BEAT = 100, SPEED = 100, GOAL = 250;
+const speedBonus = (secs) => Math.round(SPEED * Math.max(0, SECONDS - secs) / SECONDS);
+
+
+// ---------- answer matching: accents, case and punctuation don't matter; one or two typos are forgiven ----------
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ø/gi, "o").replace(/æ/gi, "ae").toLowerCase()
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\b(fc|cf|the)\b/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function isRight(item, typed) {
+  const t = norm(typed); if (!t) return false;
+  const keys = [item.a, ...item.alt].map(norm);
+  return keys.some((k) => k === t || (k.length >= 5 && lev(k, t) <= (k.length >= 9 ? 2 : 1)));
+}
+
+// ---------- sound: tiny square-wave blips, only after the first tap ----------
+let ac = null, soundOn = true;
+function beep(freq, dur = 0.08, type = "square", vol = 0.05, when = 0) {
+  if (!soundOn) return;
+  try {
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch { /* no audio */ }
+}
+
+const sfx = {
+  beat: () => { beep(660, .07); beep(880, .09, "square", .05, .07); },
+  tackle: () => { beep(160, .25, "sawtooth", .06); beep(110, .3, "square", .04, .08); },
+  goal: () => { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, "square", .05, i * .11)); },
+  tick: () => beep(1200, .03, "square", .02),
+};
+
+
+// ---------- the world, in metres: x across, z toward the goal (negative), y up. Halfway line z = 0, goal line z = -52.5 ----------
+const GOAL_Z = -52.5, POST_X = 3.66, BAR_Y = 2.44, BOARD_Z = -56.5, STAND_Z = -60;
+const DEF = [{ x: 0, z: -4 }, { x: -3, z: -13 }, { x: 3, z: -22 }, { x: -2, z: -31 }, { x: 2.5, z: -39 }];
+const START = { x: 0, z: 5 }, SHOT = { x: -0.5, z: -44 };
+const spot = (i) => (i < 5 ? { x: DEF[i].x + (i % 2 ? 1.6 : -1.6), z: DEF[i].z + 5.5 } : SHOT);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+// RABONA's own palette (the site and Keepy-Uppy)
+const C = { ink: "#07051a", g1: "#2f9e2a", g2: "#3aae30", line: "#e8ffe0", pole: "#2a2263", lamp: "#fffbe0", net: "#d9d4ff",
+  crowd: ["#ff4d6d", "#3ee6ff", "#ff5fa2", "#d9d4ff", "#ff9f1c"] };
+const KITS = {
+  hero: { hair: "#2a1a10", skin: "#e0a77e", shirt: "#ffd23f", collar: "#c98f1a", num: "#07051a", shorts: "#07051a", sock: "#ffd23f", hand: "#e0a77e" },
+  def: { hair: "#120a06", skin: "#b9784f", shirt: "#ff4d6d", collar: "#c4344f", num: "#07051a", shorts: "#07051a", sock: "#ff4d6d", hand: "#b9784f" },
+  keep: { hair: "#2a1a10", skin: "#e0a77e", shirt: "#3ee6ff", collar: "#1fa6c4", num: "#07051a", shorts: "#07051a", sock: "#3ee6ff", hand: "#fff6e3" },
+};
+
+// ---------- sprites: blocks [col, row, w, h, colour], row 0 = top of the head, 22 rows tall, like Keepy-Uppy's player ----------
+function legs(k, l, r) {   // l / r: "down" | "up" (foot lifted behind, sole showing) | "short" (swung forward, out of sight)
+  const p = [];
+  for (const [c, s] of [[-3, l], [1, r]]) {
+    if (s === "up") p.push([c, 14, 2, 2, k.skin], [c, 16, 2, 2, k.sock], [c, 18, 2, 1, "#ffffff"], [c, 19, 2, 1, "#c9c3ea"]);
+    else if (s === "short") p.push([c, 14, 2, 2, k.skin], [c, 16, 2, 1, k.sock]);
+    else p.push([c, 14, 2, 3, k.skin], [c, 17, 2, 3, k.sock], [c, 20, 2, 1, "#ffffff"], [c, 21, 2, 1, C.ink]);
+  }
+  return p;
+}
+function back(k, pose) {    // seen from behind: hair, the 10 on the shirt
+  const armsOut = pose === "kick" || pose === "strike";
+  const p = [[-2, 0, 4, 4, k.hair], [-3, 2, 1, 1, k.skin], [2, 2, 1, 1, k.skin], [-1, 4, 2, 1, k.skin],
+    [-3, 5, 6, 6, k.shirt], [-3, 5, 6, 1, k.collar], [-2, 6, 1, 4, k.num], [0, 6, 2, 1, k.num], [0, 9, 2, 1, k.num], [0, 6, 1, 4, k.num], [1, 6, 1, 4, k.num],
+    [-3, 11, 6, 3, k.shorts]];
+  if (armsOut) p.push([-6, 5, 3, 2, k.shirt], [-7, 6, 2, 2, k.hand], [3, 5, 3, 2, k.shirt], [5, 6, 2, 2, k.hand]);
+  else if (pose === "runA") p.push([-5, 5, 2, 4, k.shirt], [-5, 9, 2, 1, k.hand], [3, 5, 2, 5, k.shirt], [3, 10, 2, 1, k.hand]);
+  else if (pose === "runB") p.push([-5, 5, 2, 5, k.shirt], [-5, 10, 2, 1, k.hand], [3, 5, 2, 4, k.shirt], [3, 9, 2, 1, k.hand]);
+  else p.push([-5, 5, 2, 5, k.shirt], [-5, 10, 2, 1, k.hand], [3, 5, 2, 5, k.shirt], [3, 10, 2, 1, k.hand]);
+  const L = { stand: ["down", "down"], runA: ["up", "down"], runB: ["down", "up"], kick: ["down", "up"], strike: ["down", "short"] }[pose] ?? ["down", "down"];
+  return p.concat(legs(k, ...L));
+}
+function front(k, pose) {   // facing you: face, collar; "ready" = arms out, legs wide; "dive" = arms over the head
+  const p = [[-2, 0, 4, 1, k.hair], [-2, 1, 4, 3, k.skin], [-2, 1, 1, 1, k.hair], [1, 1, 1, 1, k.hair], [-1, 2, 1, 1, C.ink], [1, 2, 1, 1, C.ink], [-1, 4, 2, 1, k.skin],
+    [-3, 5, 6, 6, k.shirt], [-3, 5, 6, 1, k.collar], [-3, 11, 6, 3, k.shorts]];
+  if (pose === "dive") p.push([-4, -3, 2, 8, k.shirt], [-4, -4, 2, 1, k.hand], [2, -3, 2, 8, k.shirt], [2, -4, 2, 1, k.hand]);
+  else if (pose === "readyA" || pose === "readyB") p.push([-6, 6, 3, 2, k.shirt], [-7, 8, 2, 2, k.hand], [3, 6, 3, 2, k.shirt], [5, 8, 2, 2, k.hand]);
+  else p.push([-5, 5, 2, 5, k.shirt], [-5, 10, 2, 1, k.hand], [3, 5, 2, 5, k.shirt], [3, 10, 2, 1, k.hand]);
+  const w = pose === "readyA" ? [-4, 2] : pose === "readyB" ? [-3, 1] : [-3, 1];
+  for (const c of w) p.push([c, 14, 2, 3, k.skin], [c, 17, 2, 3, k.sock], [c, 20, 2, 1, "#ffffff"], [c, 21, 2, 1, C.ink]);
+  return p;
+}
+// Lying on the grass: the standing sprite turned a quarter, head to the right (dir 1) or left (dir -1).
+function lying(parts, dir) {
+  return parts.map(([c, r, w, h, col]) => [dir > 0 ? 22 - r - h - 11 : r - 11, c + 1, h, w, col]);
+}
+function drawParts(parts, cx, ground, s, rows = 22, lift = 0) {
+  if (s <= 0) return;
+  const top = ground - rows * s - lift;
+  const X = (c) => Math.round(cx + c * s), Y = (r) => Math.round(top + r * s), Z = (n) => Math.max(1, Math.round(n * s));
+  const o = s >= 1 ? 1 : 0;
+  if (o) { g.fillStyle = C.ink; for (const [c, r, w, h] of parts) g.fillRect(X(c) - o, Y(r) - o, Z(w) + 2 * o, Z(h) + 2 * o); }
+  for (const [c, r, w, h, col] of parts) { g.fillStyle = col; g.fillRect(X(c), Y(r), Z(w), Z(h)); }
+}
+// The 9×9 ball from Keepy-Uppy, two rolling frames.
+const BALL = [
+  ["..OOOOO..", ".OWWBWWO.", "OWWBBBWWO", "OBWWBWWBO", "OBBWWWBBO", "OWWWWWWHO", "OWWBWBWHO", ".OWBBBHO.", "..OOOOO.."],
+  ["..OOOOO..", ".OWBBBWO.", "OWWBWBWWO", "OWWWWWWWO", "OBBWWWBBO", "OBWWBWWBO", "OWWBBBWHO", ".OWWBWHO.", "..OOOOO.."],
+];
+const BALL_COL = { O: "#07051a", W: "#ffffff", B: "#1d1838", H: "#c9c3ea" };
+function drawBall(cx, bottom, cell, frame) {
+  BALL[frame].forEach((row, j) => [...row].forEach((ch, i) => { const col = BALL_COL[ch]; if (!col) return; g.fillStyle = col; g.fillRect(Math.round(cx - 4.5 * cell + i * cell), Math.round(bottom - 9 * cell + j * cell), Math.ceil(cell), Math.ceil(cell)); }));
+}
+
+// ---------- the renderer: a low-resolution pitch in perspective (one ray per pixel), chunky sprites in whole-pixel sizes ----------
+const cv = document.getElementById("pitch"), g = cv.getContext("2d");
+let NW = 128, NH = 128, img = null;
+const cam = { x: 0, z: 12, h: 2.6, snap: true };
+function fit() {
+  const r = cv.getBoundingClientRect(), w = Math.max(60, r.width), h = Math.max(60, r.height);
+  NW = 132; NH = Math.max(80, Math.min(200, Math.round(NW * h / w)));
+  if (cv.width !== NW || cv.height !== NH) { cv.width = NW; cv.height = NH; img = g.createImageData(NW, NH); }
+}
+new ResizeObserver(fit).observe(cv); fit();
+const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const G1 = hexRGB(C.g1), G2 = hexRGB(C.g2), LN = hexRGB(C.line), OUT = hexRGB("#26861f");
+function groundRGB(x, z, L) {
+  const ax = Math.abs(x), near = (v, c) => Math.abs(v - c) < L;
+  if (z <= 20 && z >= GOAL_Z - L && ax <= 34 + L) {
+    if (near(ax, 34) || near(z, GOAL_Z) || near(z, 0)) return LN;
+    if (z <= -36 + L && ((near(ax, 20.16) && z >= GOAL_Z) || (near(z, -36) && ax <= 20.16))) return LN;
+    if (z <= -47 + L && ((near(ax, 9.16) && z >= GOAL_Z) || (near(z, -47) && ax <= 9.16))) return LN;
+    const r = Math.hypot(x, z), r2 = Math.hypot(x, z + 41.5);
+    if (near(r, 9.15) || r < 0.12 + L || r2 < 0.12 + L || (z > -36 && near(r2, 9.15))) return LN;
+  }
+  if (ax > 34 + L || z < GOAL_Z - L) return OUT;
+  return (Math.floor(z / 4) & 1) ? G1 : G2;
+}
+function proj(x, y, z, f, hz) { const d = cam.z - z; if (d < 0.35) return null; return { sx: NW / 2 + (x - cam.x) * f / d, sy: hz + (cam.h - y) * f / d, s: f / d, d }; }
+const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+function line(x0, y0, x1, y1, col) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; g.fillStyle = col; for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / (n || 1)), Math.round(y0 + (y1 - y0) * i / (n || 1)), 1, 1); }
+// whole-pixel sprite sizes: blocks of 3, 2 or 1 screen pixels as players get nearer, half-size far away
+const blockSize = (P) => { const b = (1.85 / 22) * P.s; return b >= 1.5 ? 2 : b >= 0.75 ? 1 : 0.5; };
+
+function renderPixel(st) {
+  if (!img) return;
+  const { t } = st, now = t * 1000, p = st.player;
+  const want = st.cam === "shot" ? { x: SHOT.x + 0.6, z: SHOT.z + 9, h: 3 } : { x: p.x * 0.7, z: p.z + 7.5, h: 2.9 };
+  const k = cam.snap ? 1 : 1 - Math.exp(-st.dt * (st.cam === "shot" ? 4 : 10)); cam.snap = false;
+  cam.x += (want.x - cam.x) * k; cam.h += (want.h - cam.h) * k;
+  // While you run, the camera keeps exactly the same distance behind you, so you never shrink; it only eases into the shot view.
+  cam.z = st.cam === "shot" ? cam.z + (want.z - cam.z) * k : want.z;
+  const f = NW * 1.05, hz = Math.round(NH * 0.42), cx = NW / 2, D = img.data;
+  // grass, in perspective
+  for (let sy = hz; sy < NH; sy++) {
+    const dist = cam.h * f / (sy + 0.5 - hz), z = cam.z - dist, L = Math.max(0.09, dist / f * 0.5);
+    for (let sx = 0; sx < NW; sx++) { const c = groundRGB(cam.x + (sx + 0.5 - cx) / f * dist, z, L), i = (sy * NW + sx) << 2; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255; }
+  }
+  g.putImageData(img, 0, 0, 0, hz, NW, NH - hz);
+  // night sky, stars, floodlight towers (as on the home page and in Keepy-Uppy)
+  const sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, "#0d0a24"); sky.addColorStop(0.7, "#1a1145"); sky.addColorStop(1, "#120e2e");
+  g.fillStyle = sky; g.fillRect(0, 0, NW, hz);
+  for (let i = 0; i < 26; i++) { const x = (i * 37) % NW, y = (i * 53) % Math.max(4, hz - 14); if ((Math.floor(now / 500) + i) % 6) R(x, y, 1, 1, i % 3 ? "#8279c4" : "#3ee6ff"); }
+  const crowdTop = proj(0, 9, STAND_Z, f, hz), boardTop = proj(0, 0.9, BOARD_Z, f, hz), boardBot = proj(0, 0, BOARD_Z, f, hz);
+  const ct = crowdTop ? Math.round(crowdTop.sy) : hz - 12, bt = Math.round(boardTop.sy), bb = Math.round(boardBot.sy);
+  for (const lx of [0.07, 0.93]) { const x = NW * lx; R(x - 1, ct - 22, 2, 30, C.pole); R(x - 6, ct - 28, 12, 7, C.ink); for (let i = 0; i < 4; i++) R(x - 5 + i * 3, ct - 27, 2, 5, Math.floor(now / 1000 + i) % 7 ? C.lamp : "#d9cf9a"); }
+  // the crowd behind the goal: Keepy-Uppy's dotted stand; it jumps when you score
+  g.fillStyle = "#120e2e"; g.fillRect(0, ct, NW, bt - ct);
+  for (let y = ct + 1; y < bt - 1; y += 2) for (let x = (y >> 1) % 2; x < NW; x += 2) {
+    if (((x * 7 + y * 13) % 5) <= 1) continue;
+    const jump = st.roar && ((x * 3 + y) % 4 === 0) && Math.floor(now / 160) % 2;
+    R(x, y - (jump ? 1 : 0), 1, 1, C.crowd[(x * 3 + y) % 5]);
+  }
+  R(0, bt, NW, bb - bt + 1, C.ink);                                    // the advertising wall
+  for (let x = 2; x < NW; x += 22) R(x, bt + Math.max(1, (bb - bt) / 3), Math.min(14, NW - x - 2), Math.max(1, (bb - bt) / 3), ["#7cf03d", "#ffd23f", "#3ee6ff"][(x / 22 | 0) % 3]);
+
+  // the goal: net, then posts and bar
+  const netBack = GOAL_Z - 2 - (st.ripple ?? 0);
+  g.globalAlpha = 0.55;
+  for (let x = -POST_X; x <= POST_X + 0.01; x += 0.6) { const a = proj(x, 0, netBack, f, hz), b = proj(x, BAR_Y, netBack, f, hz), c2 = proj(x, BAR_Y, GOAL_Z, f, hz); if (a && b) line(a.sx, a.sy, b.sx, b.sy, C.net); if (b && c2) line(b.sx, b.sy, c2.sx, c2.sy, C.net); }
+  for (let y = 0; y <= BAR_Y + 0.01; y += 0.6) { const a = proj(-POST_X, y, netBack, f, hz), b = proj(POST_X, y, netBack, f, hz); if (a && b) line(a.sx, a.sy, b.sx, b.sy, C.net); }
+  g.globalAlpha = 1;
+  const pw = (P) => Math.max(1, Math.round(0.14 * P.s));
+  for (const sx of [-POST_X, POST_X]) { const a = proj(sx, 0, GOAL_Z, f, hz), b = proj(sx, BAR_Y, GOAL_Z, f, hz); if (a && b) R(a.sx - pw(a) / 2, b.sy, pw(a), a.sy - b.sy, "#ffffff"); }
+  { const a = proj(-POST_X, BAR_Y, GOAL_Z, f, hz), b = proj(POST_X, BAR_Y, GOAL_Z, f, hz); if (a && b) R(a.sx - pw(a) / 2, a.sy - pw(a), b.sx - a.sx + pw(a), pw(a), "#ffffff"); }
+
+  // players and ball, far to near
+  const things = [];
+  const step = (ms) => Math.floor(now / ms);
+  const put = (x, z, y, partsFor, rows = 22, shadowW = 8, fixed = 0) => things.push({ z, draw: () => {
+    const P = proj(x, y, z, f, hz), G = proj(x, 0, z, f, hz); if (!P || !G || G.d < cam.z - p.z - 1.2) return;   // behind you: out of the picture
+    const s = fixed || blockSize(G);
+    g.fillStyle = "rgba(7,5,26,.45)"; g.fillRect(Math.round(G.sx - shadowW * s / 2), Math.round(G.sy - Math.max(1, s / 2)), Math.round(shadowW * s), Math.max(1, Math.round(s)));
+    drawParts(partsFor(s), Math.round(G.sx), Math.round(G.sy), s, rows, Math.round(G.sy - P.sy));
+  } });
+  // you
+  const heroPose = p.kickT != null ? (p.kickT < .55 ? "kick" : "strike") : (p.run ?? 0) > .5 ? (step(110) % 2 ? "runA" : "runB") : (p.run ?? 0) > 0 ? (step(300) % 2 ? "runA" : "stand") : "stand";
+  const heroSize = st.cam === "shot" ? 0 : 2;          // your player stays the same size all the way up the pitch
+  if (p.fall > .5) put(p.x, p.z, 0, () => lying(back(KITS.hero, "stand"), -1), 10, 22, heroSize);
+  else put(p.x + (p.fall ? -0.25 : 0), p.z, 0, () => back(KITS.hero, heroPose), 22, 8, heroSize);
+  // defenders
+  st.defs.forEach((d, i) => {
+    if (d.lie && (d.lieT ?? 1) > .45) put(d.x, d.z, 0, () => lying(front(KITS.def, "readyA"), d.lie), 10, 22);
+    else if (d.lie) put(d.x + d.lie * 0.35, d.z, 0, () => front(KITS.def, "readyA"));
+    else put(d.x, d.z, 0, () => front(KITS.def, d.ready ? ((step(260) + i) % 2 ? "readyA" : "readyB") : "readyA"));
+  });
+  // keeper
+  const kp = st.keeper, kz = GOAL_Z + 0.8;
+  if (kp.lie && (kp.lieT ?? 1) > .3) put(kp.x, kz, kp.y ?? 0, () => lying(front(KITS.keep, "dive"), kp.x < 0 ? -1 : 1), 10, 22);
+  else put(kp.x, kz, 0, () => front(KITS.keep, (step(400) % 2) ? "readyA" : "readyB"));
+  // ball
+  if (st.ball) { const b = st.ball; things.push({ z: b.z, draw: () => {
+    const P = proj(b.x, b.y ?? 0.2, b.z, f, hz), G = proj(b.x, 0, b.z, f, hz); if (!P || !G) return;
+    const cell = blockSize(G) >= 2 ? 1 : 0.5 + (blockSize(G) >= 1 ? 0.25 : 0);
+    g.fillStyle = "rgba(7,5,26,.45)"; g.fillRect(Math.round(G.sx - 4 * cell), Math.round(G.sy - 1), Math.round(8 * cell), 1);
+    drawBall(Math.round(P.sx), Math.round(P.sy + 0.11 * P.s), cell, step(st.ballSpin > 8 ? 70 : 160) % 2);
+  } }); }
+  things.sort((a, b) => a.z - b.z).forEach((o) => o.draw());
+
+  // your turn: a bobbing gold arrow over your head (two steps, like the site's .bob)
+  if (st.marker) { const P = proj(p.x, 2.45, p.z, f, hz); if (P) { const y = Math.round(P.sy) - (step(600) % 2 ? 1 : 0); for (let i = 0; i < 3; i++) R(P.sx - 3 + i, y + i, 7 - 2 * i, 1, "#ffd23f"); } }
+  if (st.confetti) for (let i = 0; i < 40; i++) R((i * 37 + step(80) * (1 + i % 3)) % NW, (i * 53 + step(60) * (1 + i % 2)) % hz * 1.6, 2, 2, ["#ffd23f", "#ff4d6d", "#3ee6ff", "#ff5fa2", "#7cf03d"][i % 5]);
+}
+
+
+// ---------- game state ----------
+let points = [], times = [], goalBonus = 0, downPose = null;
+let run = 0, stage = 0, results = [], typed = [], phase = "ask", anim = null, timerStart = 0, raf = 0, lastTick = 0;
+let player = { ...START };
+const els = Object.fromEntries(["who", "topic", "q", "bar", "timer", "form", "answer", "go", "verdict", "flash", "pips", "play", "end", "endTitle", "recap", "share", "copy", "again", "next", "sound", "score", "clock", "total"].map((id) => [id, document.getElementById(id)]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const totalScore = () => points.reduce((s, p) => s + p, 0) + goalBonus;
+const totalTime = () => times.reduce((s, t) => s + t, 0);
+function showScore(liveSecs = 0) {
+  els.score.textContent = totalScore().toLocaleString("en");
+  els.clock.textContent = `${(totalTime() + liveSecs).toFixed(1)}s`;
+}
+function flash(text, cls, ms = 900) {               // the site's arcade callout ("GOAL!"), restarted each time
+  const el = els.flash; el.textContent = text; el.className = `callout ${cls}`; void el.offsetWidth;
+  el.style.animationDuration = `${Math.max(900, ms + 300)}ms`; el.classList.add("go");
+}
+function renderPips() {
+  els.pips.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement("div");
+    p.className = "pip" + (results[i] === true ? " beat" : results[i] === false ? " lost" : i === stage && phase !== "over" ? " now" : "");
+    els.pips.append(p);
+  }
+  const gp = document.createElement("div"); gp.className = "goalpip" + (results.length === 5 && results.every(Boolean) ? " scored" : ""); gp.textContent = "GOAL";
+  els.pips.append(gp);
+}
+
+// ---------- keeping the game above the phone keyboard ----------
+// While playing, the app is pinned to the visible part of the screen (visualViewport), so when the keyboard opens the
+// pitch shrinks instead of being pushed off screen. The answer box stays focused between questions (read-only while the
+// dribble plays), so the keyboard doesn't close and reopen.
+const vv = window.visualViewport;
+function fitViewport() {
+  const h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+  document.documentElement.style.setProperty("--vvh", `${Math.round(h)}px`);
+  document.documentElement.style.setProperty("--vvt", `${Math.round(top)}px`);
+}
+if (vv) { vv.addEventListener("resize", fitViewport); vv.addEventListener("scroll", fitViewport); }
+addEventListener("resize", fitViewport); fitViewport();
+
+function ask() {
+  const item = RUNS[run][stage];
+  phase = "ask"; anim = null;
+  els.who.textContent = `DEFENDER ${stage + 1} OF 5`; els.topic.textContent = item.topic; els.q.textContent = item.q;
+  els.answer.value = ""; els.answer.readOnly = false; els.go.disabled = false;
+  timerStart = performance.now(); lastTick = 0;
+  renderPips();
+  els.answer.focus({ preventScroll: true });
+}
+function answer(text, timedOut = false) {
+  if (phase !== "ask") return;
+  const item = RUNS[run][stage], ok = !timedOut && isRight(item, text);
+  const secs = Math.min(SECONDS, (performance.now() - timerStart) / 1000);
+  times[stage] = secs;
+  points[stage] = ok ? BEAT + speedBonus(secs) : 0;
+  showScore();
+  typed[stage] = timedOut ? "" : text.trim();
+  results[stage] = ok;
+  els.answer.readOnly = true; els.go.disabled = true;
+  if (ok) {
+    els.verdict.innerHTML = `<b>${item.a}</b>. Past him in ${secs.toFixed(1)}s. <span class="pop">+${points[stage]}</span>`;
+    sfx.beat(); flash(`+${points[stage]}`, "good");
+    phase = "beat"; anim = { t0: performance.now(), dur: reduce ? 300 : 1200, from: { ...player } };
+  } else {
+    els.verdict.innerHTML = timedOut ? `Too slow. It was <b>${item.a}</b>.` : `Not quite. It was <b>${item.a}</b>.`;
+    sfx.tackle(); flash("TACKLED!", "bad", 1200);
+    phase = "tackle"; anim = { t0: performance.now(), dur: reduce ? 300 : 1100, from: { ...player } };
+  }
+  renderPips();
+}
+function finish(scored) {
+  phase = "over"; renderPips();
+  document.body.classList.remove("playing"); els.answer.blur();
+  els.play.hidden = true; els.end.hidden = false;
+  els.endTitle.textContent = scored ? "GOAL! WHAT A SOLO RUN" : `TACKLED AT DEFENDER ${results.indexOf(false) + 1}`;
+  els.endTitle.className = scored ? "win" : "lose";
+  const beaten = results.filter(Boolean).length;
+  els.total.innerHTML = `<div>SCORE<b>${totalScore().toLocaleString("en")}</b></div><div>BEATEN<b>${beaten}/5</b></div><div>TIME<b>${totalTime().toFixed(1)}s</b></div>`;
+  els.recap.innerHTML = RUNS[run].map((it, i) => {
+    const r = results[i], mark = r === true ? "✓" : r === false ? "✗" : "·", cls = r === true ? "ok" : r === false ? "no" : "skip";
+    const yours = r === false && typed[i] ? ` <em>(you: ${typed[i].replace(/</g, "&lt;")})</em>` : r === false ? " <em>(time ran out)</em>" : "";
+    const pts = r === true ? `<span class="pts">+${points[i]} · ${times[i].toFixed(1)}s</span>` : r === false ? `<span class="pts">0 · ${times[i].toFixed(1)}s</span>` : "";
+    return `<div><span class="mark ${cls}">${mark}</span><span>${it.q} <b>${r === undefined ? "?" : it.a}</b>${yours} ${pts}</span></div>`;
+  }).join("") + (scored ? `<div><span class="mark ok">⚽</span><span>Goal bonus <span class="pts">+${GOAL}</span></span></div>` : "");
+  const squares = RUNS[run].map((_, i) => results[i] === true ? "🟩" : results[i] === false ? "🟥" : "⬛").join("") + (scored ? "⚽🥅" : "");
+  els.share.textContent = `RABONA Solo Run #${run + 1}\n${squares}\n${totalScore().toLocaleString("en")} pts · ${beaten}/5 · ${totalTime().toFixed(1)}s\n${scored ? "Beat all 5 and scored!" : `Tackled by defender ${results.indexOf(false) + 1}`}\nplayrabona.app`;
+}
+function start(r = run) {
+  run = r; stage = 0; results = []; typed = []; points = []; times = []; goalBonus = 0; downPose = null; player = { ...START }; phase = "ask"; cam.snap = true;
+  showScore();
+  document.querySelectorAll(".tools .run").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.run === run)));
+  document.body.classList.add("playing"); window.scrollTo(0, 0); fitViewport();
+  els.play.hidden = false; els.end.hidden = true; els.verdict.innerHTML = ""; els.flash.className = "callout";
+  ask();
+}
+
+// ---------- the loop: runs the clock, moves the players, draws the pitch ----------
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - (frame.last ?? now)) / 1000); frame.last = now;
+  if (phase === "ask") {
+    const left = Math.max(0, SECONDS - (now - timerStart) / 1000);
+    els.bar.style.width = `${(left / SECONDS) * 100}%`;
+    els.timer.classList.toggle("low", left < 5);
+    if (left < 5 && Math.ceil(left) !== lastTick) { lastTick = Math.ceil(left); sfx.tick(); }
+    showScore(SECONDS - left);
+    if (left <= 0) answer("", true);
+  }
+  const t = now / 1000;
+  const st = { t, dt, player: { x: player.x, z: player.z }, ball: null, cam: "follow", ripple: 0, marker: false, confetti: false, roar: false,
+    defs: DEF.map((d, i) => (i < stage ? { x: d.x + (i % 2 ? -0.9 : 0.9), z: d.z, lie: i % 2 ? -1 : 1 } : { x: d.x, z: d.z, ready: i === stage })),
+    keeper: { x: Math.sin(t * 1.3) * 1.2, ready: true } };
+
+  if (phase === "ask") {
+    const s = stage === 0 ? START : spot(stage);
+    player = { x: s.x, z: s.z };
+    st.player = { x: s.x, z: s.z, run: 0.22 };
+    st.ball = { x: s.x + 0.45, y: 0.2, z: s.z - 0.8 }; st.ballSpin = 2;
+    st.defs[stage].x += Math.sin(t * 2.4) * 0.5;                                   // the defender shuffles, waiting
+    st.marker = true;
+  } else if (phase === "beat" && anim) {
+    const p = Math.min(1, (now - anim.t0) / anim.dur), d = DEF[stage], to = spot(stage + 1);
+    const side = d.x > anim.from.x ? -1 : 1;                                       // go round the open side
+    const mid = { x: d.x + side * 2.2, z: d.z };
+    const x = p < .5 ? lerp(anim.from.x, mid.x, ease(p * 2)) : lerp(mid.x, to.x, ease((p - .5) * 2));
+    const z = lerp(anim.from.z, to.z, p);
+    player = { x, z };
+    st.player = { x, z, run: 1 };
+    st.ball = { x: x + 0.3 + Math.sin(t * 14) * 0.12, y: 0.2, z: z - 0.8 }; st.ballSpin = 10;
+    const def = st.defs[stage]; def.ready = false;
+    if (p > .3) { def.lie = side > 0 ? 1 : -1; def.lieT = clamp01((p - .3) / .25); def.x = d.x - side * 0.9 * def.lieT; }   // lunges the wrong way
+    if (p >= 1) {
+      stage++;
+      if (stage === 5) { phase = "shoot"; anim = { t0: now, dur: reduce ? 500 : 1600 }; flash("SHOOT!", "good", 500); }
+      else ask();
+    }
+  } else if (phase === "tackle" && anim) {
+    const p = Math.min(1, (now - anim.t0) / anim.dur), d = DEF[stage], def = st.defs[stage], k = ease(clamp01(p * 1.8));
+    const dir = anim.from.x >= d.x ? 1 : -1;
+    def.ready = false; def.x = lerp(d.x, anim.from.x - dir * 0.6, k); def.z = lerp(d.z, anim.from.z - 0.9, k); def.lie = -dir; def.lieT = clamp01(p * 3);
+    const fall = p > .45 ? clamp01((p - .45) / .25) : 0;
+    st.player = { x: anim.from.x, z: anim.from.z, fall };
+    const bp = clamp01((p - .35) / .65), bdir = anim.from.x <= 0 ? -1 : 1;
+    st.ball = { x: anim.from.x + 0.45 + bp * 5 * bdir, y: 0.2 + Math.sin(bp * Math.PI) * 0.9, z: anim.from.z - 0.8 + bp * 1.5 }; st.ballSpin = 14;
+    if (p >= 1) { downPose = { player: st.player, def: { ...def }, ball: { ...st.ball }, i: stage }; anim = null; phase = "tackled"; setTimeout(() => finish(false), 400); }
+  } else if ((phase === "tackled" || phase === "over") && downPose) {
+    st.player = downPose.player; st.defs[downPose.i] = downPose.def; st.ball = downPose.ball; st.ballSpin = 0;
+  } else if (phase === "shoot" && anim) {
+    const p = Math.min(1, (now - anim.t0) / anim.dur);
+    player = { ...SHOT };
+    st.player = { x: SHOT.x, z: SHOT.z, kick: p < .3 ? 1 : 0 };
+    st.cam = "shot";
+    const target = { x: 2.8, y: 1.9, z: GOAL_Z - 0.5 }, bp = clamp01((p - .15) / .3);
+    st.ball = bp < 1 ? { x: lerp(SHOT.x + 0.45, target.x, bp), y: lerp(0.2, target.y, bp) + Math.sin(bp * Math.PI) * 0.7, z: lerp(SHOT.z - 0.8, target.z, bp) }
+      : { x: target.x, y: Math.max(0.2, target.y - (p - .45) * 6), z: GOAL_Z - 1.9 };
+    st.ballSpin = 18;
+    const kp = clamp01((p - .18) * 3.5);                                            // the keeper dives the wrong way
+    st.keeper = p < .18 ? { x: 0, ready: true } : { x: lerp(0, -2.6, ease(kp)), y: Math.sin(kp * Math.PI) * 0.7, lie: 1, lieT: kp };
+    if (bp >= 1) { anim.hit ??= now; st.ripple = 0.6 * Math.exp(-(now - anim.hit) / 350); }
+    if (p >= .5 && !anim.scored) { anim.scored = true; goalBonus = GOAL; showScore(); sfx.goal(); flash("GOAL!", "goal", 1800); }
+    st.roar = p >= .5;
+    if (p >= 1) { anim = null; phase = "scored"; setTimeout(() => finish(true), 500); }
+  } else if (phase === "scored" || phase === "over") {
+    st.player = { x: SHOT.x, z: SHOT.z, run: 0.35 };
+    st.cam = "shot"; st.ball = { x: 2.8, y: 0.2, z: GOAL_Z - 1.9 }; st.ballSpin = 0;
+    st.keeper = { x: -2.6, lie: 1, lieT: 1 };
+    st.confetti = !reduce; st.roar = true;
+  }
+  renderPixel(st);
+}
+
+// ---------- wiring ----------
+els.form.addEventListener("submit", (e) => { e.preventDefault(); if (phase === "ask" && els.answer.value.trim()) answer(els.answer.value); });
+document.querySelectorAll(".tools .run").forEach((b) => b.addEventListener("click", () => start(+b.dataset.run)));
+els.again.addEventListener("click", () => start(run));
+els.next.addEventListener("click", () => start((run + 1) % RUNS.length));
+els.sound.addEventListener("click", () => { soundOn = !soundOn; els.sound.setAttribute("aria-pressed", String(soundOn)); els.sound.style.opacity = soundOn ? 1 : .45; els.sound.textContent = soundOn ? "♪" : "×"; });
+els.copy.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(els.share.textContent); els.copy.textContent = "COPIED"; }
+  catch { const r = document.createRange(); r.selectNodeContents(els.share); const s = getSelection(); s.removeAllRanges(); s.addRange(r); els.copy.textContent = "SELECTED: COPY IT"; }
+  setTimeout(() => { els.copy.textContent = "COPY RESULT"; }, 1800);
+});
+start(0);
+raf = requestAnimationFrame(frame);
+
+</script>
