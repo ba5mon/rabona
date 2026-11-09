@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import type { Category } from "@/lib/shared";
 import { COMPILED, compile, type CompiledQuestion } from "./matcher";
-import { CORRECTIONS } from "./corrections";
+import { CORRECTIONS, JUNK_ALIASES, RENAMED } from "./corrections";
 import { normalize } from "./normalize";
 
 /**
@@ -52,6 +52,22 @@ export function setBankExtras(extras: Record<string, string[]>, removed: Record<
   REMOVED = nextRemoved;
 }
 
+const JUNK = new Set(JUNK_ALIASES.map(normalize));
+
+/** Undo Wikidata vandalism: restore vandalized shown names (moving their readership along) and drop junk aliases. */
+export function cleanAnswers(answers: string[], views: Record<string, number>): { answers: string[]; views: Record<string, number> } {
+  let outViews = views;
+  const out = answers.map((a) => {
+    const [name, ...aliases] = a.split("|");
+    const real = RENAMED[name];
+    const was = normalize(name);
+    if (real && outViews && was in outViews) { outViews = { ...outViews, [normalize(real)]: outViews[was] }; delete outViews[was]; }
+    const kept = aliases.filter((x) => !JUNK.has(normalize(x)));
+    return real || kept.length !== aliases.length ? [real ?? name, ...kept].join("|") : a;
+  });
+  return { answers: out, views: outViews };
+}
+
 /** Drop answers whose canonical name (the part before the first "|") is in `names`, ignoring accents and case. */
 export function withoutRemoved(answers: string[], names: string[] | undefined): string[] {
   if (!names?.length) return answers;
@@ -75,8 +91,9 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   const raw = reserveById.get(id) ?? unlimitedById.get(id);
   if (!raw) return undefined;
   const fix = CORRECTIONS[id];
-  const base = withoutRemoved(raw.answers, [...(fix?.remove ?? []), ...(REMOVED.get(id) ?? [])]);
-  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views: raw.views });
+  const { answers, views } = cleanAnswers(raw.answers, raw.views);
+  const base = withoutRemoved(answers, [...(fix?.remove ?? []), ...(REMOVED.get(id) ?? [])]);
+  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return q;

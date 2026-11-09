@@ -1,7 +1,7 @@
 import "server-only";
 import { addAnswers, editAnswers, remarkAnswers } from "./harvest";
 import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
-import { CORRECTIONS } from "./kb/corrections";
+import { CORRECTIONS, RENAMED } from "./kb/corrections";
 import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
 import { compile, matchAnswer } from "./kb/matcher";
@@ -238,6 +238,33 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
     run: async () => {
       const n = await creditNewAnswers("pl-five-ucl", ["Rafael Lesmes|Lesmes", "Marquitos|Marcos Alonso Imaz", "José María Zárraga|Jose Maria Zarraga|Zárraga|Zarraga", "Juan Alonso"]);
       console.log(`[rabona] step 3: ${n} answers given their point`);
+    },
+  },
+  {
+    // Step 4 of the question check (Wikidata banks): goalkeepers missing from the club lists get their point, and
+    // answers saved under a vandalized name ("Valentín morón" for Lucas Paquetá) show the real one.
+    id: "2026-11-09-step4",
+    run: async () => {
+      let credited = 0;
+      for (const [id, fix] of Object.entries(CORRECTIONS)) {
+        if (id.startsWith("ul-gk-") && fix.add?.length) credited += await creditNewAnswers(id, fix.add);
+      }
+      const renamed = await mutate((db) => {
+        let n = 0;
+        const days: string[] = [];
+        for (const [d, plays] of Object.entries(db.plays)) {
+          let touched = false;
+          for (const play of Object.values(plays)) for (const a of play.answers) {
+            const real = a?.display ? RENAMED[a.display] : undefined;
+            if (!a || !real) continue;
+            a.display = real; a.key = normalize(real); n++; touched = true;
+          }
+          if (touched) days.push(d);
+        }
+        touchPlayDays(days);
+        return n;
+      });
+      console.log(`[rabona] step 4: ${credited} answers given their point, ${renamed} answers renamed`);
     },
   },
 ];
