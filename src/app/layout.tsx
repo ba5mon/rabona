@@ -14,8 +14,8 @@ import "./globals.css";
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify" });
 const pressStart = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-press-start" });
 const vt323 = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323" });
-// The Latin pixel fonts have no Arabic letters: on Arabic pages Pixel AE (the owner's Arabic pixel font) is their
-// fallback (globals.css, html[lang=ar]), for Arabic letters only, so Latin words keep their own pixel fonts.
+// The Latin pixel fonts have no Arabic letters: on Arabic pages Pixel AE (the owner's Arabic pixel font) goes first
+// in the font stack (globals.css, html[lang=ar]); its unicode-range is Arabic only, so Latin words keep their own fonts.
 const pixelAe = localFont({
   src: [{ path: "../fonts/pixel-ae-regular.woff2", weight: "400" }, { path: "../fonts/pixel-ae-bold.woff2", weight: "700" }],
   variable: "--font-arabic",

@@ -213,10 +213,12 @@ body::after, .crt-lines {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Arabic: the Latin pixel fonts have no Arabic letters, so Pixel AE is their fallback: Arabic text is drawn in it
-   while Latin words (RABONA, names, numbers) keep their own pixel fonts. */
-html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-digits), var(--font-pixelify), var(--font-arabic), system-ui, sans-serif; }
-html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost, html[lang="ar"] .scoreboard { font-family: var(--font-press-start), var(--font-arabic), monospace; letter-spacing: 0; }
+/* Arabic: Pixel AE comes FIRST. Its unicode-range is Arabic only, so Latin words (RABONA, names, numbers) still fall
+   through to their own pixel fonts. It can't sit after them: next/font's "… Fallback" faces (Arial with size-adjust)
+   cover every character, Arabic included, so the browser never reached Pixel AE and drew Arabic in Arial. */
+html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-arabic), var(--font-digits), var(--font-pixelify), system-ui, sans-serif; }
+html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost, html[lang="ar"] .scoreboard,
+html[lang="ar"] .chip, html[lang="ar"] .callout { font-family: var(--font-arabic), var(--font-press-start), monospace; letter-spacing: 0; }
 
 /* The big RABONA on the home page; the joined-up Arabic wordmark (ربونا) takes a tighter shadow so it doesn't look doubled. */
 .hero-logo { text-shadow: 4px 4px 0 #07051a, 8px 8px 0 #2f9e2a; }
