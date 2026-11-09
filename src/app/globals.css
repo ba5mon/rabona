@@ -213,17 +213,17 @@ body::after, .crt-lines {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Arabic: the pixel fonts have no Arabic letters, so Noto Kufi Arabic is their fallback: Arabic text is drawn in
-   Kufi while Latin words (RABONA, names, numbers) keep the pixel look. */
+/* Arabic: the Latin pixel fonts have no Arabic letters, so Pixel AE is their fallback: Arabic text is drawn in it
+   while Latin words (RABONA, names, numbers) keep their own pixel fonts. */
 html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-digits), var(--font-pixelify), var(--font-arabic), system-ui, sans-serif; }
 html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost, html[lang="ar"] .scoreboard { font-family: var(--font-press-start), var(--font-arabic), monospace; letter-spacing: 0; }
 
 /* The big RABONA on the home page; the joined-up Arabic wordmark (ربونا) takes a tighter shadow so it doesn't look doubled. */
 .hero-logo { text-shadow: 4px 4px 0 #07051a, 8px 8px 0 #2f9e2a; }
 html[lang="ar"] .hero-logo { text-shadow: 2px 2px 0 #07051a, 4px 4px 0 #2f9e2a; }
-/* Arabic wordmark (رابونا): the boldest Kufi, thickened with a stroke in its own colour, to match the chunky pixel RABONA. */
-html[lang="ar"] .wordmark { font-weight: 700; -webkit-text-stroke: 0.06em currentColor; paint-order: stroke fill; }
+/* Arabic wordmark (رابونا) and pixel labels: Pixel AE Bold, like the chunky pixel RABONA. */
+html[lang="ar"] .wordmark, html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost { font-weight: 700; font-synthesis: none; }
 /* Arabic letters are taller than the pixel fonts' Latin ones: give headlines and labels room between lines. */
-html[lang="ar"] .display { line-height: 1.6; }
+html[lang="ar"] body, html[lang="ar"] .display { line-height: 1.75; }
 html[lang="ar"] .pixel { line-height: 1.7; }
 html[lang="ar"] .wordmark { line-height: 1.3; }

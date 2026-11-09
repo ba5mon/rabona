@@ -48,7 +48,7 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   `src/server/economy.ts` (credits; finished days' table rewards and trophies paid once each, recorded in
   `db.payouts`, from 9 Nov 2026). Store: `src/lib/store-items.ts`, `src/server/shop.ts`, /store; premium kit patterns
   and colourways are checked on profile save; the look (bg, frame, name colour, flair) shows on every table.
-- Languages (en, es, fr, pt, ar with right-to-left): `rb_lang` cookie (from Accept-Language on the first visit,
+- Languages (en, es, fr, pt, ar with right-to-left; Arabic letters in the owner's Pixel AE font, `src/fonts/pixel-ae-*.woff2`, no vowel marks since it has none): `rb_lang` cookie (from Accept-Language on the first visit,
   picker in the menu); UI text in `<T>` (`src/components/T.tsx`), dictionaries `src/i18n/<lang>.json` keyed by the
   English text (missing → English). Admin and legal pages stay English. Bank question patterns are translated in
   `src/server/question-i18n.ts`; hand-written questions stay English. New player-facing text: wrap it in `<T>` and add

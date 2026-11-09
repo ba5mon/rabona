@@ -29,6 +29,11 @@ export type Dict = Record<string, string>;
 /** `t("Hello {name}", { name })`: the translation (or the English) with {placeholders} filled in. */
 export function translate(dict: Dict | null, s: string, vars?: Record<string, string | number>): string {
   let out = dict?.[s] ?? s;
+  // text with spaces around it (" plus a bonus") is looked up without them and keeps them
+  if (dict && out === s && s.trim() !== s) {
+    const core = s.trim(), hit = dict[core];
+    if (hit) out = s.slice(0, s.indexOf(core)) + hit + s.slice(s.indexOf(core) + core.length);
+  }
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
   return out;
 }

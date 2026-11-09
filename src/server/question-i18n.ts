@@ -59,7 +59,7 @@ const PATTERNS: Record<Exclude<Lang, "en">, { both: string; intl: string; gk: st
   es: { both: "Nombra a un jugador que haya jugado en {a} y en {b}.", intl: "Nombra a un internacional con la selección de {n} que haya jugado en {c}.", gk: "Nombra a un portero que haya jugado en {c}." },
   fr: { both: "Cite un joueur passé par {a} et par {b}.", intl: "Cite un international ({n}) passé par {c}.", gk: "Cite un gardien passé par {c}." },
   pt: { both: "Diga um jogador que jogou pelo {a} e pelo {b}.", intl: "Diga um jogador internacional ({n}) que jogou pelo {c}.", gk: "Diga um guarda-redes que jogou pelo {c}." },
-  ar: { both: "اذكر لاعبًا لعب لكلٍّ من {a} و{b}.", intl: "اذكر لاعبًا دوليًا مع منتخب {n} لعب لنادي {c}.", gk: "اذكر حارس مرمى لعب لنادي {c}." },
+  ar: { both: "اذكر لاعبا لعب لكل من {a} و{b}.", intl: "اذكر لاعبا دوليا مع منتخب {n} لعب لنادي {c}.", gk: "اذكر حارس مرمى لعب لنادي {c}." },
 };
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w)\}/g, (_, k: string) => v[k] ?? "");
 

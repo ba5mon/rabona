@@ -14,17 +14,17 @@ import "./globals.css";
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify" });
 const pressStart = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-press-start" });
 const vt323 = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323" });
-// The pixel fonts have no Arabic letters: on Arabic pages this blocky Kufi is their fallback (globals.css,
-// html[lang=ar]), Arabic letters only, drawn 35% larger so they read beside the pixel fonts at the same size. OFL.
-const kufi = localFont({
-  src: [{ path: "../fonts/noto-kufi-arabic-400.woff2", weight: "400" }, { path: "../fonts/noto-kufi-arabic-700.woff2", weight: "700" }],
+// The Latin pixel fonts have no Arabic letters: on Arabic pages Pixel AE (the owner's Arabic pixel font) is their
+// fallback (globals.css, html[lang=ar]), for Arabic letters only, so Latin words keep their own pixel fonts.
+const pixelAe = localFont({
+  src: [{ path: "../fonts/pixel-ae-regular.woff2", weight: "400" }, { path: "../fonts/pixel-ae-bold.woff2", weight: "700" }],
   variable: "--font-arabic",
   display: "swap",
   fallback: [],
   adjustFontFallback: false,
   declarations: [
     { prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F" },
-    { prop: "size-adjust", value: "135%" },
+    { prop: "size-adjust", value: "130%" }, // its letters are small next to the Latin pixel fonts at the same size
   ],
 });
 // Digits only (U+0030–0039) in Press Start 2P, listed before Pixelify Sans: Pixelify's 2/5 read like Z/S
@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(c) ? c : "en";
   return (
-    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${kufi.variable}`}>
+    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${pixelAe.variable}`}>
       <body>
         <div className="stadium-bg" aria-hidden />
         <I18nProvider lang={lang} dict={dictFor(lang)}><Shell>{children}</Shell></I18nProvider>
