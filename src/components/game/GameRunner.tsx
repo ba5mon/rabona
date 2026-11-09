@@ -12,6 +12,7 @@ import {
   CATEGORY_LABELS, KIT_COLORS, QUESTIONS_PER_DAY, TIER_BY_ID, decodeAvatar,
   type AnswerReveal, type AnswerSuggestion, type Category, type DailyInfo, type ProfilePayload, type RarityId, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
+import { T } from "@/components/T";
 
 export type GameMode = "daily" | "unlimited";
 
@@ -296,15 +297,15 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
         <div className="mb-3 flex items-stretch gap-2">
           <div className="flex flex-1 items-center justify-between gap-3 border-4 border-edge bg-[#0b0822] px-3 py-1.5">
             <div>
-              <p className="pixel text-[7px] uppercase text-dim">Score</p>
+              <p className="pixel text-[7px] uppercase text-dim"><T>{"Score"}</T></p>
               <p className="scoreboard text-3xl leading-none text-gold">{String(total).padStart(3, "0")}</p>
             </div>
             <div className="text-center">
-              <p className="pixel text-[7px] uppercase text-dim">Goals</p>
+              <p className="pixel text-[7px] uppercase text-dim"><T>{"Goals"}</T></p>
               <p className="scoreboard text-3xl leading-none text-pitch">{goals}</p>
             </div>
             <div className="text-center">
-              <p className="pixel text-[7px] uppercase text-dim">Shot</p>
+              <p className="pixel text-[7px] uppercase text-dim"><T>{"Shot"}</T></p>
               <p className="scoreboard text-3xl leading-none text-cyan">{Math.min(current + 1, QUESTIONS_PER_DAY)}/{QUESTIONS_PER_DAY}</p>
             </div>
             <div className="hidden sm:block">
@@ -323,21 +324,21 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
 
           {phase.kind === "error" && (
             <div className="card p-6 text-center">
-              <p className="pixel text-sm uppercase text-danger">VAR check failed</p>
+              <p className="pixel text-sm uppercase text-danger"><T>{"VAR check failed"}</T></p>
               <p className="mt-3 text-muted">{phase.message}</p>
-              <button className="btn-primary mt-5" onClick={() => window.location.reload()}>Try again</button>
+              <button className="btn-primary mt-5" onClick={() => window.location.reload()}><T>{"Try again"}</T></button>
             </div>
           )}
 
           {phase.kind === "intro-unlimited" && (
             <div className="card p-5 text-center sm:p-6 anim-rise">
-              <p className="pixel text-[9px] uppercase text-gold">Unlimited · free play · unranked</p>
+              <p className="pixel text-[9px] uppercase text-gold"><T>{"Unlimited · free play · unranked"}</T></p>
               <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">{phase.info.setIndex > 0 ? "Continue your set?" : "Training ground"}</h1>
               <p className="mx-auto mt-3 max-w-md text-muted">
-                Endless sets of seven shots. Same rules: 25 seconds, one answer, rarer answers = better finishes.
-                <span className="text-chalk"> Never counts on the leaderboards.</span>
+                <T>{"Endless sets of seven shots. Same rules: 25 seconds, one answer, rarer answers = better finishes."}</T>
+                <span className="text-chalk"> <T>{"Never counts on the leaderboards."}</T></span>
               </p>
-              <p className="pixel mt-4 text-[8px] uppercase text-dim">Pick a topic</p>
+              <p className="pixel mt-4 text-[8px] uppercase text-dim"><T>{"Pick a topic"}</T></p>
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                 {([null, ...Object.keys(CATEGORY_LABELS)] as (Category | null)[]).map((c) => (
                   <button key={c ?? "mixed"} type="button" onClick={() => setCategory(c)}
@@ -347,7 +348,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 ))}
               </div>
               <p className="mt-3 text-sm text-dim">
-                {phase.info.stats.sets} sets played · best set {phase.info.stats.bestSet} · {phase.info.available} questions in rotation
+                {phase.info.stats.sets} <T>{"sets played · best set"}</T> {phase.info.stats.bestSet} · {phase.info.available} <T>{"questions in rotation"}</T>
               </p>
               <button className="btn-primary mt-5" onClick={startGame} disabled={busy}>
                 <span className="blink">▶</span> {phase.info.setIndex > 0 ? "Continue" : "Start set"}
@@ -357,7 +358,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
 
           {phase.kind === "intro" && (
             <div className="card p-5 text-center sm:p-6 anim-rise">
-              <p className="pixel text-[9px] uppercase text-cyan">Matchday #{phase.daily.number}</p>
+              <p className="pixel text-[9px] uppercase text-cyan"><T>{"Matchday #"}</T>{phase.daily.number}</p>
               <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">
                 {phase.daily.status === "in_progress" ? "Second half!" : "Player 1 ready?"}
               </h1>
@@ -370,11 +371,10 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 ))}
               </div>
               <p className="mx-auto mt-4 max-w-md text-muted">
-                Every right answer is a shot on goal. Common answer: scrappy goal. Rare answer: top bins.
-                The most obscure answers: <span className="text-gold">a rabona</span>. Wrong answer: saved.
+                <T>{"Every right answer is a shot on goal. Common answer: scrappy goal. Rare answer: top bins. The most obscure answers:"}</T> <span className="text-gold"><T>{"a rabona"}</T></span><T>{". Wrong answer: saved."}</T>
               </p>
               {phase.daily.status === "in_progress" && (
-                <p className="mt-3 text-gold">{answeredSoFar} of 7 taken. A shot you left mid-clock may have expired.</p>
+                <p className="mt-3 text-gold">{answeredSoFar} <T>{"of 7 taken. A shot you left mid-clock may have expired."}</T></p>
               )}
               <button className="btn-primary mt-5" onClick={startGame} disabled={busy} autoFocus>
                 <span className="blink">▶</span> {phase.daily.status === "in_progress" ? "Continue" : "Kick off"}
@@ -393,53 +393,53 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 </span>
               </div>
               <h1 className="display mt-3 text-2xl font-bold leading-snug sm:text-3xl"><Typewriter text={phase.q.text} /></h1>
-              <label htmlFor="answer" className="sr-only">Your answer</label>
+              <label htmlFor="answer" className="sr-only"><T>{"Your answer"}</T></label>
               <div className="mt-4 flex gap-2">
                 <div className="relative flex-1">
-                  <span className="pixel pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-pitch">&gt;</span>
+                  <span className="pixel pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-pitch"><T>{">"}</T></span>
                   <input id="answer" ref={inputRef} className="input-pitch !pl-8" value={answer} maxLength={80}
                     onChange={(e) => setAnswer(e.target.value)} placeholder="your rarest answer" autoComplete="off"
                     autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="send" disabled={busy} />
                 </div>
-                <button type="submit" className="btn-primary shrink-0" disabled={busy || !answer.trim()}>Shoot</button>
+                <button type="submit" className="btn-primary shrink-0" disabled={busy || !answer.trim()}><T>{"Shoot"}</T></button>
               </div>
-              <p className="mt-2 text-sm text-dim">Accents and nicknames count. Close spelling? We&apos;ll ask &quot;Did you mean…?&quot; One shot only.</p>
+              <p className="mt-2 text-sm text-dim"><T>{"Accents and nicknames count. Close spelling? We'll ask \"Did you mean…?\" One shot only."}</T></p>
             </form>
           )}
 
           {phase.kind === "checking" && (
             <div className="card relative overflow-hidden p-5 text-center">
               <div className="var-scan absolute inset-0" />
-              <p className="text-muted">You said <span className="text-chalk">{phase.submitted ? `"${phase.submitted}"` : "nothing"}</span></p>
-              <p className="pixel mt-4 text-sm uppercase text-pitch timer-danger">VAR check...</p>
-              <p className="mt-3 text-sm text-dim">Checking the answer and counting how many fans said it</p>
+              <p className="text-muted"><T>{"You said"}</T> <span className="text-chalk">{phase.submitted ? `"${phase.submitted}"` : "nothing"}</span></p>
+              <p className="pixel mt-4 text-sm uppercase text-pitch timer-danger"><T>{"VAR check..."}</T></p>
+              <p className="mt-3 text-sm text-dim"><T>{"Checking the answer and counting how many fans said it"}</T></p>
             </div>
           )}
 
           {phase.kind === "confirm" && (
             <div className="card p-5 text-center anim-rise" role="alertdialog" aria-labelledby="dym">
-              <p className="text-muted">You said <span className="text-chalk">&quot;{phase.s.submitted}&quot;</span></p>
+              <p className="text-muted"><T>{"You said"}</T> <span className="text-chalk"><T>{"\""}</T>{phase.s.submitted}<T>{"\""}</T></span></p>
               {phase.s.options && phase.s.options.length > 1 ? (
                 <>
                   {/* The name fits more than one answer (e.g. both Ronaldos): the player says which one they meant. */}
-                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Which one do you mean?</p>
+                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan"><T>{"Which one do you mean?"}</T></p>
                   <div className="mt-4 flex flex-col items-center gap-2">
                     {phase.s.options.map((o, i) => (
                       <button key={o} className={i === 0 ? "btn-primary w-full max-w-xs" : "btn-ghost w-full max-w-xs"} autoFocus={i === 0} disabled={busy}
                         onClick={() => submit(phase.q, phase.s.submitted, i)}>{o}</button>
                     ))}
-                    <button className="text-sm text-dim underline hover:text-chalk" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>Neither</button>
+                    <button className="text-sm text-dim underline hover:text-chalk" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}><T>{"Neither"}</T></button>
                   </div>
-                  <p className="mt-3 text-sm text-dim">The clock is stopped.</p>
+                  <p className="mt-3 text-sm text-dim"><T>{"The clock is stopped."}</T></p>
                 </>
               ) : (
                 <>
-                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan">Did you mean</p>
+                  <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan"><T>{"Did you mean"}</T></p>
                   <p className="display mt-2 text-2xl font-bold leading-snug sm:text-3xl">{phase.s.suggestion}?</p>
-                  <p className="mt-2 text-sm text-dim">The clock is stopped. Yes takes this answer; no keeps what you typed.</p>
+                  <p className="mt-2 text-sm text-dim"><T>{"The clock is stopped. Yes takes this answer; no keeps what you typed."}</T></p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <button className="btn-primary" autoFocus disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, true)}>Yes, that&apos;s it</button>
-                    <button className="btn-ghost" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}>No</button>
+                    <button className="btn-primary" autoFocus disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, true)}><T>{"Yes, that's it"}</T></button>
+                    <button className="btn-ghost" disabled={busy} onClick={() => submit(phase.q, phase.s.submitted, false)}><T>{"No"}</T></button>
                   </div>
                 </>
               )}
@@ -475,7 +475,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
   return (
     <div className={`card relative p-4 text-center sm:p-5 ${showResult && !tier ? "anim-shake" : ""}`}>
       <p className="text-muted">
-        You said <span className="text-chalk">{r.submitted ? `"${r.submitted}"` : "nothing"}</span>
+        <T>{"You said"}</T> <span className="text-chalk">{r.submitted ? `"${r.submitted}"` : "nothing"}</span>
         {r.matched && r.matched.toLowerCase() !== r.submitted.toLowerCase() && <> → <span className="text-chalk">{r.matched}</span></>}
       </p>
 
@@ -483,7 +483,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
         <div className="relative mt-3">
           {stage === "flight" ? (
             <>
-              <p className="pixel mb-3 text-[9px] uppercase text-pitch">✓ Valid! Shot incoming...</p>
+              <p className="pixel mb-3 text-[9px] uppercase text-pitch"><T>{"✓ Valid! Shot incoming..."}</T></p>
               <RarityReel result={r.rarity} duration={phase.flightMs} />
             </>
           ) : (
@@ -504,11 +504,11 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
 
       {!tier && (
         stage === "flight" ? (
-          <p className="pixel mt-4 text-[10px] uppercase text-gold">Shot incoming...</p>
+          <p className="pixel mt-4 text-[10px] uppercase text-gold"><T>{"Shot incoming..."}</T></p>
         ) : (
           <>
             <p className="pixel mt-4 text-base uppercase text-danger anim-pop">{timedOut ? "Time up!" : "Saved!"}</p>
-            <p className="mt-2 text-muted">{timedOut ? "The whistle went before you shot." : "That isn't one of the accepted answers."} 0 points.</p>
+            <p className="mt-2 text-muted">{timedOut ? "The whistle went before you shot." : "That isn't one of the accepted answers."} <T>{"0 points."}</T></p>
           </>
         )
       )}
@@ -517,21 +517,21 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
         <div className="mt-4">
           {r.done && mode === "unlimited" ? (
             <div className="anim-rise">
-              <p className="pixel text-xs uppercase leading-relaxed">Set over · {goals}/7 goals · <span className="text-gold">{total} pts</span></p>
-              <p className="mt-1 text-sm text-dim">Unranked: practice points never touch the leaderboards.</p>
+              <p className="pixel text-xs uppercase leading-relaxed"><T>{"Set over ·"}</T> {goals}<T>{"/7 goals ·"}</T> <span className="text-gold">{total} <T>{"pts"}</T></span></p>
+              <p className="mt-1 text-sm text-dim"><T>{"Unranked: practice points never touch the leaderboards."}</T></p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button className="btn-primary" onClick={onNewSet} disabled={busy}>▶ Next set</button>
-                <Link href="/" className="btn-ghost">Quit</Link>
+                <button className="btn-primary" onClick={onNewSet} disabled={busy}><T>{"▶ Next set"}</T></button>
+                <Link href="/" className="btn-ghost"><T>{"Quit"}</T></Link>
               </div>
             </div>
           ) : r.done ? (
             <div className="anim-rise">
-              <p className="pixel text-xs uppercase leading-relaxed">Full-time! · {goals}/7 goals · <span className="text-gold">{total} pts</span></p>
-              <Link href={resultsHref} className="btn-primary mt-4">▶ Match report</Link>
+              <p className="pixel text-xs uppercase leading-relaxed"><T>{"Full-time! ·"}</T> {goals}<T>{"/7 goals ·"}</T> <span className="text-gold">{total} <T>{"pts"}</T></span></p>
+              <Link href={resultsHref} className="btn-primary mt-4"><T>{"▶ Match report"}</T></Link>
             </div>
           ) : (
             <button className="btn-primary relative overflow-hidden" onClick={onNext} disabled={busy}>
-              Next shot ▶
+              <T>{"Next shot ▶"}</T>
               {advanceAt && <AdvanceBar until={advanceAt} />}
             </button>
           )}

@@ -9,6 +9,9 @@ import { VipBadge } from "@/components/VipBadge";
 import { useArcadeAccess } from "@/lib/arcade";
 import { useApi } from "@/lib/api";
 import { CoinCount } from "./Coins";
+import { setLanguage, useLang } from "./I18n";
+import { LANGS } from "@/lib/i18n";
+import { T } from "@/components/T";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
@@ -61,7 +64,7 @@ function AccountChip() {
     return (
       <Link href={`/login?callbackUrl=${encodeURIComponent(path === "/login" ? "/profile" : path)}`} className="btn-ghost whitespace-nowrap !px-3 !py-2 !text-[9px]">
         {/* "P1" only where there's room: on phones the Support heart sits beside it. */}
-        <span className="hidden sm:inline">P1 </span>Sign in
+        <span className="hidden sm:inline">P1 </span><T>{"Sign in"}</T>
       </Link>
     );
   }
@@ -83,7 +86,7 @@ function SupportButton() {
   return (
     <Link href="/support" title="Support RABONA" aria-label="Support RABONA"
       className="btn-ghost whitespace-nowrap !px-2.5 !py-2 !text-[9px] sm:!px-3 md:!px-2.5 xl:!px-3 md:mr-1">
-      ❤️<span className="hidden sm:inline md:hidden xl:inline"> Support</span>
+      ❤️<span className="hidden sm:inline md:hidden xl:inline"> <T>{"Support"}</T></span>
     </Link>
   );
 }
@@ -107,7 +110,7 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
     <li key={n.href}>
       <Link href={n.href} onClick={onClose}
         className={`pixel flex items-center gap-3 px-4 py-3.5 text-[11px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-chalk hover:bg-card-2"}`}>
-        <PixelIcon name={n.icon} size={16} />{n.label}
+        <PixelIcon name={n.icon} size={16} /><T>{n.label}</T>
       </Link>
     </li>
   );
@@ -118,20 +121,37 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
         className={`absolute inset-y-0 end-0 flex w-[min(20rem,86vw)] flex-col border-s-4 border-edge bg-[#0d0a24] shadow-[-4px_0_0_#2f9e2a] transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"}`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex h-16 items-center justify-between border-b-4 border-edge px-4">
-          <span className="flex items-center gap-3"><span className="pixel text-[11px] uppercase text-gold">Menu</span>
+          <span className="flex items-center gap-3"><span className="pixel text-[11px] uppercase text-gold"><T>{"Menu"}</T></span>
             {wallet && <Link href="/store" onClick={onClose} title="Your coins"><CoinCount coins={wallet.coins} /></Link>}</span>
           <button onClick={onClose} aria-label="Close menu" className="grid size-10 place-items-center text-muted hover:text-chalk"><PixelIcon name="close" size={14} /></button>
         </div>
         <div className="flex-1 overflow-y-auto py-2">
-          <Link href="/play" onClick={onClose} className="btn-primary mx-4 my-2 flex justify-center !py-3">Play today</Link>
+          <Link href="/play" onClick={onClose} className="btn-primary mx-4 my-2 flex justify-center !py-3"><T>{"Play today"}</T></Link>
           <ul className="mt-2">{NAV.map(item)}</ul>
           <ul className="mt-2 border-t-4 border-edge pt-2">{more.map(item)}</ul>
         </div>
+        <LanguagePicker />
         <p className="border-t-4 border-edge px-4 py-3 text-xs text-dim">
-          <Link href="/privacy" onClick={onClose} className="underline">Privacy</Link> · <Link href="/terms" onClick={onClose} className="underline">Terms</Link> ·{" "}
-          <Link href="/refunds" onClick={onClose} className="underline">Refunds</Link> · <Link href="/report" onClick={onClose} className="underline">Report a question</Link>
+          <Link href="/privacy" onClick={onClose} className="underline"><T>{"Privacy"}</T></Link> · <Link href="/terms" onClick={onClose} className="underline"><T>{"Terms"}</T></Link> ·{" "}
+          <Link href="/refunds" onClick={onClose} className="underline"><T>{"Refunds"}</T></Link> · <Link href="/report" onClick={onClose} className="underline"><T>{"Report a question"}</T></Link>
         </p>
       </nav>
+    </div>
+  );
+}
+
+/** The site's language (saved in a cookie; the page reloads in it). */
+function LanguagePicker() {
+  const { lang } = useLang();
+  return (
+    <div className="border-t-4 border-edge px-4 py-3">
+      <p className="pixel mb-2 text-[9px] uppercase text-dim"><T>Language</T></p>
+      <div className="flex flex-wrap gap-1.5">
+        {LANGS.map((l) => (
+          <button key={l.code} onClick={() => l.code !== lang && setLanguage(l.code)} aria-pressed={l.code === lang} lang={l.code}
+            className={`border-2 px-2 py-1 text-sm ${l.code === lang ? "border-pitch bg-pitch/15 text-pitch" : "border-edge text-muted hover:text-chalk"}`}>{l.name}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -155,10 +175,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href}
                   className={`pixel flex items-center gap-1.5 px-2.5 py-2 text-[9px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-muted hover:text-chalk"}`}>
-                  <PixelIcon name={n.icon} size={12} />{n.label}
+                  <PixelIcon name={n.icon} size={12} /><T>{n.label}</T>
                 </Link>
               ))}
-              <Link href="/play" className="btn-primary mx-2 !px-3 !py-2 !text-[10px]">Play</Link>
+              <Link href="/play" className="btn-primary mx-2 !px-3 !py-2 !text-[10px]"><T>{"Play"}</T></Link>
               <SupportButton />
               <AccountChip />
             </nav>
@@ -172,18 +192,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           )}
-          {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk">◄ Exit</Link>}
+          {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk"><T>{"◄ Exit"}</T></Link>}
         </div>
       </header>
       <main className={`mx-auto w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}</main>
       {!inGame && (
         <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-sm text-dim">
-          RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·{" "}
-          <Link href="/privacy" className="underline hover:text-muted">Privacy</Link> ·{" "}
-          <Link href="/terms" className="underline hover:text-muted">Terms</Link> ·{" "}
-          <Link href="/refunds" className="underline hover:text-muted">Refunds</Link> ·{" "}
-          <Link href="/report" className="underline hover:text-muted">Report a question</Link> ·{" "}
-          <Link href="/support" className="underline hover:text-muted">❤️ Support RABONA</Link>
+          <T>{"RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·"}</T>{" "}
+          <Link href="/privacy" className="underline hover:text-muted"><T>{"Privacy"}</T></Link> ·{" "}
+          <Link href="/terms" className="underline hover:text-muted"><T>{"Terms"}</T></Link> ·{" "}
+          <Link href="/refunds" className="underline hover:text-muted"><T>{"Refunds"}</T></Link> ·{" "}
+          <Link href="/report" className="underline hover:text-muted"><T>{"Report a question"}</T></Link> ·{" "}
+          <Link href="/support" className="underline hover:text-muted"><T>{"❤️ Support RABONA"}</T></Link>
         </footer>
       )}
       {!inGame && <Drawer open={menu} onClose={closeMenu} active={active} />}

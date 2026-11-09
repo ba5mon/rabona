@@ -1,15 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
+import { Noto_Kufi_Arabic, Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
+import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { Ads } from "@/components/Ads";
 import { Shell } from "@/components/Shell";
 import { canonicalOrigin } from "@/lib/move";
+import { I18nProvider } from "@/components/I18n";
+import { LANG_COOKIE, isLang, isRtl } from "@/lib/i18n";
+import { dictFor } from "@/i18n";
 import "./globals.css";
 
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-pixelify" });
 const pressStart = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--font-press-start" });
 const vt323 = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt323" });
+// The pixel fonts have no Arabic letters: Arabic pages use this blocky Kufi instead (globals.css, html[lang=ar]).
+const kufi = Noto_Kufi_Arabic({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-arabic" });
 // Digits only (U+0030–0039) in Press Start 2P, listed before Pixelify Sans: Pixelify's 2/5 read like Z/S
 // ("25" looked like "28"). Press Start draws digits 12.5% above the baseline, so this digits-only copy has them
 // moved down onto it (fontTools), and 72% makes them exactly cap height (875 × 0.72 ≈ Pixelify's 631). OFL.
@@ -47,12 +53,14 @@ export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width"
 
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const c = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = isLang(c) ? c : "en";
   return (
-    <html lang="en" className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable}`}>
+    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${kufi.variable}`}>
       <body>
         <div className="stadium-bg" aria-hidden />
-        <Shell>{children}</Shell>
+        <I18nProvider lang={lang} dict={dictFor(lang)}><Shell>{children}</Shell></I18nProvider>
         <Ads />
         {CF_ANALYTICS_TOKEN && (
           // Cloudflare Web Analytics: cookieless visitor counts (pages, countries, referrers).

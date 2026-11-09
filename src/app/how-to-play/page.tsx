@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RarityChip } from "@/components/Rarity";
 import { RARITY_TIERS } from "@/lib/shared";
+import { T } from "@/components/T";
 
 export const metadata = { title: "How to play · RABONA" };
 
@@ -15,8 +16,8 @@ export default function HowToPlay() {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">How to play</h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted">RABONA rewards football knowledge that goes deeper than everybody else's. The obvious answer is fine; the forgotten one wins.</p>
+        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"How to play"}</T></h1>
+        <p className="mt-3 max-w-2xl text-lg text-muted"><T>{"RABONA rewards football knowledge that goes deeper than everybody else's. The obvious answer is fine; the forgotten one wins."}</T></p>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-2">
@@ -30,16 +31,14 @@ export default function HowToPlay() {
       </section>
 
       <section className="card p-6">
-        <h2 className="pixel text-sm uppercase leading-relaxed text-gold">Rarity tiers</h2>
+        <h2 className="pixel text-sm uppercase leading-relaxed text-gold"><T>{"Rarity tiers"}</T></h2>
         <p className="mt-2 text-muted">
-          Every accepted answer has a fixed rarity, set in advance and the same for every player. It measures how
-          familiar the answer is: how much fans read about it (Wikipedia readership over the past year), checked against
-          our curated answer lists and reviewed by hand. A rare answer stays rare however many people find it.
+          <T>{"Every accepted answer has a fixed rarity, set in advance and the same for every player. It measures how familiar the answer is: how much fans read about it (Wikipedia readership over the past year), checked against our curated answer lists and reviewed by hand. A rare answer stays rare however many people find it."}</T>
         </p>
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left">
             <thead className="text-xs uppercase tracking-[.16em] text-dim">
-              <tr><th className="py-2">Tier</th><th>What it means</th><th className="text-right">Points</th></tr>
+              <tr><th className="py-2"><T>{"Tier"}</T></th><th><T>{"What it means"}</T></th><th className="text-right"><T>{"Points"}</T></th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {RARITY_TIERS.map((t) => (
@@ -49,7 +48,7 @@ export default function HowToPlay() {
                   <td className="scoreboard text-right text-xl font-bold" style={{ color: t.color }}>{t.points}</td>
                 </tr>
               ))}
-              <tr><td className="py-3"><RarityChip rarity={null} /></td><td className="text-muted">Incorrect, blank or too late</td><td className="scoreboard text-right text-xl font-bold text-danger">0</td></tr>
+              <tr><td className="py-3"><RarityChip rarity={null} /></td><td className="text-muted"><T>{"Incorrect, blank or too late"}</T></td><td className="scoreboard text-right text-xl font-bold text-danger">0</td></tr>
             </tbody>
           </table>
         </div>
@@ -57,38 +56,38 @@ export default function HowToPlay() {
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="card p-6">
-          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Answer checking</h2>
+          <h2 className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"Answer checking"}</T></h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-            <li>Answers are checked on the server against a curated football database. They're never in your browser.</li>
-            <li>Accents, capitals and punctuation don&apos;t matter: <i>Modric</i> = <i>Luka Modrić</i>. Close to a right answer? You get a <i>Did you mean…?</i> and choose yes or no, with the clock stopped.</li>
-            <li>Nicknames and short forms work: <i>CR7</i>, <i>Man Utd</i>, <i>PSG</i>, <i>FC Bayern</i>, <i>Chicharito</i>.</li>
-            <li>Surnames alone count only if they can't mean two valid answers (two Müllers? Be specific).</li>
-            <li>Questions with a time range (e.g. "up to 2025") only accept answers inside it.</li>
+            <li><T>{"Answers are checked on the server against a curated football database. They're never in your browser."}</T></li>
+            <li><T>{"Accents, capitals and punctuation don't matter:"}</T> <i><T>{"Modric"}</T></i> = <i><T>{"Luka Modrić"}</T></i><T>{". Close to a right answer? You get a"}</T> <i><T>{"Did you mean…?"}</T></i> <T>{"and choose yes or no, with the clock stopped."}</T></li>
+            <li><T>{"Nicknames and short forms work:"}</T> <i><T>{"CR7"}</T></i>, <i><T>{"Man Utd"}</T></i>, <i><T>{"PSG"}</T></i>, <i><T>{"FC Bayern"}</T></i>, <i><T>{"Chicharito"}</T></i>.</li>
+            <li><T>{"Surnames alone count only if they can't mean two valid answers (two Müllers? Be specific)."}</T></li>
+            <li><T>{"Questions with a time range (e.g. \"up to 2025\") only accept answers inside it."}</T></li>
           </ul>
         </div>
         <div className="card p-6">
-          <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Fixed scores</h2>
+          <h2 className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"Fixed scores"}</T></h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-            <li>Your points are locked in the moment you answer. Nothing other players do changes them.</li>
-            <li>Results show what other fans answered, for fun. It doesn't affect anyone's score.</li>
-            <li>Each question also shows the rarest answer anyone gave that day, and once the day is over, a few deep cuts nobody found.</li>
-            <li>Tiers are relative to the question: an answer is compared with the other right answers to that question.</li>
-            <li>Leaving mid-question doesn't pause the clock. That question expires.</li>
+            <li><T>{"Your points are locked in the moment you answer. Nothing other players do changes them."}</T></li>
+            <li><T>{"Results show what other fans answered, for fun. It doesn't affect anyone's score."}</T></li>
+            <li><T>{"Each question also shows the rarest answer anyone gave that day, and once the day is over, a few deep cuts nobody found."}</T></li>
+            <li><T>{"Tiers are relative to the question: an answer is compared with the other right answers to that question."}</T></li>
+            <li><T>{"Leaving mid-question doesn't pause the clock. That question expires."}</T></li>
           </ul>
         </div>
       </section>
 
       <section className="card p-6">
-        <h2 className="pixel text-xs uppercase leading-relaxed text-gold">Accounts & Unlimited</h2>
+        <h2 className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"Accounts & Unlimited"}</T></h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-          <li>The daily matchday is free and needs no account. Sign in with Google to keep your streak and stats on every device.</li>
-          <li><b className="text-gold">RABONA Unlimited</b> ($5/month) unlocks endless sets of seven, by topic or mixed.</li>
-          <li>Unlimited is <b className="text-chalk">unranked</b>: it never affects leaderboards, streaks or daily stats. Upcoming daily questions are held back from it.</li>
+          <li><T>{"The daily matchday is free and needs no account. Sign in with Google to keep your streak and stats on every device."}</T></li>
+          <li><b className="text-gold"><T>{"RABONA Unlimited"}</T></b> <T>{"($5/month) unlocks endless sets of seven, by topic or mixed."}</T></li>
+          <li><T>{"Unlimited is"}</T> <b className="text-chalk"><T>{"unranked"}</T></b><T>{": it never affects leaderboards, streaks or daily stats. Upcoming daily questions are held back from it."}</T></li>
         </ul>
       </section>
 
       <div className="text-center">
-        <Link href="/play" className="btn-primary text-lg">Play today's seven →</Link>
+        <Link href="/play" className="btn-primary text-lg"><T>{"Play today's seven →"}</T></Link>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { T } from "@/components/T";
 
 interface Status { enabled: boolean; publicKey: string; hours: number[]; subscribed: boolean; hour: number }
 type Support = "checking" | "ok" | "ios-home-screen" | "unsupported";
@@ -113,7 +114,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
     if (support !== "ok" || on || !status) return null;
     return (
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
-        <p className="text-sm text-muted"><b className="text-chalk">Don&apos;t lose your streak.</b> Get a reminder when tomorrow&apos;s seven go live.</p>
+        <p className="text-sm text-muted"><b className="text-chalk"><T>{"Don't lose your streak."}</T></b> <T>{"Get a reminder when tomorrow's seven go live."}</T></p>
         <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={() => turnOn()} disabled={busy}>{busy ? "…" : "Remind me"}</button>
         {msg && <p className={`w-full text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
       </div>
@@ -122,15 +123,15 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
 
   return (
     <section className="card p-5">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-muted">Daily reminder</p>
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-muted"><T>{"Daily reminder"}</T></p>
       {support === "ios-home-screen" ? (
         <p className="mt-2 text-sm text-muted">
-          On iPhone, reminders work from the home-screen app: tap <b className="text-chalk">Share</b> then{" "}
-          <b className="text-chalk">Add to Home Screen</b>, open RABONA from there, and turn reminders on here.
+          <T>{"On iPhone, reminders work from the home-screen app: tap"}</T> <b className="text-chalk"><T>{"Share"}</T></b> <T>{"then"}</T>{" "}
+          <b className="text-chalk"><T>{"Add to Home Screen"}</T></b><T>{", open RABONA from there, and turn reminders on here."}</T>
         </p>
       ) : (
         <>
-          <p className="mt-2 text-sm text-muted">One notification a day, only if you haven&apos;t played today&apos;s seven yet.</p>
+          <p className="mt-2 text-sm text-muted"><T>{"One notification a day, only if you haven't played today's seven yet."}</T></p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <select className="input-pitch !w-auto !py-2 !text-base" value={status?.hour ?? 18} disabled={busy || !status}
               onChange={(e) => { const h = Number(e.target.value); if (on) turnOn(h); else if (status) setStatus({ ...status, hour: h }); }}
@@ -139,8 +140,8 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
             </select>
             {on ? (
               <>
-                <button className="btn-ghost !py-2 text-sm" onClick={test} disabled={busy}>Send a test</button>
-                <button className="btn-ghost !py-2 text-sm" onClick={turnOff} disabled={busy}>Turn off</button>
+                <button className="btn-ghost !py-2 text-sm" onClick={test} disabled={busy}><T>{"Send a test"}</T></button>
+                <button className="btn-ghost !py-2 text-sm" onClick={turnOff} disabled={busy}><T>{"Turn off"}</T></button>
               </>
             ) : (
               <button className="btn-primary !py-2" onClick={() => turnOn()} disabled={busy || !status}>{busy ? "…" : "Turn on reminders"}</button>

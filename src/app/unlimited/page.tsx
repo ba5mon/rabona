@@ -7,6 +7,7 @@ import { openPaddleCheckout } from "@/components/PaddleCheckout";
 import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
 import { FOUNDER, PLANS, type CheckoutPlan, type UnlimitedInfo, type VoucherInfo } from "@/lib/shared";
+import { T } from "@/components/T";
 
 export default function UnlimitedPage() {
   return (
@@ -74,7 +75,7 @@ function Unlimited() {
   }
 
   if (info.loading && !info.data) return <div className="card card-solid mx-auto h-72 max-w-2xl animate-pulse" />;
-  if (info.error) return <p className="text-danger">{info.error.message} <button className="underline" onClick={info.reload}>Retry</button></p>;
+  if (info.error) return <p className="text-danger">{info.error.message} <button className="underline" onClick={info.reload}><T>{"Retry"}</T></button></p>;
   const u = info.data!;
 
   const a = account.data;
@@ -85,16 +86,16 @@ function Unlimited() {
     <div className="mx-auto max-w-3xl space-y-6">
       {a?.subscription?.paymentFailed && !a.subscription.active && (
         <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
-          Your Unlimited renewal payment failed, so access is paused. <Link href="/profile" className="font-semibold underline">Update your payment method</Link> to resume.
+          <T>{"Your Unlimited renewal payment failed, so access is paused."}</T> <Link href="/profile" className="font-semibold underline"><T>{"Update your payment method"}</T></Link> <T>{"to resume."}</T>
         </p>
       )}
-      {checkout === "cancelled" && <p className="rounded-xl border border-line-strong px-4 py-3 text-sm text-muted">Checkout cancelled. You haven't been charged.</p>}
+      {checkout === "cancelled" && <p className="rounded-xl border border-line-strong px-4 py-3 text-sm text-muted"><T>{"Checkout cancelled. You haven't been charged."}</T></p>}
       <section className="card relative overflow-hidden p-7 text-center sm:p-10">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pitch via-gold to-pitch" />
-        <p className="chip !border-gold/40 !text-gold">RABONA Unlimited</p>
-        <h1 className="pixel mt-4 text-xl uppercase leading-relaxed sm:text-2xl">One a day<br />not enough?</h1>
+        <p className="chip !border-gold/40 !text-gold"><T>{"RABONA Unlimited"}</T></p>
+        <h1 className="pixel mt-4 text-xl uppercase leading-relaxed sm:text-2xl"><T>{"One a day"}</T><br /><T>{"not enough?"}</T></h1>
         <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
-          Unlimited, unranked football trivia whenever you want. The daily matchday stays free for everyone.
+          <T>{"Unlimited, unranked football trivia whenever you want. The daily matchday stays free for everyone."}</T>
         </p>
         <div className={`mx-auto mt-7 grid gap-3 ${yearlyOn ? "max-w-md grid-cols-2" : "max-w-[14rem] grid-cols-1"}`} role="radiogroup" aria-label="Choose a plan">
           {(yearlyOn ? (["monthly", "yearly"] as const) : (["monthly"] as const)).map((id) => {
@@ -105,7 +106,7 @@ function Unlimited() {
                 className={`relative border-4 px-3 pb-3 pt-5 text-center ${on ? "border-pitch bg-pitch/10" : "border-edge bg-[#0b0822] hover:border-line-strong"}`}>
                 {p.save && (
                   <span className="pixel absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap border-2 border-edge bg-gold px-1.5 py-1 text-[8px] text-edge">
-                    Save {p.save}
+                    <T>{"Save"}</T> {p.save}
                   </span>
                 )}
                 <span className={`pixel block text-[9px] uppercase ${on ? "text-pitch" : "text-muted"}`}>{id === "yearly" ? "Yearly" : "Monthly"}</span>
@@ -119,27 +120,27 @@ function Unlimited() {
           <button role="radio" aria-checked={plan === "lifetime"} onClick={() => setPicked("lifetime")}
             className={`relative mx-auto mt-3 block w-full max-w-md border-4 px-4 pb-3 pt-5 text-center ${plan === "lifetime" ? "border-gold bg-gold/10" : "border-edge bg-[#0b0822] hover:border-line-strong"}`}>
             <span className="pixel absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap border-2 border-edge bg-pink px-1.5 py-1 text-[8px] text-edge">
-              Only {founder!.left} of {FOUNDER.limit} left
+              <T>{"Only"}</T> {founder!.left} <T>{"of"}</T> {FOUNDER.limit} <T>{"left"}</T>
             </span>
-            <span className={`pixel block text-[9px] uppercase ${plan === "lifetime" ? "text-gold" : "text-muted"}`}>Founder&apos;s Pass · lifetime</span>
-            <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{FOUNDER.price}</span><span className="text-muted"> once</span></span>
-            <span className="mt-1 block text-xs text-dim">One payment, Unlimited for life. For the first {FOUNDER.limit} only.</span>
+            <span className={`pixel block text-[9px] uppercase ${plan === "lifetime" ? "text-gold" : "text-muted"}`}><T>{"Founder's Pass · lifetime"}</T></span>
+            <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{FOUNDER.price}</span><span className="text-muted"> <T>{"once"}</T></span></span>
+            <span className="mt-1 block text-xs text-dim"><T>{"One payment, Unlimited for life. For the first"}</T> {FOUNDER.limit} <T>{"only."}</T></span>
           </button>
         )}
         <p className="mt-4 text-xs text-dim">
           {plan === "lifetime"
-            ? <>One payment, no renewals: Unlimited for as long as RABONA runs. 14-day money-back guarantee. Billed in USD. </>
-            : <>Renews every {PLANS[plan].per} until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD. </>}
-          See the <Link href="/terms" className="underline">Terms</Link> and <Link href="/refunds" className="underline">Refund Policy</Link>.
+            ? <><T>{"One payment, no renewals: Unlimited for as long as RABONA runs. 14-day money-back guarantee. Billed in USD."}</T> </>
+            : <><T>{"Renews every"}</T> {PLANS[plan].per} <T>{"until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD."}</T> </>}
+          <T>{"See the"}</T> <Link href="/terms" className="underline"><T>{"Terms"}</T></Link> <T>{"and"}</T> <Link href="/refunds" className="underline"><T>{"Refund Policy"}</T></Link>.
         </p>
 
         <div className="mt-7">
           {!a ? (
-            <span className="btn-primary opacity-60">Loading…</span>
+            <span className="btn-primary opacity-60"><T>{"Loading…"}</T></span>
           ) : !a.signedIn ? (
             <>
-              <Link href="/login?callbackUrl=/unlimited" className="btn-primary text-lg">Sign in to subscribe →</Link>
-              <p className="mt-2 text-xs text-dim">Your subscription is tied to your Google account.</p>
+              <Link href="/login?callbackUrl=/unlimited" className="btn-primary text-lg"><T>{"Sign in to subscribe →"}</T></Link>
+              <p className="mt-2 text-xs text-dim"><T>{"Your subscription is tied to your Google account."}</T></p>
             </>
           ) : (
             <>
@@ -148,13 +149,13 @@ function Unlimited() {
                   : busy ? "Opening secure checkout…"
                   : plan === "lifetime" ? `Get the Founder's Pass for ${FOUNDER.price} →` : `Subscribe for ${PLANS[plan].price}/${PLANS[plan].per} →`}
               </button>
-              {a.billing.paddle && <p className="mt-2 text-xs text-dim">Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile.</p>}
+              {a.billing.paddle && <p className="mt-2 text-xs text-dim"><T>{"Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile."}</T></p>}
               {a.billing.test && (
                 <p className="mx-auto mt-3 max-w-sm rounded-xl border border-dashed border-gold/40 px-3 py-2 text-xs text-gold">
-                  Test mode: Paddle isn't configured, so this activates a no-charge test subscription on this local server.
+                  <T>{"Test mode: Paddle isn't configured, so this activates a no-charge test subscription on this local server."}</T>
                 </p>
               )}
-              {!a.billing.paddle && !a.billing.test && <p className="mt-2 text-xs text-danger">Payments aren't configured on this server yet.</p>}
+              {!a.billing.paddle && !a.billing.test && <p className="mt-2 text-xs text-danger"><T>{"Payments aren't configured on this server yet."}</T></p>}
             </>
           )}
           {err && <p className="mt-3 text-sm text-danger">{err}</p>}
@@ -173,7 +174,7 @@ function Unlimited() {
         ))}
       </section>
       <p className="text-center text-xs text-dim">
-        Why unranked? Daily tables compare everyone on the same seven questions. Unlimited is practice, so it never affects rankings, streaks or daily stats.
+        <T>{"Why unranked? Daily tables compare everyone on the same seven questions. Unlimited is practice, so it never affects rankings, streaks or daily stats."}</T>
       </p>
     </div>
   );
@@ -202,8 +203,8 @@ function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed
   }
   return (
     <section className="card p-5">
-      <p className="pixel text-[10px] uppercase leading-relaxed text-gold">Redeem a voucher</p>
-      <p className="mt-1 text-sm text-muted">Got a RABONA voucher code? It unlocks Unlimited for free until its end date. No card needed.</p>
+      <p className="pixel text-[10px] uppercase leading-relaxed text-gold"><T>{"Redeem a voucher"}</T></p>
+      <p className="mt-1 text-sm text-muted"><T>{"Got a RABONA voucher code? It unlocks Unlimited for free until its end date. No card needed."}</T></p>
       {signedIn ? (
         <form onSubmit={redeem} className="mt-3 flex flex-wrap gap-2">
           <input className="input-pitch !w-60 !py-2 font-mono !text-2xl uppercase tracking-wider" placeholder="RAB-XXXX-XXXX" value={code} maxLength={20}
@@ -211,7 +212,7 @@ function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed
           <button className="btn-primary !py-2" disabled={busy || code.replace(/[^A-Z0-9]/gi, "").length < 8}>{busy ? "Checking…" : "Redeem"}</button>
         </form>
       ) : (
-        <Link href="/login?callbackUrl=/unlimited" className="btn-ghost mt-3 !py-2 text-sm">Sign in to redeem a voucher</Link>
+        <Link href="/login?callbackUrl=/unlimited" className="btn-ghost mt-3 !py-2 text-sm"><T>{"Sign in to redeem a voucher"}</T></Link>
       )}
       {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
     </section>

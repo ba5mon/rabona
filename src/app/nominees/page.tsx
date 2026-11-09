@@ -8,6 +8,7 @@ import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge
 import { VipBadge } from "@/components/VipBadge";
 import { useApi } from "@/lib/api";
 import type { AwardKind } from "@/lib/shared";
+import { T } from "@/components/T";
 
 interface Row {
   rank: number; playerId: string; name: string; avatar: string; vip: boolean; isYou: boolean;
@@ -38,10 +39,9 @@ export default function NomineesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">Nominees</h1>
+        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"Nominees"}</T></h1>
         <p className="mt-2 text-muted">
-          The race for the season&apos;s awards. Points from your daily answers{data?.keepyCounts ? " plus a Keepy-Uppy bonus for each day's finish" : ""}.
-          Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner.
+          <T>{"The race for the season's awards. Points from your daily answers"}</T>{data?.keepyCounts ? " plus a Keepy-Uppy bonus for each day's finish" : ""}<T>{". Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner."}</T>
         </p>
       </div>
 
@@ -49,7 +49,7 @@ export default function NomineesPage() {
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={kind === t.id} onClick={() => setKind(t.id)}
             className={`pixel flex-1 px-2 py-3 text-[9px] uppercase sm:text-[10px] ${kind === t.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
-            {AWARD_NAMES[t.id].replace("Player of the ", "")}
+            <T>{t.label}</T>
           </button>
         ))}
       </div>
@@ -57,51 +57,51 @@ export default function NomineesPage() {
       {data && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="card p-4">
-            <p className="pixel text-[9px] uppercase text-dim">{AWARD_NAMES[data.kind]} · {period(data)}</p>
-            <p className="mt-2 text-muted">Decided in <LiveCountdown ms={data.decidesIn} className="text-gold" /></p>
+            <p className="pixel text-[9px] uppercase text-dim"><T>{AWARD_NAMES[data.kind]}</T> · {period(data)}</p>
+            <p className="mt-2 text-muted"><T>{"Decided in"}</T> <LiveCountdown ms={data.decidesIn} className="text-gold" /></p>
             <p className="mt-1 text-xs text-dim">{data.kind === "year" ? "When 31 December ends (UTC)." : data.kind === "month" ? "When the last day of the month ends (UTC)." : "When Sunday ends (UTC)."}</p>
           </div>
           <div className="card flex items-center gap-3 p-4">
             <TrophyBadge kind={data.kind} />
             {data.holder ? (
               <p className="min-w-0 text-muted">
-                Holder: <span className="font-semibold text-chalk">{data.holder.name}</span>{" "}
-                <span className="text-xs text-dim">({period({ kind: data.kind, key: data.holder.from.slice(0, data.kind === "year" ? 4 : 7), from: data.holder.from, to: data.holder.to })}, {data.holder.points} pts)</span>
+                <T>{"Holder:"}</T> <span className="font-semibold text-chalk">{data.holder.name}</span>{" "}
+                <span className="text-xs text-dim">({period({ kind: data.kind, key: data.holder.from.slice(0, data.kind === "year" ? 4 : 7), from: data.holder.from, to: data.holder.to })}, {data.holder.points} <T>{"pts)"}</T></span>
               </p>
-            ) : <p className="text-muted">No holder yet. The first winner is crowned when this {data.kind} ends.</p>}
+            ) : <p className="text-muted"><T>{"No holder yet. The first winner is crowned when this"}</T> {data.kind} <T>{"ends."}</T></p>}
           </div>
         </div>
       )}
 
       {data && (
         <p className="card px-4 py-3 text-muted" aria-live="polite">
-          {data.you ? <>You&apos;re <span className="scoreboard text-pitch">#{data.you.rank}</span> of <span className="scoreboard text-chalk">{data.players}</span> nominees with <span className="scoreboard text-gold">{data.you.points}</span> pts.</>
-            : <>You&apos;re not a nominee yet. <Link href="/play" className="text-pitch underline">Play today&apos;s game</Link> to enter the race.</>}
+          {data.you ? <><T>{"You're"}</T> <span className="scoreboard text-pitch">#{data.you.rank}</span> <T>{"of"}</T> <span className="scoreboard text-chalk">{data.players}</span> <T>{"nominees with"}</T> <span className="scoreboard text-gold">{data.you.points}</span> <T>{"pts."}</T></>
+            : <><T>{"You're not a nominee yet."}</T> <Link href="/play" className="text-pitch underline"><T>{"Play today's game"}</T></Link> <T>{"to enter the race."}</T></>}
         </p>
       )}
 
       <div className="card overflow-hidden">
         <div className="grid grid-cols-[3rem_1fr_5rem] gap-2 border-b border-line px-4 py-3 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem]">
-          <span>Pos</span><span>Nominee</span><span className="hidden text-right sm:block">Answers</span><span className="hidden text-right sm:block">Keepy</span><span className="text-right">Points</span>
+          <span><T>{"Pos"}</T></span><span><T>{"Nominee"}</T></span><span className="hidden text-right sm:block"><T>{"Answers"}</T></span><span className="hidden text-right sm:block"><T>{"Keepy"}</T></span><span className="text-right"><T>{"Points"}</T></span>
         </div>
         {loading && !data && <div className="h-40 animate-pulse" />}
-        {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}>Retry</button></p>}
+        {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>}
         {data && data.rows.length === 0 && (
           <div className="p-10 text-center">
-            <p className="pixel text-xs uppercase leading-relaxed text-gold">No nominees yet</p>
-            <Link href="/play" className="btn-primary mt-5">Play now</Link>
+            <p className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"No nominees yet"}</T></p>
+            <Link href="/play" className="btn-primary mt-5"><T>{"Play now"}</T></Link>
           </div>
         )}
         <ol>{data?.rows.map((r) => <NomineeRow key={r.playerId} r={r} />)}</ol>
         {data?.you && !data.rows.some((r) => r.isYou) && (
           <div className="border-t-4 border-edge bg-[#0b0822]">
-            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim">Your position</p>
+            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim"><T>{"Your position"}</T></p>
             <ol><NomineeRow r={data.you} /></ol>
           </div>
         )}
       </div>
       <p className="text-xs text-dim">
-        Weeks run Monday to Sunday, months from the 1st to the last day, and the year to 31 December (UTC). Ties go to the player with fewer games played.
+        <T>{"Weeks run Monday to Sunday, months from the 1st to the last day, and the year to 31 December (UTC). Ties go to the player with fewer games played."}</T>
         {data?.keepyCounts && " Keepy-Uppy bonus per day: 1st +50, 2nd +40, 3rd +30, 4th–10th +15, any ranked score +5."}
       </p>
     </div>
@@ -120,7 +120,7 @@ function NomineeRow({ r }: { r: Row }) {
             <TrophyBadges holds={r.holds} />
             {r.vip && <VipBadge />}
           </span>
-          <span className="scoreboard text-xs text-muted sm:hidden">{r.daily} answers · {r.keepy} keepy</span>
+          <span className="scoreboard text-xs text-muted sm:hidden">{r.daily} <T>{"answers ·"}</T> {r.keepy} <T>{"keepy"}</T></span>
         </span>
       </span>
       <span className="scoreboard hidden text-right text-muted sm:block">{r.daily}</span>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAccount } from "@/lib/account";
 import { randomName } from "@/lib/names";
+import { T } from "@/components/T";
 
 /** Pages that should never be covered (legal pages are read by reviewers; login has its own flow). */
 const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"];
@@ -63,9 +64,9 @@ export function NamePrompt() {
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-[#07051a]/85 p-4" role="dialog" aria-modal="true" aria-labelledby="name-title">
       <form onSubmit={save} className="card w-full max-w-md p-6 text-center anim-pop sm:p-8">
-        <p className="pixel text-[10px] uppercase text-cyan">New player</p>
-        <h2 id="name-title" className="pixel mt-3 text-lg uppercase leading-relaxed text-pitch">Pick your player name</h2>
-        <p className="mt-2 text-muted">It's how you'll appear on the high scores. You can change it later in your profile.</p>
+        <p className="pixel text-[10px] uppercase text-cyan"><T>{"New player"}</T></p>
+        <h2 id="name-title" className="pixel mt-3 text-lg uppercase leading-relaxed text-pitch"><T>{"Pick your player name"}</T></h2>
+        <p className="mt-2 text-muted"><T>{"It's how you'll appear on the high scores. You can change it later in your profile."}</T></p>
         <input
           ref={input}
           className="input-pitch mt-5 text-center"
@@ -76,10 +77,10 @@ export function NamePrompt() {
           onChange={(e) => { setName(e.target.value); setErr(null); }}
           aria-label="Player name"
         />
-        <button type="button" onClick={roll} className="btn-ghost mt-3 w-full">🎲 Random name</button>
+        <button type="button" onClick={roll} className="btn-ghost mt-3 w-full"><T>{"🎲 Random name"}</T></button>
         {err && <p className="mt-3 text-sm text-danger">{err}</p>}
         <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? "Saving…" : "Let's play ▶"}</button>
-        <p className="mt-3 text-xs text-dim">2–20 letters, numbers, spaces, dots, dashes or underscores.</p>
+        <p className="mt-3 text-xs text-dim"><T>{"2–20 letters, numbers, spaces, dots, dashes or underscores."}</T></p>
       </form>
     </div>
   );

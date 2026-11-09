@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { gate } from "@/lib/gate";
 import { canonicalOrigin, moveToken } from "@/lib/move";
+import { LANG_COOKIE, fromAcceptLanguage, isLang } from "@/lib/i18n";
 
 export const PLAYER_COOKIE = "rb_pid";
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -31,18 +32,30 @@ export async function middleware(req: NextRequest) {
   if (moved) return moved;
   const closed = gate(req);
   if (closed) return closed;
+  // First visit: the site speaks the browser's language if it's one of ours (changed any time from the menu).
+  const lang = isLang(req.cookies.get(LANG_COOKIE)?.value) ? null : fromAcceptLanguage(req.headers.get("accept-language"));
+  const withLang = (res: NextResponse) => {
+    if (lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+    return res;
+  };
   // /api/move sets the cookie itself; a fresh id here would race it.
-  if (req.cookies.get(PLAYER_COOKIE)?.value || req.nextUrl.pathname === "/api/move") return NextResponse.next();
+  if (req.cookies.get(PLAYER_COOKIE)?.value || req.nextUrl.pathname === "/api/move") {
+    if (!lang) return NextResponse.next();
+    // the layout reads the cookie on this very request, so hand it the chosen language too
+    const h = new Headers(req.headers);
+    h.set("cookie", `${req.headers.get("cookie") ?? ""}; ${LANG_COOKIE}=${lang}`);
+    return withLang(NextResponse.next({ request: { headers: h } }));
+  }
   const id = crypto.randomUUID();
   const headers = new Headers(req.headers);
   const existing = req.headers.get("cookie");
-  headers.set("cookie", `${existing ? `${existing}; ` : ""}${PLAYER_COOKIE}=${id}`);
+  headers.set("cookie", `${existing ? `${existing}; ` : ""}${PLAYER_COOKIE}=${id}${lang ? `; ${LANG_COOKIE}=${lang}` : ""}`);
   const res = NextResponse.next({ request: { headers } });
   res.cookies.set(PLAYER_COOKIE, id, {
     httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 * 5,
     secure: process.env.NODE_ENV === "production",
   });
-  return res;
+  return withLang(res);
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

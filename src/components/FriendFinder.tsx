@@ -4,6 +4,7 @@ import { KitAvatar } from "@/components/KitAvatar";
 import { VipBadge } from "@/components/VipBadge";
 import { api } from "@/lib/api";
 import type { FriendCandidate, FriendRequests } from "@/lib/shared";
+import { T } from "@/components/T";
 
 /** Small pixel button that leaves room for the player's name on phones. */
 const SMALL = "pixel shrink-0 border-4 border-edge bg-pitch px-2 py-1.5 text-[8px] uppercase text-edge hover:brightness-110";
@@ -37,13 +38,13 @@ export function FriendRequestsList({ requests, onChange }: { requests: FriendReq
     <div className="mt-4 space-y-3">
       {requests.incoming.length > 0 && (
         <div className="border-4 border-edge bg-[#0b0822] p-3">
-          <p className="pixel text-[9px] uppercase text-gold">Friend requests</p>
+          <p className="pixel text-[9px] uppercase text-gold"><T>{"Friend requests"}</T></p>
           <ul className="mt-2 divide-y divide-line">
             {requests.incoming.map((p) => (
               <li key={p.id} className="flex items-center gap-3 py-2">
                 <Who p={p} />
-                <button className={SMALL} onClick={() => act("PATCH", p.id, true)}>Accept</button>
-                <button className="shrink-0 text-xs text-muted hover:text-danger" onClick={() => act("PATCH", p.id, false)}>Decline</button>
+                <button className={SMALL} onClick={() => act("PATCH", p.id, true)}><T>{"Accept"}</T></button>
+                <button className="shrink-0 text-xs text-muted hover:text-danger" onClick={() => act("PATCH", p.id, false)}><T>{"Decline"}</T></button>
               </li>
             ))}
           </ul>
@@ -51,12 +52,12 @@ export function FriendRequestsList({ requests, onChange }: { requests: FriendReq
       )}
       {requests.outgoing.length > 0 && (
         <div>
-          <p className="text-xs uppercase tracking-[.16em] text-dim">Waiting for an answer</p>
+          <p className="text-xs uppercase tracking-[.16em] text-dim"><T>{"Waiting for an answer"}</T></p>
           <ul className="mt-1 divide-y divide-line">
             {requests.outgoing.map((p) => (
               <li key={p.id} className="flex items-center gap-3 py-2">
                 <Who p={p} />
-                <button className="shrink-0 text-xs text-muted hover:text-danger" onClick={() => act("DELETE", p.id)}>Cancel</button>
+                <button className="shrink-0 text-xs text-muted hover:text-danger" onClick={() => act("DELETE", p.id)}><T>{"Cancel"}</T></button>
               </li>
             ))}
           </ul>
@@ -110,7 +111,7 @@ export function FriendSearch({ onChange }: { onChange: () => void }) {
       {err && <p className="mt-2 text-sm text-danger">{err}</p>}
       {results && (
         <ul className="mt-2 divide-y divide-line">
-          {results.length === 0 && <li className="py-2 text-sm text-muted">No players with that name.</li>}
+          {results.length === 0 && <li className="py-2 text-sm text-muted"><T>{"No players with that name."}</T></li>}
           {results.map((p) => (
             <li key={p.id} className="flex items-center gap-3 py-2">
               <Who p={p} />

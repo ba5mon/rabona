@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { T } from "@/components/T";
 
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -64,17 +65,17 @@ export function InstallPrompt() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon-192.png" alt="" width={44} height={44} className="shrink-0 border-4 border-edge [image-rendering:pixelated]" />
       <div className="min-w-0 flex-1">
-        <p className="pixel text-[10px] uppercase leading-relaxed text-pitch">Get the app</p>
+        <p className="pixel text-[10px] uppercase leading-relaxed text-pitch"><T>{"Get the app"}</T></p>
         {android ? (
-          <p className="mt-1 text-sm text-muted">Add RABONA to your home screen. It opens full-screen, like an app.</p>
+          <p className="mt-1 text-sm text-muted"><T>{"Add RABONA to your home screen. It opens full-screen, like an app."}</T></p>
         ) : (
           <p className="mt-1 text-sm text-muted">
-            Tap <b className="text-chalk">Share</b> <ShareIcon /> then <b className="text-chalk">Add to Home Screen</b> to play RABONA full-screen, like an app.
+            <T>{"Tap"}</T> <b className="text-chalk"><T>{"Share"}</T></b> <ShareIcon /> <T>{"then"}</T> <b className="text-chalk"><T>{"Add to Home Screen"}</T></b> <T>{"to play RABONA full-screen, like an app."}</T>
           </p>
         )}
         <div className="mt-3 flex gap-2">
-          {android && <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={install}>Install</button>}
-          <button className="btn-ghost !px-3 !py-2 !text-[10px]" onClick={dismiss}>Not now</button>
+          {android && <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={install}><T>{"Install"}</T></button>}
+          <button className="btn-ghost !px-3 !py-2 !text-[10px]" onClick={dismiss}><T>{"Not now"}</T></button>
         </div>
       </div>
     </section>

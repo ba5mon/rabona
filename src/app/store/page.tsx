@@ -8,6 +8,7 @@ import { useAccount } from "@/lib/account";
 import { api, ApiError, useApi } from "@/lib/api";
 import { decodeAvatar, encodeAvatar, type Pattern } from "@/lib/shared";
 import { SLOTS, type Look, type Slot, type StoreItem } from "@/lib/store-items";
+import { T } from "@/components/T";
 
 interface StoreState { coins: number; owned: string[]; equipped: Record<string, string>; look: Look; avatar: string; items: StoreItem[] }
 
@@ -21,7 +22,7 @@ export default function StorePage() {
   const name = account?.player?.name ?? "You";
 
   if (loading && !data) return <div className="card h-72 animate-pulse" />;
-  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? "Couldn't load the store."} <button className="underline" onClick={reload}>Retry</button></p>;
+  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? "Couldn't load the store."} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>;
   const s = state ?? data;
 
   const act = async (key: string, body: object, done: string) => {
@@ -36,8 +37,8 @@ export default function StorePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">Store</h1>
-          <p className="mt-2 text-muted">Spend the coins you earn from <Link href="/achievements" className="text-cyan underline">achievements, tasks and rankings</Link>. Coins can&apos;t be bought.</p>
+          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"Store"}</T></h1>
+          <p className="mt-2 text-muted"><T>{"Spend the coins you earn from"}</T> <Link href="/achievements" className="text-cyan underline"><T>{"achievements, tasks and rankings"}</T></Link><T>{". Coins can't be bought."}</T></p>
         </div>
         <div className="card flex items-center gap-4 px-4 py-3">
           <PlayerAvatar avatar={s.avatar} look={s.look} size={40} />
@@ -52,11 +53,11 @@ export default function StorePage() {
         <div className="flex w-max border-4 border-edge bg-[#0b0822]" role="tablist">
           {SLOTS.map((t) => (
             <button key={t.id} role="tab" aria-selected={slot === t.id} onClick={() => { setSlot(t.id); setMsg(null); }}
-              className={`pixel whitespace-nowrap px-3 py-3 text-[9px] uppercase ${slot === t.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>{t.label}</button>
+              className={`pixel whitespace-nowrap px-3 py-3 text-[9px] uppercase ${slot === t.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}><T>{t.label}</T></button>
           ))}
         </div>
       </div>
-      <p className="text-sm text-dim">{SLOTS.find((t) => t.id === slot)!.blurb}{(slot === "pattern" || slot === "color") && <> · once bought, pick it on your <Link href="/profile" className="text-cyan underline">profile</Link></>}</p>
+      <p className="text-sm text-dim"><T>{SLOTS.find((t) => t.id === slot)!.blurb}</T>{(slot === "pattern" || slot === "color") && <> <T>{"· once bought, pick it on your"}</T> <Link href="/profile" className="text-cyan underline"><T>{"profile"}</T></Link></>}</p>
       {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`} aria-live="polite">{msg.text}</p>}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -67,7 +68,7 @@ export default function StorePage() {
           return (
             <li key={it.id} className="card flex flex-col items-center gap-3 p-4 text-center">
               <div className="grid h-20 place-items-center"><Preview item={it} avatar={s.avatar} look={s.look} name={name} /></div>
-              <p className="pixel text-[10px] uppercase leading-relaxed text-chalk">{it.name}</p>
+              <p className="pixel text-[10px] uppercase leading-relaxed text-chalk"><T>{it.name}</T></p>
               {!owned ? (
                 <button className="btn-primary w-full !py-2 !text-[9px]" disabled={short || busy === it.id}
                   onClick={() => act(it.id, { buy: it.id }, `${it.name} is yours!`)}>
@@ -77,12 +78,12 @@ export default function StorePage() {
                 <Link href="/profile" className="btn-ghost w-full !py-2 !text-[9px]">{worn ? "Wearing" : "Use on profile"}</Link>
               ) : worn ? (
                 <button className="btn-ghost w-full !py-2 !text-[9px]" disabled={busy === it.id}
-                  onClick={() => act(it.id, { equip: { slot: it.slot, id: null } }, "Taken off.")}>Take off</button>
+                  onClick={() => act(it.id, { equip: { slot: it.slot, id: null } }, "Taken off.")}><T>{"Take off"}</T></button>
               ) : (
                 <button className="btn-primary w-full !py-2 !text-[9px]" disabled={busy === it.id}
-                  onClick={() => act(it.id, { equip: { slot: it.slot, id: it.id } }, `Wearing ${it.name}.`)}>Equip</button>
+                  onClick={() => act(it.id, { equip: { slot: it.slot, id: it.id } }, `Wearing ${it.name}.`)}><T>{"Equip"}</T></button>
               )}
-              {!owned && short && <p className="-mt-1 text-[11px] text-dim">{it.price - s.coins} more coins</p>}
+              {!owned && short && <p className="-mt-1 text-[11px] text-dim">{it.price - s.coins} <T>{"more coins"}</T></p>}
             </li>
           );
         })}

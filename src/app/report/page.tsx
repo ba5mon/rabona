@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { api, useApi } from "@/lib/api";
 import type { ReportOption } from "@/lib/shared";
+import { T } from "@/components/T";
 
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 
@@ -44,9 +45,9 @@ function Report() {
   if (sent) {
     return (
       <div className="card mx-auto max-w-xl p-8 text-center">
-        <p className="pixel text-sm uppercase leading-relaxed text-pitch">Thanks for the report!</p>
-        <p className="mt-3 text-muted">We&apos;ll check it. If a correct answer was marked wrong, we fix the question and everyone who gave that answer gets their points.</p>
-        <Link href="/" className="btn-primary mt-6">Back to the game</Link>
+        <p className="pixel text-sm uppercase leading-relaxed text-pitch"><T>{"Thanks for the report!"}</T></p>
+        <p className="mt-3 text-muted"><T>{"We'll check it. If a correct answer was marked wrong, we fix the question and everyone who gave that answer gets their points."}</T></p>
+        <Link href="/" className="btn-primary mt-6"><T>{"Back to the game"}</T></Link>
       </div>
     );
   }
@@ -54,18 +55,18 @@ function Report() {
   return (
     <form onSubmit={send} className="mx-auto max-w-2xl space-y-5">
       <div>
-        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Report a question</h1>
-        <p className="mt-2 text-muted">A correct answer marked wrong, a question that&apos;s out of date, a typo? Tell us and we&apos;ll fix it.</p>
+        <h1 className="pixel text-xl uppercase leading-relaxed text-pitch"><T>{"Report a question"}</T></h1>
+        <p className="mt-2 text-muted"><T>{"A correct answer marked wrong, a question that's out of date, a typo? Tell us and we'll fix it."}</T></p>
       </div>
 
-      <label className="card block p-5 text-sm text-muted">Which day&apos;s game?
+      <label className="card block p-5 text-sm text-muted"><T>{"Which day's game?"}</T>
         <input type="date" value={date} max={todayUtc()} onChange={(e) => { setDate(e.target.value); setIndex(null); }}
           className="input-pitch mt-2 !w-56 !py-2 !text-base" />
       </label>
 
       <fieldset className="card p-5">
-        <legend className="sr-only">Which question?</legend>
-        <p className="text-sm text-muted">Which question?</p>
+        <legend className="sr-only"><T>{"Which question?"}</T></legend>
+        <p className="text-sm text-muted"><T>{"Which question?"}</T></p>
         {opts.loading && !opts.data && <div className="mt-3 h-24 animate-pulse" />}
         {opts.data && options.length === 0 && (
           <p className="mt-3 text-sm text-dim">{date === todayUtc() ? "Answer today's questions first: you can report each one once you've played it." : "No game that day."}</p>
@@ -78,7 +79,7 @@ function Report() {
                 <span className="block font-semibold">Q{o.index + 1}. {o.text}</span>
                 {o.submitted !== null && (
                   <span className="block text-sm text-muted">
-                    You answered &quot;{o.submitted}&quot; · <span className={o.correct ? "text-pitch" : "text-danger"}>marked {o.correct ? "right" : "wrong"}</span>
+                    <T>{"You answered \""}</T>{o.submitted}<T>{"\" ·"}</T> <span className={o.correct ? "text-pitch" : "text-danger"}><T>{"marked"}</T> {o.correct ? "right" : "wrong"}</span>
                   </span>
                 )}
               </span>
@@ -86,12 +87,12 @@ function Report() {
           ))}
           <label className={`flex cursor-pointer gap-3 border-4 p-3 ${index === null ? "border-pitch bg-pitch/10" : "border-edge bg-[#0b0822]"}`}>
             <input type="radio" name="q" className="mt-1" checked={index === null} onChange={() => setIndex(null)} />
-            <span className="font-semibold">Something else</span>
+            <span className="font-semibold"><T>{"Something else"}</T></span>
           </label>
         </div>
       </fieldset>
 
-      <label className="card block p-5 text-sm text-muted">What&apos;s wrong?
+      <label className="card block p-5 text-sm text-muted"><T>{"What's wrong?"}</T>
         <textarea value={message} maxLength={600} onChange={(e) => setMessage(e.target.value)} required
           className="input-pitch mt-2 h-32 w-full !text-base" />
       </label>

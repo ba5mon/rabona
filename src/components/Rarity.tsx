@@ -1,10 +1,11 @@
 import { TIER_BY_ID, type RarityId } from "@/lib/shared";
+import { T } from "@/components/T";
 
 export function RarityChip({ rarity, small = false }: { rarity: RarityId | null; small?: boolean }) {
   if (!rarity) {
     return (
       <span className={`chip ${small ? "!text-[.62rem] !px-2 !py-0.5" : ""}`} style={{ color: "var(--danger)", borderColor: "rgba(255,90,82,.35)" }}>
-        ✕ Miss
+        <T>{"✕ Miss"}</T>
       </span>
     );
   }

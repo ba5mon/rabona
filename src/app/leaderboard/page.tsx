@@ -7,6 +7,7 @@ import { useArcadeAccess } from "@/lib/arcade";
 import type { LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { TrophyBadges } from "@/components/TrophyBadge";
+import { T } from "@/components/T";
 
 const PERIODS = [
   { id: "daily", label: "Daily" },
@@ -27,22 +28,22 @@ export default function LeaderboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl">High scores</h1>
-          <p className="mt-2 text-muted">Real players only, ranked by rarity points. {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
-          {arcade?.open && <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline">⚽ Keepy-Uppy high scores →</Link></p>}
+          <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"High scores"}</T></h1>
+          <p className="mt-2 text-muted"><T>{"Real players only, ranked by rarity points."}</T> {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
+          {arcade?.open && <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline"><T>{"⚽ Keepy-Uppy high scores →"}</T></Link></p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
             {PERIODS.map((p) => (
               <button key={p.id} role="tab" aria-selected={period === p.id} onClick={() => setPeriod(p.id)}
                 className={`pixel px-3 py-2 text-[9px] uppercase ${period === p.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
-                {p.label}
+                <T>{p.label}</T>
               </button>
             ))}
           </div>
           <button onClick={() => setFriends((f) => !f)} aria-pressed={friends}
             className={`pixel border-4 border-edge px-3 py-2 text-[9px] uppercase ${friends ? "bg-cyan text-edge" : "bg-[#0b0822] text-muted hover:text-chalk"}`}>
-            Friends
+            <T>{"Friends"}</T>
           </button>
         </div>
       </div>
@@ -50,24 +51,24 @@ export default function LeaderboardPage() {
       {data && (
         <p className="card px-4 py-3 text-muted" aria-live="polite">
           {data.you ? (
-            <>You&apos;re <span className="scoreboard text-pitch">{ordinal(data.you.rank)}</span> of{" "}
-              <span className="scoreboard text-chalk">{data.totalPlayers}</span> with{" "}
-              <span className="scoreboard text-gold">{data.you.score}</span> pts.</>
+            <><T>{"You're"}</T> <span className="scoreboard text-pitch">{ordinal(data.you.rank)}</span> <T>{"of"}</T>{" "}
+              <span className="scoreboard text-chalk">{data.totalPlayers}</span> <T>{"with"}</T>{" "}
+              <span className="scoreboard text-gold">{data.you.score}</span> <T>{"pts."}</T></>
           ) : (
-            <>You&apos;re not on this table yet. <Link href="/play" className="text-pitch underline">Play today&apos;s game</Link> to get a rank.</>
+            <><T>{"You're not on this table yet."}</T> <Link href="/play" className="text-pitch underline"><T>{"Play today's game"}</T></Link> <T>{"to get a rank."}</T></>
           )}
         </p>
       )}
 
       <div className="card overflow-hidden">
         <div className="grid grid-cols-[3rem_1fr_4.5rem_4.5rem] gap-2 border-b border-line px-4 py-3 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem]">
-          <span>Pos</span><span>Player</span><span className="text-right">{period === "daily" ? "Games" : "Played"}</span><span className="text-right">Streak</span><span className="hidden text-right sm:block">Points</span>
+          <span><T>{"Pos"}</T></span><span><T>{"Player"}</T></span><span className="text-right">{period === "daily" ? "Games" : "Played"}</span><span className="text-right"><T>{"Streak"}</T></span><span className="hidden text-right sm:block"><T>{"Points"}</T></span>
         </div>
         {loading && !data && <div className="h-40 animate-pulse" />}
-        {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}>Retry</button></p>}
+        {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>}
         {data && data.rows.length === 0 && (
           <div className="p-10 text-center">
-            <p className="pixel text-xs uppercase leading-relaxed text-gold">Empty table</p>
+            <p className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"Empty table"}</T></p>
             <p className="mt-1 text-muted">{friends ? "Add friends from your profile with their friend code." : "No completed games in this period yet."}</p>
             <Link href={friends ? "/profile" : "/play"} className="btn-primary mt-5">{friends ? "Add friends" : "Play now"}</Link>
           </div>
@@ -78,12 +79,12 @@ export default function LeaderboardPage() {
         {/* Outside the top 100: the player's own row, after a gap, so they always see where they stand. */}
         {data?.you && !data.rows.some((r) => r.isYou) && (
           <div className="border-t-4 border-edge bg-[#0b0822]">
-            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim">Your position</p>
+            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim"><T>{"Your position"}</T></p>
             <ol><Row r={data.you} /></ol>
           </div>
         )}
       </div>
-      <p className="text-xs text-dim">Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's table fills in as players finish.</p>
+      <p className="text-xs text-dim"><T>{"Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's table fills in as players finish."}</T></p>
     </div>
   );
 }
@@ -107,7 +108,7 @@ function Row({ r }: { r: LeaderboardRow }) {
             {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
           </span>
           {/* Phones: the badge sits under the name so it doesn't squeeze it. */}
-          <span className="scoreboard flex items-center gap-1.5 text-xs text-muted sm:hidden"><span className="whitespace-nowrap">{r.score} pts</span>{r.vip && <VipBadge />}</span>
+          <span className="scoreboard flex items-center gap-1.5 text-xs text-muted sm:hidden"><span className="whitespace-nowrap">{r.score} <T>{"pts"}</T></span>{r.vip && <VipBadge />}</span>
         </span>
       </span>
       <span className="scoreboard text-right text-muted">{r.games}</span>
