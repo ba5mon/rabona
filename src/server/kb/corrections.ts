@@ -27,4 +27,12 @@ export const CORRECTIONS: Record<string, { add?: string[]; remove?: string[] }> 
   "ul-intl-Q676899-Q8701": { add: ["Giacomo Raspadori|Raspadori"] },                                       // Italy, Atlético 2025–
   "ul-intl-Q184387-Q18732": { add: ["Mohamed Elyounoussi|Elyounoussi"] },                                  // Norway, Southampton 2018–22
   "ul-intl-Q47050-Q18656": { add: ["Tyrell Malacia|Malacia"] },                                            // Netherlands, Man Utd 2022–
+  // ---- 9 Nov 2026, step 2: right answers players typed in Unlimited that the bank didn't have ----
+  "ul-both-Q18716-Q19467": { add: ["Andros Townsend|Townsend"] },                                          // Newcastle 2016, Palace 2016–21
+  "ul-gk-Q15789": { add: ["Jonas Urbig|Urbig"] },                                                          // Bayern keeper since 2025
+  "ul-gk-Q19593": { add: ["Ross Doohan|Doohan"] },                                                         // Celtic keeper
+  "ul-gk-Q2609": { add: ["Christos Mandas|Mandas"] },                                                      // Lazio keeper since 2023
+  "ul-gk-Q41420": { add: ["Alexander Meyer|Meyer"] },                                                      // Dortmund keeper since 2022
+  "ul-gk-Q8723": { add: ["Álvaro Vallés|Alvaro Valles|Valles|Vallés"] },                                    // Betis keeper since 2024
+  "ul-gk-Q2052": { add: ["Pietro Terracciano|Terracciano"] },                                              // Fiorentina keeper 2019–25
 };

@@ -76,8 +76,10 @@ export const managers = [
     "Joe Fagan|Fagan", "Ronnie Moran|Moran", "Phil Thompson",
   ]),
   q("mg-arsenal", "managers", 1, "Name a manager (permanent, caretaker or interim) of Arsenal since 1986.", [
-    "Arsène Wenger|Wenger|Arsene Wenger", "Mikel Arteta|Arteta", "George Graham|Graham", "Unai Emery|Emery",
-    "Bruce Rioch|Rioch", "Freddie Ljungberg|Ljungberg", "Stewart Houston|Houston", "Pat Rice|Rice",
+    "Arsène Wenger|Wenger|Arsene Wenger|Arsene|Arsène", "Mikel Arteta|Arteta|Mikel", "George Graham|Graham", "Unai Emery|Emery|Unai",
+    "Bruce Rioch|Rioch", "Freddie Ljungberg|Ljungberg|Freddie|Freddy|Freddy Ljungberg", "Stewart Houston|Houston", "Pat Rice|Rice|Pat",
+    "Steve Burtenshaw|Burtenshaw", // caretaker March–May 1986
+    "Don Howe|Howe", // manager until March 1986
   ]),
   q("mg-player-and-manager-ucl", "managers", 3, "Name someone who won the European Cup / Champions League as both a player and a manager.", [
     "Zinedine Zidane", "Pep Guardiola|Guardiola|Pep|Josep Guardiola", "Carlo Ancelotti|Ancelotti|Carletto",

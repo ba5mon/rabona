@@ -18,7 +18,8 @@ export const history = [
     "Manchester United", "Real Madrid", "LA Galaxy", "AC Milan", "Paris Saint-Germain", "Preston North End",
   ]),
   q("hi-lukaku-clubs", "history", 2, "Name a club Romelu Lukaku has played for (up to 2025).", [
-    "Chelsea", "Manchester United", "Inter", "Everton|Toffees", "AS Roma", "Napoli", "Anderlecht", "West Bromwich Albion",
+    "Chelsea", "Manchester United", "Inter|Inter de Milan|Internazionale|Inter Mediolan", "Everton|Toffees", "AS Roma", "Napoli", "Anderlecht",
+    "West Bromwich Albion|West Bromwich|West Brom Albion",
   ]),
   q("hi-ronaldinho-clubs", "history", 2, "Name a club Ronaldinho played for.", [
     "Barcelona", "AC Milan", "Paris Saint-Germain", "Flamengo", "Grêmio|Gremio", "Atlético Mineiro|Atletico Mineiro|Galo",

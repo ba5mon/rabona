@@ -33,9 +33,9 @@ export const stadiums = [
     "Ullevi|Nya Ullevi", "Heysel Stadium|Heysel|King Baudouin Stadium", "Red Star Stadium|Rajko Mitić Stadium|Marakana|Stadion Crvena Zvezda",
   ]),
   q("st-qatar-2022", "stadiums", 2, "Name a stadium that hosted matches at the 2022 World Cup.", [
-    "Lusail Stadium|Lusail|Lusail Iconic Stadium", "Al Bayt Stadium|Al Bayt", "Khalifa International Stadium|Khalifa International|Khalifa Stadium",
-    "Stadium 974|974|Ras Abu Aboud", "Al Thumama Stadium|Al Thumama|Thumama", "Education City Stadium|Education City",
-    "Ahmad bin Ali Stadium|Ahmad bin Ali|Al Rayyan Stadium", "Al Janoub Stadium|Al Janoub|Al Wakrah Stadium",
+    "Lusail Stadium|Lusail|Lusail Iconic Stadium", "Al Bayt Stadium|Al Bayt", "Khalifa International Stadium|Khalifa International|Khalifa Stadium|Khalifa",
+    "Stadium 974|974|Ras Abu Aboud|Container Stadium|Container", "Al Thumama Stadium|Al Thumama|Thumama", "Education City Stadium|Education City|Education Stadium|Education",
+    "Ahmad bin Ali Stadium|Ahmad bin Ali|Al Rayyan Stadium|Al Rayyan", "Al Janoub Stadium|Al Janoub|Al Wakrah Stadium|Al Wakrah|Al-Wakrah Stadium",
   ]),
   q("st-euro-2024", "stadiums", 2, "Name a stadium that hosted matches at Euro 2024.", [
     "Allianz Arena|Munich Football Arena|Fussball Arena Munchen", "Olympiastadion Berlin|Berlin Olympic Stadium|Olympiastadion",

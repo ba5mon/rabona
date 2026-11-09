@@ -4,7 +4,7 @@ import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
 import { CORRECTIONS } from "./kb/corrections";
 import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
-import { matchAnswer } from "./kb/matcher";
+import { compile, matchAnswer } from "./kb/matcher";
 import { normalize } from "./kb/normalize";
 import { scoreFixed } from "./scoring";
 import { mutate, read, touchPlayDays } from "./store";
@@ -208,7 +208,61 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] corrections: ${total} answers re-marked correct`);
     },
   },
+  {
+    // 9 Nov 2026, step 2 (every answer players typed and got wrong, checked): 4 Nov's Arsenal managers missed Steve
+    // Burtenshaw and Don Howe (both in charge in 1986) and short forms players use ("Mikel", "Unai", "Arsene"); Lukaku's
+    // clubs missed "West Bromwich"; the Qatar 2022 stadiums missed "Khalifa", "Education", "Al Rayyan", "Container
+    // stadium", "Al Wakrah". Only answers matching these names get the point. The Red Star report (Balša Popović, signed
+    // but never played for them) is resolved.
+    id: "2026-11-09-step2",
+    run: async () => {
+      const LINES: Record<string, string[]> = {
+        "mg-arsenal": ["Mikel Arteta|Mikel", "Unai Emery|Unai", "Arsène Wenger|Arsene|Arsène", "Freddie Ljungberg|Freddie|Freddy|Freddy Ljungberg", "Pat Rice|Pat", "Steve Burtenshaw|Burtenshaw", "Don Howe|Howe"],
+        "hi-lukaku-clubs": ["West Bromwich Albion|West Bromwich|West Brom Albion", "Inter|Inter de Milan|Internazionale|Inter Mediolan"],
+        "st-qatar-2022": ["Khalifa International Stadium|Khalifa", "Education City Stadium|Education|Education Stadium", "Ahmad bin Ali Stadium|Al Rayyan", "Stadium 974|Container Stadium|Container", "Al Janoub Stadium|Al Wakrah|Al-Wakrah Stadium"],
+      };
+      let total = 0;
+      for (const [id, lines] of Object.entries(LINES)) total += await creditNewAnswers(id, lines);
+      const resolved = await mutate((db) => {
+        const r = db.reports["7eca4332-d2e8-420f-a369-eb180b3cedf1"];
+        if (!r || r.status !== "open") return 0;
+        r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 9 Nov 2026"; return 1;
+      });
+      console.log(`[rabona] step 2: ${total} answers given their point, ${resolved} report resolved`);
+    },
+  },
 ];
+
+/**
+ * Give the point to daily answers that match one of `lines` (names just accepted, "Canonical|alias|…") and nothing
+ * else: the general re-mark also accepts loose word matches ("AC Milano" for Inter), which were rightly marked wrong.
+ */
+async function creditNewAnswers(id: string, lines: string[]): Promise<number> {
+  const q = getQuestion(id);
+  if (!q) return 0;
+  const only = compile({ id, category: q.category, difficulty: q.difficulty, text: q.text, answers: lines });
+  return mutate((db) => {
+    let n = 0;
+    const days: string[] = [];
+    for (const [d, ch] of Object.entries(db.challenges)) {
+      const index = ch.questionIds.indexOf(id);
+      if (index < 0) continue;
+      for (const play of Object.values(db.plays[d] ?? {})) {
+        const a = play.answers[index];
+        if (!a || a.key || a.timedOut || !a.raw) continue;
+        const m = matchAnswer(only, a.raw, { typos: false });
+        // exact names and listed spellings only: word-by-word matches let "Pat Nevin" in as Pat Rice
+        const full = m && m.how !== "tokens" && q.answers.find((x) => x.display === m.display);
+        if (!full) continue;
+        a.key = full.key; a.display = full.display; a.rarity = scoreFixed(q, full.key, db.tierOverrides).rarity;
+        n++;
+      }
+      days.push(d);
+    }
+    touchPlayDays(days);
+    return n;
+  });
+}
 
 const RUN = globalThis as { __rabonaFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {
