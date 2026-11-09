@@ -1,6 +1,7 @@
 import "server-only";
 import { addAnswers, editAnswers, remarkAnswers } from "./harvest";
 import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
+import { CORRECTIONS } from "./kb/corrections";
 import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
 import { matchAnswer } from "./kb/matcher";
@@ -193,6 +194,18 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
         return n;
       });
       console.log(`[rabona] 8 Nov fix: ${total} answers re-marked correct, ${resolved} reports resolved`);
+    },
+  },
+  {
+    // 9 Nov 2026: hand-checked corrections (kb/corrections.ts and the hand-written bank) for the daily questions of
+    // 9–22 Nov. Today's Ajax & Fulham question gained Kenny Tete and Calvin Bassey while it was being played:
+    // re-mark every corrected question that has already been a daily question.
+    id: "2026-11-09-corrections",
+    run: async () => {
+      const used = await read((db) => new Set(Object.values(db.challenges).flatMap((c) => c.questionIds)));
+      let total = 0;
+      for (const id of Object.keys(CORRECTIONS)) if (used.has(id)) total += await remarkAnswers(id);
+      console.log(`[rabona] corrections: ${total} answers re-marked correct`);
     },
   },
 ];

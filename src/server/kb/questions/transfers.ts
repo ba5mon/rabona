@@ -19,6 +19,7 @@ export const transfers = [
     "Zlatan Ibrahimović", "Ronaldo", "Andrea Pirlo", "Clarence Seedorf", "Hakan Çalhanoğlu", "Mario Balotelli|Balotelli",
     "Christian Vieri|Vieri|Bobo Vieri", "Hernán Crespo|Crespo|Hernan Crespo", "Roberto Baggio", "Giuseppe Meazza|Meazza",
     "Edgar Davids|Davids", "Antonio Cassano|Cassano", "Giampaolo Pazzini|Pazzini", "Sulley Muntari|Muntari",
+    "Leonardo Bonucci|Bonucci", "Patrick Vieira|Vieira", "Christian Panucci|Panucci", "Matteo Darmian|Darmian", "Aldo Serena|Serena",
     "Francesco Acerbi|Acerbi", "Francesco Coco|Coco", "Dario Šimić|Simic|Dario Simic", "Cristian Brocchi|Brocchi",
     "Thomas Helveg|Helveg",
   ]),
@@ -43,6 +44,7 @@ export const transfers = [
   q("tr-juve-real", "transfers", 3, "Name a player who has played for both Juventus and Real Madrid.", [
     "Cristiano Ronaldo", "Zinedine Zidane", "Gonzalo Higuaín", "Álvaro Morata", "Fabio Cannavaro", "Sami Khedira|Khedira",
     "Danilo", "Michael Laudrup|Laudrup", "Emerson|Emerson Ferreira da Rosa", "Luis del Sol|Del Sol",
+    "Ángel Di María|Angel Di Maria|Di Maria|Di María",
   ]),
   q("tr-mci-mu", "transfers", 3, "Name a player who has played for both Manchester City and Manchester United.", [
     "Carlos Tevez|Tevez", "Denis Law", "Peter Schmeichel", "Andy Cole", "Owen Hargreaves|Hargreaves",
@@ -57,7 +59,7 @@ export const transfers = [
   ]),
   q("tr-real-bayern", "transfers", 3, "Name a player who has played for both Real Madrid and Bayern Munich.", [
     "Toni Kroos", "Xabi Alonso", "Arjen Robben|Robben", "David Alaba|Alaba", "James Rodríguez", "Paul Breitner|Breitner",
-    "Zé Roberto|Ze Roberto",
+    "Zé Roberto|Ze Roberto", "Álvaro Odriozola|Alvaro Odriozola|Odriozola",
   ]),
   q("tr-barca-bayern", "transfers", 3, "Name a player who has played for both Barcelona and Bayern Munich.", [
     "Robert Lewandowski", "Thiago Alcântara|Thiago|Thiago Alcantara", "Arturo Vidal|Vidal", "Philippe Coutinho|Coutinho",

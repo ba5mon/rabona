@@ -31,6 +31,7 @@ export const clubs = [
     "Paris Saint-Germain", "Olympique de Marseille", "Olympique Lyonnais", "AS Saint-Étienne", "AS Monaco",
     "Lille OSC|Olympique Lillois", "FC Nantes", "Girondins de Bordeaux", "Stade de Reims", "OGC Nice", "Montpellier HSC", "RC Lens",
     "AJ Auxerre", "RC Strasbourg", "FC Sochaux", "FC Sète|Sete|FC Sete", "Roubaix-Tourcoing|Roubaix Tourcoing|CO Roubaix-Tourcoing",
+    "Racing Club de Paris|Racing Paris|RC Paris|Racing Club Paris", // champions 1935–36
   ]),
   q("cl-uefa-cup-winners", "clubs", 2, "Name a club that has won the UEFA Cup / Europa League (1972–2025).", [
     "Sevilla", "Liverpool", "Manchester United", "Chelsea", "Atlético Madrid", "Inter", "Juventus",
@@ -94,5 +95,6 @@ export const clubs = [
   q("cl-english-euro", "clubs", 2, "Name an English club that has won a major UEFA trophy or the Inter-Cities Fairs Cup.", [
     "Liverpool", "Manchester United", "Chelsea", "Tottenham Hotspur", "Arsenal", "Manchester City",
     "Nottingham Forest", "Aston Villa", "West Ham United", "Everton", "Ipswich Town", "Leeds United", "Newcastle United",
+    "Crystal Palace|Palace", // Conference League 2026
   ]),
 ];

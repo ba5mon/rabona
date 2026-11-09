@@ -3,6 +3,8 @@ import { readFileSync } from "fs";
 import path from "path";
 import type { Category } from "@/lib/shared";
 import { COMPILED, compile, type CompiledQuestion } from "./matcher";
+import { CORRECTIONS } from "./corrections";
+import { normalize } from "./normalize";
 
 /**
  * The question banks beyond the hand-written one (scripts/unlimited/build.ts, from Wikidata):
@@ -59,7 +61,9 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   }
   const raw = reserveById.get(id) ?? unlimitedById.get(id);
   if (!raw) return undefined;
-  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(raw.answers, EXTRAS.get(id)), views: raw.views });
+  const fix = CORRECTIONS[id], drop = new Set((fix?.remove ?? []).map(normalize));
+  const base = drop.size ? raw.answers.filter((a) => !drop.has(normalize(a.split("|")[0]))) : raw.answers;
+  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views: raw.views });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return q;

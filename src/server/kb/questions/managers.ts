@@ -5,7 +5,7 @@ export const managers = [
   q("mg-ucl-winning-managers", "managers", 2, "Name a manager who won the Champions League (1993–2025).", [
     "Carlo Ancelotti|Ancelotti|Carletto", "Pep Guardiola|Guardiola|Pep|Josep Guardiola", "Zinedine Zidane",
     "José Mourinho|Mourinho|Jose Mourinho|The Special One", "Jürgen Klopp|Klopp|Jurgen Klopp", "Alex Ferguson|Sir Alex Ferguson|Ferguson|Fergie",
-    "Luis Enrique", "Rafael Benítez|Benitez|Rafa Benitez|Rafa Benítez", "Hansi Flick|Flick", "Thomas Tuchel|Tuchel",
+    "Luis Enrique", "Marcello Lippi|Lippi", "Rafael Benítez|Benitez|Rafa Benitez|Rafa Benítez", "Hansi Flick|Flick", "Thomas Tuchel|Tuchel",
     "Jupp Heynckes|Heynckes", "Vicente del Bosque|Del Bosque", "Frank Rijkaard|Rijkaard", "Louis van Gaal|Van Gaal",
     "Ottmar Hitzfeld|Hitzfeld", "Fabio Capello|Capello", "Roberto Di Matteo|Di Matteo", "Raymond Goethals|Goethals",
   ]),
@@ -36,7 +36,7 @@ export const managers = [
   q("mg-man-utd", "managers", 2, "Name a manager (permanent or interim) of Manchester United since 1945.", [
     "Alex Ferguson|Sir Alex Ferguson|Ferguson|Fergie", "Matt Busby|Sir Matt Busby|Busby", "José Mourinho|Mourinho|Jose Mourinho",
     "Ole Gunnar Solskjær|Solskjaer|Ole|Ole Gunnar Solskjaer", "Louis van Gaal|Van Gaal", "David Moyes|Moyes",
-    "Erik ten Hag|Ten Hag", "Ruben Amorim|Amorim|Rúben Amorim", "Ralf Rangnick|Rangnick", "Ron Atkinson|Big Ron|Atkinson",
+    "Erik ten Hag|Ten Hag", "Ruben Amorim|Amorim|Rúben Amorim", "Darren Fletcher|Fletcher", "Ralf Rangnick|Rangnick", "Ron Atkinson|Big Ron|Atkinson",
     "Tommy Docherty|Docherty|The Doc", "Dave Sexton|Sexton", "Frank O'Farrell|OFarrell|O'Farrell",
     "Wilf McGuinness|McGuinness", "Ryan Giggs|Giggs", "Michael Carrick|Carrick", "Ruud van Nistelrooy",
   ]),
