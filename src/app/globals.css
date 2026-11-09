@@ -221,3 +221,9 @@ html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost
 /* The big RABONA on the home page; the joined-up Arabic wordmark (ربونا) takes a tighter shadow so it doesn't look doubled. */
 .hero-logo { text-shadow: 4px 4px 0 #07051a, 8px 8px 0 #2f9e2a; }
 html[lang="ar"] .hero-logo { text-shadow: 2px 2px 0 #07051a, 4px 4px 0 #2f9e2a; }
+/* Arabic wordmark (رابونا): the boldest Kufi, thickened with a stroke in its own colour, to match the chunky pixel RABONA. */
+html[lang="ar"] .wordmark { font-weight: 700; -webkit-text-stroke: 0.06em currentColor; paint-order: stroke fill; }
+/* Arabic letters are taller than the pixel fonts' Latin ones: give headlines and labels room between lines. */
+html[lang="ar"] .display { line-height: 1.6; }
+html[lang="ar"] .pixel { line-height: 1.7; }
+html[lang="ar"] .wordmark { line-height: 1.3; }

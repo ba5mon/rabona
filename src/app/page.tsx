@@ -83,7 +83,7 @@ export default function Home() {
       <section className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="text-center lg:text-left anim-rise">
           <p className="pixel text-[10px] uppercase text-cyan"><T>{"Daily football quiz · Rare answers win"}</T></p>
-          <h1 className="pixel hero-logo mt-5 text-[34px] leading-tight text-pitch sm:text-[52px]">
+          <h1 className="pixel wordmark hero-logo mt-5 text-[34px] leading-tight text-pitch sm:text-[52px]">
             <T>{"RABONA"}</T>
           </h1>
           <p className="display mt-5 text-3xl font-bold uppercase leading-tight sm:text-4xl">
