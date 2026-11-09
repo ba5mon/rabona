@@ -4,14 +4,16 @@ import { useApi } from "@/lib/api";
 import { ACHIEVEMENTS, DAILY_RANK_COINS, DAILY_TASKS, type EconomyPayload } from "@/lib/economy";
 import { CoinCount } from "@/components/Coins";
 import { T } from "@/components/T";
+import { useLang } from "@/components/I18n";
 
 const BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 const TASK_BY_ID = new Map(DAILY_TASKS.map((t) => [t.id, t]));
 
 export default function AchievementsPage() {
+  const { locale } = useLang();
   const { data, loading, error, reload } = useApi<EconomyPayload>("/api/economy");
   if (loading && !data) return <div className="card h-72 animate-pulse" />;
-  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? "Couldn't load."} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>;
+  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? <T>{"Couldn't load."}</T>} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>;
   const unlocked = data.achievements.filter((a) => a.unlockedAt).length;
 
   return (
@@ -66,7 +68,7 @@ export default function AchievementsPage() {
                   </span>
                   <span className="block text-sm text-muted"><T>{def.description}</T></span>
                   {done ? (
-                    <span className="mt-1 block text-xs text-pitch"><T>{"Unlocked"}</T> {new Date(a.unlockedAt!).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                    <span className="mt-1 block text-xs text-pitch"><T>{"Unlocked"}</T> {new Date(a.unlockedAt!).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span>
                   ) : def.lowerIsBetter ? (
                     <span className="mt-1 block text-xs text-dim"><T>{"Not yet"}</T></span>
                   ) : (

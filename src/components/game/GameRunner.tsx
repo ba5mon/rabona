@@ -333,7 +333,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
           {phase.kind === "intro-unlimited" && (
             <div className="card p-5 text-center sm:p-6 anim-rise">
               <p className="pixel text-[9px] uppercase text-gold"><T>{"Unlimited · free play · unranked"}</T></p>
-              <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">{phase.info.setIndex > 0 ? "Continue your set?" : "Training ground"}</h1>
+              <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">{phase.info.setIndex > 0 ? <T>{"Continue your set?"}</T> : <T>{"Training ground"}</T>}</h1>
               <p className="mx-auto mt-3 max-w-md text-muted">
                 <T>{"Endless sets of seven shots. Same rules: 25 seconds, one answer, rarer answers = better finishes."}</T>
                 <span className="text-chalk"> <T>{"Never counts on the leaderboards."}</T></span>
@@ -343,7 +343,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 {([null, ...Object.keys(CATEGORY_LABELS)] as (Category | null)[]).map((c) => (
                   <button key={c ?? "mixed"} type="button" onClick={() => setCategory(c)}
                     className={`chip ${category === c ? "!bg-pitch !text-edge" : "hover:!text-chalk"}`}>
-                    {c ? CATEGORY_LABELS[c] : "Mixed"}
+                    {c ? CATEGORY_LABELS[c] : <T>{"Mixed"}</T>}
                   </button>
                 ))}
               </div>
@@ -351,7 +351,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 {phase.info.stats.sets} <T>{"sets played · best set"}</T> {phase.info.stats.bestSet} · {phase.info.available} <T>{"questions in rotation"}</T>
               </p>
               <button className="btn-primary mt-5" onClick={startGame} disabled={busy}>
-                <span className="blink">▶</span> {phase.info.setIndex > 0 ? "Continue" : "Start set"}
+                <span className="blink">▶</span> {phase.info.setIndex > 0 ? <T>{"Continue"}</T> : <T>{"Start set"}</T>}
               </button>
             </div>
           )}
@@ -360,7 +360,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
             <div className="card p-5 text-center sm:p-6 anim-rise">
               <p className="pixel text-[9px] uppercase text-cyan"><T>{"Matchday #"}</T>{phase.daily.number}</p>
               <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">
-                {phase.daily.status === "in_progress" ? "Second half!" : "Player 1 ready?"}
+                {phase.daily.status === "in_progress" ? <T>{"Second half!"}</T> : <T>{"Player 1 ready?"}</T>}
               </h1>
               <div className="mx-auto mt-4 grid max-w-md grid-cols-3 gap-2">
                 {[["7", "Shots"], ["25s", "Each"], ["1", "Answer"]].map(([n, l]) => (
@@ -377,7 +377,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 <p className="mt-3 text-gold">{answeredSoFar} <T>{"of 7 taken. A shot you left mid-clock may have expired."}</T></p>
               )}
               <button className="btn-primary mt-5" onClick={startGame} disabled={busy} autoFocus>
-                <span className="blink">▶</span> {phase.daily.status === "in_progress" ? "Continue" : "Kick off"}
+                <span className="blink">▶</span> {phase.daily.status === "in_progress" ? <T>{"Continue"}</T> : <T>{"Kick off"}</T>}
               </button>
             </div>
           )}
@@ -410,7 +410,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
           {phase.kind === "checking" && (
             <div className="card relative overflow-hidden p-5 text-center">
               <div className="var-scan absolute inset-0" />
-              <p className="text-muted"><T>{"You said"}</T> <span className="text-chalk">{phase.submitted ? `"${phase.submitted}"` : "nothing"}</span></p>
+              <p className="text-muted"><T>{"You said"}</T> <span className="text-chalk">{phase.submitted ? `"${phase.submitted}"` : <T>{"nothing"}</T>}</span></p>
               <p className="pixel mt-4 text-sm uppercase text-pitch timer-danger"><T>{"VAR check..."}</T></p>
               <p className="mt-3 text-sm text-dim"><T>{"Checking the answer and counting how many fans said it"}</T></p>
             </div>
@@ -475,7 +475,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
   return (
     <div className={`card relative p-4 text-center sm:p-5 ${showResult && !tier ? "anim-shake" : ""}`}>
       <p className="text-muted">
-        <T>{"You said"}</T> <span className="text-chalk">{r.submitted ? `"${r.submitted}"` : "nothing"}</span>
+        <T>{"You said"}</T> <span className="text-chalk">{r.submitted ? `"${r.submitted}"` : <T>{"nothing"}</T>}</span>
         {r.matched && r.matched.toLowerCase() !== r.submitted.toLowerCase() && <> → <span className="text-chalk">{r.matched}</span></>}
       </p>
 
@@ -495,7 +495,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
               <p className="scoreboard mt-2 text-6xl leading-none" style={{ color: tier.color }}>+<CountUp to={r.points} /></p>
               <p className="pixel mt-2 text-[9px] uppercase text-chalk">{FINISH_TEXT[r.rarity]}</p>
               <p className="mt-2 text-sm text-muted">
-                {r.sameRealCount === 0 ? "No other fan has given this answer yet." : `${r.sameRealCount} other fan${r.sameRealCount === 1 ? "" : "s"} gave this answer too.`}
+                {r.sameRealCount === 0 ? <T>{"No other fan has given this answer yet."}</T> : `${r.sameRealCount} other fan${r.sameRealCount === 1 ? "" : "s"} gave this answer too.`}
               </p>
             </>
           )}
@@ -507,8 +507,8 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
           <p className="pixel mt-4 text-[10px] uppercase text-gold"><T>{"Shot incoming..."}</T></p>
         ) : (
           <>
-            <p className="pixel mt-4 text-base uppercase text-danger anim-pop">{timedOut ? "Time up!" : "Saved!"}</p>
-            <p className="mt-2 text-muted">{timedOut ? "The whistle went before you shot." : "That isn't one of the accepted answers."} <T>{"0 points."}</T></p>
+            <p className="pixel mt-4 text-base uppercase text-danger anim-pop">{timedOut ? <T>{"Time up!"}</T> : <T>{"Saved!"}</T>}</p>
+            <p className="mt-2 text-muted">{timedOut ? <T>{"The whistle went before you shot."}</T> : <T>{"That isn't one of the accepted answers."}</T>} <T>{"0 points."}</T></p>
           </>
         )
       )}

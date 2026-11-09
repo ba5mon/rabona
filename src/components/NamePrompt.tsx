@@ -79,7 +79,7 @@ export function NamePrompt() {
         />
         <button type="button" onClick={roll} className="btn-ghost mt-3 w-full"><T>{"🎲 Random name"}</T></button>
         {err && <p className="mt-3 text-sm text-danger">{err}</p>}
-        <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? "Saving…" : "Let's play ▶"}</button>
+        <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Let's play ▶"}</T>}</button>
         <p className="mt-3 text-xs text-dim"><T>{"2–20 letters, numbers, spaces, dots, dashes or underscores."}</T></p>
       </form>
     </div>

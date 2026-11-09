@@ -57,13 +57,13 @@ function Login() {
         {account?.signedIn && (
           <p className="mt-4 rounded-xl bg-pitch/10 px-4 py-2 text-sm text-pitch"><T>{"You're signed in as"}</T> {account.name ?? account.email}. <Link href="/profile" className="underline"><T>{"Go to profile"}</T></Link></p>
         )}
-        {error && <p className="mt-4 rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger">{ERRORS[error] ?? "Sign-in failed. Please try again."}</p>}
+        {error && <p className="mt-4 rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger">{ERRORS[error] ?? <T>{"Sign-in failed. Please try again."}</T>}</p>}
 
         <div className="mt-6 space-y-3">
           {p?.google && (
             <button onClick={() => go("google")} disabled={!!busy}
               className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3 font-semibold text-[#1f1f1f] transition hover:bg-white/90 disabled:opacity-60">
-              <GoogleIcon /> {busy === "google" ? "Opening Google…" : "Continue with Google"}
+              <GoogleIcon /> {busy === "google" ? <T>{"Opening Google…"}</T> : <T>{"Continue with Google"}</T>}
             </button>
           )}
           {p?.dev && !p.google && (

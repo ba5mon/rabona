@@ -47,7 +47,7 @@ function ArcadeCard() {
   return (
     <Link href="/arcade" className="card flex items-center justify-between gap-4 p-5 transition hover:border-pitch">
       <span>
-        <span className="pixel text-[10px] uppercase text-cyan">{a?.opensIn != null ? "Arcade · Opens in" : "Arcade · Coming soon"}</span>
+        <span className="pixel text-[10px] uppercase text-cyan">{a?.opensIn != null ? <T>{"Arcade · Opens in"}</T> : <T>{"Arcade · Coming soon"}</T>}</span>
         {a?.opensIn != null
           ? <LiveCountdown ms={a.opensIn} className="mt-2 block text-3xl text-gold" />
           : <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch"><T>{"🔒 New game"}</T></span>}
@@ -73,8 +73,8 @@ export default function Home() {
     <div className="space-y-12">
       {!!d?.friendRequests && (
         <Link href="/profile#friends" className="card flex items-center justify-between gap-3 px-4 py-3 text-sm hover:text-chalk">
-          <span><span className="pixel text-[9px] uppercase text-gold"><T>{"Friend"}</T> {d.friendRequests === 1 ? "request" : "requests"}</span>{" "}
-            <span className="text-muted">{d.friendRequests === 1 ? "Someone wants" : `${d.friendRequests} players want`} <T>{"to be friends."}</T></span></span>
+          <span><span className="pixel text-[9px] uppercase text-gold"><T>{"Friend"}</T> {d.friendRequests === 1 ? <T>{"request"}</T> : <T>{"requests"}</T>}</span>{" "}
+            <span className="text-muted">{d.friendRequests === 1 ? <T>{"Someone wants"}</T> : `${d.friendRequests} players want`} <T>{"to be friends."}</T></span></span>
           <span className="text-pitch"><T>{"Answer ▶"}</T></span>
         </Link>
       )}
@@ -110,7 +110,7 @@ export default function Home() {
           {!!d?.totalPlayers && (
             <p className="mt-5 text-center">
               <span className="scoreboard text-3xl text-pitch">{d.totalPlayers.toLocaleString("en-US")}</span>
-              <span className="pixel ml-3 text-[10px] uppercase text-muted">{d.totalPlayers === 1 ? "player so far" : "players so far"}</span>
+              <span className="pixel ml-3 text-[10px] uppercase text-muted">{d.totalPlayers === 1 ? <T>{"player so far"}</T> : <T>{"players so far"}</T>}</span>
             </p>
           )}
           <p className="pixel mt-4 text-center text-[9px] uppercase leading-relaxed text-muted">
@@ -200,7 +200,7 @@ export default function Home() {
                 <span className={`pixel w-10 text-[10px] ${i === 0 ? "text-gold" : i === 1 ? "text-chalk" : i === 2 ? "text-[#ff9f1c]" : "text-dim"}`}>{PLACE[i]}</span>
                 <KitAvatar avatar={r.avatar} size={28} />
                 <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <span className={`truncate text-lg ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+                  <span className={`truncate text-lg ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && <T>{" (you)"}</T>}</span>
                   {r.vip && <VipBadge />}
                 </span>
                 <span className="scoreboard text-3xl text-gold">{String(r.score).padStart(3, "0")}</span>

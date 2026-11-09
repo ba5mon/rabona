@@ -213,7 +213,7 @@ body::after, .crt-lines {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Arabic: the pixel fonts have no Arabic letters, so text uses Noto Kufi Arabic (digits keep the pixel font). */
-html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-digits), var(--font-arabic), system-ui, sans-serif; }
-html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost { font-family: var(--font-arabic), system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
-html[lang="ar"] .pixel { font-size: 125%; }
+/* Arabic: the pixel fonts have no Arabic letters, so Noto Kufi Arabic is their fallback: Arabic text is drawn in
+   Kufi while Latin words (RABONA, names, numbers) keep the pixel look. */
+html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-digits), var(--font-pixelify), var(--font-arabic), system-ui, sans-serif; }
+html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost, html[lang="ar"] .scoreboard { font-family: var(--font-press-start), var(--font-arabic), monospace; letter-spacing: 0; }

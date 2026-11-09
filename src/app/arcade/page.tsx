@@ -149,7 +149,7 @@ function KeepyArcade() {
             {(["daily", "alltime"] as const).map((p) => (
               <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}
                 className={`pixel px-3 py-2 text-[9px] uppercase ${period === p ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
-                {p === "daily" ? "Today" : "All-time"}
+                {p === "daily" ? <T>{"Today"}</T> : <T>{"All-time"}</T>}
               </button>
             ))}
           </div>

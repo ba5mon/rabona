@@ -22,7 +22,7 @@ export default function StorePage() {
   const name = account?.player?.name ?? "You";
 
   if (loading && !data) return <div className="card h-72 animate-pulse" />;
-  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? "Couldn't load the store."} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>;
+  if (error || !data) return <p className="card p-6 text-danger">{error?.message ?? <T>{"Couldn't load the store."}</T>} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>;
   const s = state ?? data;
 
   const act = async (key: string, body: object, done: string) => {
@@ -75,7 +75,7 @@ export default function StorePage() {
                   {busy === it.id ? "…" : <CoinCount coins={it.price} className="text-edge" />}
                 </button>
               ) : it.slot === "pattern" || it.slot === "color" ? (
-                <Link href="/profile" className="btn-ghost w-full !py-2 !text-[9px]">{worn ? "Wearing" : "Use on profile"}</Link>
+                <Link href="/profile" className="btn-ghost w-full !py-2 !text-[9px]">{worn ? <T>{"Wearing"}</T> : <T>{"Use on profile"}</T>}</Link>
               ) : worn ? (
                 <button className="btn-ghost w-full !py-2 !text-[9px]" disabled={busy === it.id}
                   onClick={() => act(it.id, { equip: { slot: it.slot, id: null } }, "Taken off.")}><T>{"Take off"}</T></button>

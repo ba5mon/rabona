@@ -109,9 +109,9 @@ function Unlimited() {
                     <T>{"Save"}</T> {p.save}
                   </span>
                 )}
-                <span className={`pixel block text-[9px] uppercase ${on ? "text-pitch" : "text-muted"}`}>{id === "yearly" ? "Yearly" : "Monthly"}</span>
+                <span className={`pixel block text-[9px] uppercase ${on ? "text-pitch" : "text-muted"}`}>{id === "yearly" ? <T>{"Yearly"}</T> : <T>{"Monthly"}</T>}</span>
                 <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{p.price}</span><span className="text-muted"> /{p.per}</span></span>
-                <span className="mt-1 block text-xs text-dim">{id === "yearly" ? `${p.perMonth}/month, billed yearly` : "billed monthly"}</span>
+                <span className="mt-1 block text-xs text-dim">{id === "yearly" ? `${p.perMonth}/month, billed yearly` : <T>{"billed monthly"}</T>}</span>
               </button>
             );
           })}
@@ -145,8 +145,8 @@ function Unlimited() {
           ) : (
             <>
               <button className="btn-primary text-lg" onClick={subscribe} disabled={busy}>
-                {confirming ? (plan === "lifetime" ? "Activating your Founder's Pass…" : "Activating your subscription…")
-                  : busy ? "Opening secure checkout…"
+                {confirming ? (plan === "lifetime" ? <T>{"Activating your Founder's Pass…"}</T> : <T>{"Activating your subscription…"}</T>)
+                  : busy ? <T>{"Opening secure checkout…"}</T>
                   : plan === "lifetime" ? `Get the Founder's Pass for ${FOUNDER.price} →` : `Subscribe for ${PLANS[plan].price}/${PLANS[plan].per} →`}
               </button>
               {a.billing.paddle && <p className="mt-2 text-xs text-dim"><T>{"Secure checkout by Paddle, our reseller and merchant of record. Cancel any time from your profile."}</T></p>}
@@ -209,7 +209,7 @@ function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed
         <form onSubmit={redeem} className="mt-3 flex flex-wrap gap-2">
           <input className="input-pitch !w-60 !py-2 font-mono !text-2xl uppercase tracking-wider" placeholder="RAB-XXXX-XXXX" value={code} maxLength={20}
             onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Voucher code" autoComplete="off" />
-          <button className="btn-primary !py-2" disabled={busy || code.replace(/[^A-Z0-9]/gi, "").length < 8}>{busy ? "Checking…" : "Redeem"}</button>
+          <button className="btn-primary !py-2" disabled={busy || code.replace(/[^A-Z0-9]/gi, "").length < 8}>{busy ? <T>{"Checking…"}</T> : <T>{"Redeem"}</T>}</button>
         </form>
       ) : (
         <Link href="/login?callbackUrl=/unlimited" className="btn-ghost mt-3 !py-2 text-sm"><T>{"Sign in to redeem a voucher"}</T></Link>

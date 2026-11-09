@@ -8,6 +8,8 @@ import type { LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
 import { TrophyBadges } from "@/components/TrophyBadge";
 import { T } from "@/components/T";
+import { useLang } from "@/components/I18n";
+import { ordinal } from "@/lib/i18n";
 
 const PERIODS = [
   { id: "daily", label: "Daily" },
@@ -17,6 +19,7 @@ const PERIODS = [
 ] as const;
 
 export default function LeaderboardPage() {
+  const { lang } = useLang();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("daily");
   const [friends, setFriends] = useState(false);
   const arcade = useArcadeAccess().data;
@@ -51,7 +54,7 @@ export default function LeaderboardPage() {
       {data && (
         <p className="card px-4 py-3 text-muted" aria-live="polite">
           {data.you ? (
-            <><T>{"You're"}</T> <span className="scoreboard text-pitch">{ordinal(data.you.rank)}</span> <T>{"of"}</T>{" "}
+            <><T>{"You're"}</T> <span className="scoreboard text-pitch">{ordinal(data.you.rank, lang)}</span> <T>{"of"}</T>{" "}
               <span className="scoreboard text-chalk">{data.totalPlayers}</span> <T>{"with"}</T>{" "}
               <span className="scoreboard text-gold">{data.you.score}</span> <T>{"pts."}</T></>
           ) : (
@@ -62,15 +65,15 @@ export default function LeaderboardPage() {
 
       <div className="card overflow-hidden">
         <div className="grid grid-cols-[3rem_1fr_4.5rem_4.5rem] gap-2 border-b border-line px-4 py-3 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem]">
-          <span><T>{"Pos"}</T></span><span><T>{"Player"}</T></span><span className="text-right">{period === "daily" ? "Games" : "Played"}</span><span className="text-right"><T>{"Streak"}</T></span><span className="hidden text-right sm:block"><T>{"Points"}</T></span>
+          <span><T>{"Pos"}</T></span><span><T>{"Player"}</T></span><span className="text-right">{period === "daily" ? <T>{"Games"}</T> : <T>{"Played"}</T>}</span><span className="text-right"><T>{"Streak"}</T></span><span className="hidden text-right sm:block"><T>{"Points"}</T></span>
         </div>
         {loading && !data && <div className="h-40 animate-pulse" />}
         {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>}
         {data && data.rows.length === 0 && (
           <div className="p-10 text-center">
             <p className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"Empty table"}</T></p>
-            <p className="mt-1 text-muted">{friends ? "Add friends from your profile with their friend code." : "No completed games in this period yet."}</p>
-            <Link href={friends ? "/profile" : "/play"} className="btn-primary mt-5">{friends ? "Add friends" : "Play now"}</Link>
+            <p className="mt-1 text-muted">{friends ? <T>{"Add friends from your profile with their friend code."}</T> : <T>{"No completed games in this period yet."}</T>}</p>
+            <Link href={friends ? "/profile" : "/play"} className="btn-primary mt-5">{friends ? <T>{"Add friends"}</T> : <T>{"Play now"}</T>}</Link>
           </div>
         )}
         <ol>
@@ -89,21 +92,19 @@ export default function LeaderboardPage() {
   );
 }
 
-const ordinal = (n: number) =>
-  `${n}${n % 10 === 1 && n % 100 !== 11 ? "ST" : n % 10 === 2 && n % 100 !== 12 ? "ND" : n % 10 === 3 && n % 100 !== 13 ? "RD" : "TH"}`;
-
 function Row({ r }: { r: LeaderboardRow }) {
+  const { lang } = useLang();
   return (
     <li
       className={`grid grid-cols-[3rem_1fr_4.5rem_4.5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
       <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : r.isYou ? "text-pitch" : "text-dim"}`}>
-        {ordinal(r.rank)}
+        {ordinal(r.rank, lang)}
       </span>
       <span className="flex min-w-0 items-center gap-3">
         <PlayerAvatar avatar={r.avatar} look={r.look} size={34} />
         <span className="min-w-0">
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span className={`min-w-0 max-w-full truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}><PlayerName name={r.name} look={r.look} />{r.isYou && " (you)"}</span>
+            <span className={`min-w-0 max-w-full truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}><PlayerName name={r.name} look={r.look} />{r.isYou && <T>{" (you)"}</T>}</span>
             <TrophyBadges holds={r.holds} />
             {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
           </span>

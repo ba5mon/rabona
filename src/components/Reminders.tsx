@@ -115,7 +115,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
     return (
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <p className="text-sm text-muted"><b className="text-chalk"><T>{"Don't lose your streak."}</T></b> <T>{"Get a reminder when tomorrow's seven go live."}</T></p>
-        <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={() => turnOn()} disabled={busy}>{busy ? "…" : "Remind me"}</button>
+        <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={() => turnOn()} disabled={busy}>{busy ? "…" : <T>{"Remind me"}</T>}</button>
         {msg && <p className={`w-full text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
       </div>
     );
@@ -144,7 +144,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
                 <button className="btn-ghost !py-2 text-sm" onClick={turnOff} disabled={busy}><T>{"Turn off"}</T></button>
               </>
             ) : (
-              <button className="btn-primary !py-2" onClick={() => turnOn()} disabled={busy || !status}>{busy ? "…" : "Turn on reminders"}</button>
+              <button className="btn-primary !py-2" onClick={() => turnOn()} disabled={busy || !status}>{busy ? "…" : <T>{"Turn on reminders"}</T>}</button>
             )}
           </div>
         </>

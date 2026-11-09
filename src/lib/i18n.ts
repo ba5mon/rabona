@@ -34,4 +34,12 @@ export function translate(dict: Dict | null, s: string, vars?: Record<string, st
 }
 
 /** Locale for dates and numbers in each language. */
-export const LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", pt: "pt-PT", ar: "ar" };
+export const LOCALE: Record<Lang, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", pt: "pt-PT", ar: "ar-u-nu-latn" }; // Latin digits in Arabic
+
+/** Table positions: 1ST · 1.º · 1ER · #1 */
+export function ordinal(n: number, lang: Lang): string {
+  if (lang === "es" || lang === "pt") return `${n}.º`;
+  if (lang === "fr") return n === 1 ? "1ER" : `${n}E`;
+  if (lang === "ar") return `#${n}`;
+  return `${n}${n % 10 === 1 && n % 100 !== 11 ? "ST" : n % 10 === 2 && n % 100 !== 12 ? "ND" : n % 10 === 3 && n % 100 !== 13 ? "RD" : "TH"}`;
+}

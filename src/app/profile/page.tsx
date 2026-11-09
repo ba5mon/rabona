@@ -12,6 +12,7 @@ import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge
 import { Reminders } from "@/components/Reminders";
 import { FriendRequestsList, FriendSearch } from "@/components/FriendFinder";
 import { T } from "@/components/T";
+import { useLang, useT } from "@/components/I18n";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
@@ -85,11 +86,11 @@ function AccountPanel() {
           </>
         ) : sub?.active ? (
           <>
-            <p className="mt-1 font-semibold text-gold"><T>{"Active"}</T>{sub.test ? " (test, no charge)" : ""}</p>
+            <p className="mt-1 font-semibold text-gold"><T>{"Active"}</T>{sub.test ? <T>{" (test, no charge)"}</T> : ""}</p>
             <p className="text-sm text-muted">{sub.cancelAtPeriodEnd ? `Ends ${renews}` : `Renews ${renews}`} · {PLANS[sub.plan].price}/{PLANS[sub.plan].per}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/unlimited" className="btn-primary !py-2 text-sm"><T>{"Play Unlimited"}</T></Link>
-              <button className="btn-ghost !py-2 text-sm" onClick={manage} disabled={busy}>{sub.test ? "Cancel test subscription" : "Manage billing"}</button>
+              <button className="btn-ghost !py-2 text-sm" onClick={manage} disabled={busy}>{sub.test ? <T>{"Cancel test subscription"}</T> : <T>{"Manage billing"}</T>}</button>
             </div>
             {a.billing.founder.enabled && a.billing.founder.left > 0 && (
               <p className="mt-3 text-sm text-muted">
@@ -105,7 +106,7 @@ function AccountPanel() {
           </>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">{sub ? `Subscription ${sub.status}.` : "Not subscribed."} <T>{"Endless unranked sets for"}</T> {PLANS.monthly.price}<T>{"/month or"}</T> {PLANS.yearly.price}<T>{"/year."}</T></p>
+            <p className="mt-1 text-sm text-muted">{sub ? `Subscription ${sub.status}.` : <T>{"Not subscribed."}</T>} <T>{"Endless unranked sets for"}</T> {PLANS.monthly.price}<T>{"/month or"}</T> {PLANS.yearly.price}<T>{"/year."}</T></p>
             <Link href="/unlimited" className="btn-primary mt-3 !py-2 text-sm"><T>{"See Unlimited"}</T></Link>
           </>
         )}
@@ -226,7 +227,7 @@ export default function ProfilePage() {
           </label>
         </div>
         <div className="mt-6 flex items-center gap-4">
-          <button className="btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save profile"}</button>
+          <button className="btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? <T>{"Saving…"}</T> : <T>{"Save profile"}</T>}</button>
           <Link href="/store" className="btn-ghost"><T>{"🛍️ Store"}</T>{owned ? ` · ${owned.coins.toLocaleString("en-US")} coins` : ""}</Link>
           {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
         </div>
@@ -353,7 +354,7 @@ function DeleteAccount({ signedIn }: { signedIn: boolean }) {
       <p className="text-xs font-bold uppercase tracking-[.2em] text-danger"><T>{"Delete account"}</T></p>
       {!open ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted"><T>{"Permanently delete your player, stats, streaks and friends"}</T>{signedIn ? ", and unlink your Google account" : ""}.</p>
+          <p className="text-sm text-muted"><T>{"Permanently delete your player, stats, streaks and friends"}</T>{signedIn ? <T>{", and unlink your Google account"}</T> : ""}.</p>
           <button className="btn-ghost !py-2 text-sm !text-danger" onClick={() => setOpen(true)}><T>{"Delete account…"}</T></button>
         </div>
       ) : (
@@ -365,7 +366,7 @@ function DeleteAccount({ signedIn }: { signedIn: boolean }) {
             <input className="input-pitch !w-40 !py-2 !text-base uppercase" value={typed} onChange={(e) => { setTyped(e.target.value); setErr(null); }}
               placeholder="DELETE" aria-label="Type DELETE to confirm" autoComplete="off" />
             <button className="btn-primary !py-2 !bg-danger" disabled={busy || typed.trim().toUpperCase() !== "DELETE"}>
-              {busy ? "Deleting…" : "Delete forever"}
+              {busy ? <T>{"Deleting…"}</T> : <T>{"Delete forever"}</T>}
             </button>
             <button type="button" className="btn-ghost !py-2" onClick={() => { setOpen(false); setTyped(""); setErr(null); }}><T>{"Keep my account"}</T></button>
           </div>
@@ -378,11 +379,13 @@ function DeleteAccount({ signedIn }: { signedIn: boolean }) {
 
 /** Player of the Week / Month / Year awards won, with counts. */
 function TrophyCabinet({ trophies }: { trophies: ProfilePayload["trophies"] }) {
+  const { locale } = useLang();
+  const tr = useT();
   const count = (k: "week" | "month" | "year") => trophies.filter((t) => t.kind === k).length;
   const label = (t: ProfilePayload["trophies"][number]) =>
     t.kind === "year" ? t.key
-    : t.kind === "month" ? new Date(`${t.from}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
-    : `Week of ${new Date(`${t.from}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`;
+    : t.kind === "month" ? new Date(`${t.from}T00:00:00Z`).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" })
+    : tr("Week of {date}", { date: new Date(`${t.from}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) });
   return (
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">

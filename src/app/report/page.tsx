@@ -69,7 +69,7 @@ function Report() {
         <p className="text-sm text-muted"><T>{"Which question?"}</T></p>
         {opts.loading && !opts.data && <div className="mt-3 h-24 animate-pulse" />}
         {opts.data && options.length === 0 && (
-          <p className="mt-3 text-sm text-dim">{date === todayUtc() ? "Answer today's questions first: you can report each one once you've played it." : "No game that day."}</p>
+          <p className="mt-3 text-sm text-dim">{date === todayUtc() ? <T>{"Answer today's questions first: you can report each one once you've played it."}</T> : <T>{"No game that day."}</T>}</p>
         )}
         <div className="mt-3 space-y-2">
           {options.map((o) => (
@@ -79,7 +79,7 @@ function Report() {
                 <span className="block font-semibold">Q{o.index + 1}. {o.text}</span>
                 {o.submitted !== null && (
                   <span className="block text-sm text-muted">
-                    <T>{"You answered \""}</T>{o.submitted}<T>{"\" ·"}</T> <span className={o.correct ? "text-pitch" : "text-danger"}><T>{"marked"}</T> {o.correct ? "right" : "wrong"}</span>
+                    <T>{"You answered \""}</T>{o.submitted}<T>{"\" ·"}</T> <span className={o.correct ? "text-pitch" : "text-danger"}><T>{"marked"}</T> {o.correct ? <T>{"right"}</T> : <T>{"wrong"}</T>}</span>
                   </span>
                 )}
               </span>
@@ -98,7 +98,7 @@ function Report() {
       </label>
 
       {err && <p className="text-danger">{err}</p>}
-      <button className="btn-primary" disabled={busy || message.trim().length < 5}>{busy ? "Sending…" : "Send report"}</button>
+      <button className="btn-primary" disabled={busy || message.trim().length < 5}>{busy ? <T>{"Sending…"}</T> : <T>{"Send report"}</T>}</button>
     </form>
   );
 }

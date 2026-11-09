@@ -85,7 +85,7 @@ function Results() {
   if (error) {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
-        <p className="pixel text-base uppercase leading-relaxed text-danger">{error.status === 403 ? "Not so fast" : "No report"}</p>
+        <p className="pixel text-base uppercase leading-relaxed text-danger">{error.status === 403 ? <T>{"Not so fast"}</T> : <T>{"No report"}</T>}</p>
         <p className="mt-2 text-muted">{error.message}</p>
         <div className="mt-6 flex justify-center gap-3">
           {error.status === 403 ? <Link className="btn-primary" href="/play"><T>{"Play today's seven"}</T></Link> : <button className="btn-primary" onClick={reload}><T>{"Retry"}</T></button>}
@@ -101,7 +101,7 @@ function Results() {
     <div className="space-y-6">
       <div className="flex items-center justify-between text-sm">
         <Link href={`/results?date=${shift(r.date, -1)}`} className="text-muted hover:text-chalk">← #{r.number - 1}</Link>
-        <span className="chip">{r.isToday ? "Today · live" : r.date}</span>
+        <span className="chip">{r.isToday ? <T>{"Today · live"}</T> : r.date}</span>
         {!r.isToday && today && shift(r.date, 1) <= today
           ? <Link href={shift(r.date, 1) === today ? "/results" : `/results?date=${shift(r.date, 1)}`} className="text-muted hover:text-chalk">#{r.number + 1} →</Link>
           : <span className="w-10" />}
@@ -189,7 +189,7 @@ function Results() {
               {r.played && (
                 <p className="mt-2 text-sm">
                   <span className="text-muted"><T>{"Your answer:"}</T> </span>
-                  <span className={q.correct ? "font-semibold" : "font-semibold text-danger line-through decoration-1"}>{q.submitted || (q.timedOut ? "— (time ran out)" : "—")}</span>
+                  <span className={q.correct ? "font-semibold" : "font-semibold text-danger line-through decoration-1"}>{q.submitted || (q.timedOut ? <T>{"— (time ran out)"}</T> : "—")}</span>
                   {q.correct && q.matched && q.matched.toLowerCase() !== (q.submitted ?? "").toLowerCase() && <span className="text-muted"> → {q.matched}</span>}
                 </p>
               )}
@@ -215,13 +215,13 @@ function Results() {
                 <div className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
                   {q.rarestGiven && (
                     <p>
-                      <span className="text-[.7rem] font-bold uppercase tracking-[.16em] text-dim"><T>{"Rarest answer"}</T> {r.isToday ? "today" : "that day"} · </span>
+                      <span className="text-[.7rem] font-bold uppercase tracking-[.16em] text-dim"><T>{"Rarest answer"}</T> {r.isToday ? <T>{"today"}</T> : <T>{"that day"}</T>} · </span>
                       <span className={`font-semibold ${q.rarestGiven.answer === q.matched ? "text-pitch" : ""}`}>{q.rarestGiven.answer}</span>{" "}
                       <RarityChip rarity={q.rarestGiven.rarity} small />{" "}
                       <span className="text-xs text-muted">
                         {q.rarestGiven.answer === q.matched
-                          ? q.rarestGiven.real === 1 ? "That was you!" : `You and ${q.rarestGiven.real - 1} other${q.rarestGiven.real === 2 ? "" : "s"} found it`
-                          : q.rarestGiven.real === 1 ? "one player found it" : `${q.rarestGiven.real} players found it`}
+                          ? q.rarestGiven.real === 1 ? <T>{"That was you!"}</T> : `You and ${q.rarestGiven.real - 1} other${q.rarestGiven.real === 2 ? "" : "s"} found it`
+                          : q.rarestGiven.real === 1 ? <T>{"one player found it"}</T> : `${q.rarestGiven.real} players found it`}
                       </span>
                     </p>
                   )}
