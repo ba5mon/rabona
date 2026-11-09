@@ -9,6 +9,7 @@ import { shareImage, shareText } from "@/lib/share";
 import { Reminders } from "@/components/Reminders";
 import { CATEGORY_LABELS, MAX_SCORE, RARITY_TIERS, TIER_BY_ID, type ResultsPayload } from "@/lib/shared";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
 
 const shift = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -145,7 +146,7 @@ function Results() {
         <Stat label="Average" value={r.stats.averageScore ?? "—"} sub="real players" />
         <Stat label="Highest" value={r.stats.highestScore ?? "—"} sub="real players" />
         <Stat label="Correct" value={r.played ? `${r.questions.filter((q) => q.correct).length}/7` : "—"} />
-        <Stat label="Streak" value={`${r.streak}🔥`} sub="days in a row" />
+        <Stat label="Streak" value={<>{r.streak}<span style={{ color: "#ff9f1c" }}><PixelIcon name="flame" size={12} /></span></>} sub="days in a row" />
         <Stat label="Personal best" value={r.personalBest ?? "—"} />
       </section>
 
@@ -174,7 +175,7 @@ function Results() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">
-                    Q{q.index + 1} · {CATEGORY_LABELS[q.category]}
+                    Q{q.index + 1} · <T>{CATEGORY_LABELS[q.category]}</T>
                     <Link href={`/report?date=${r.date}&q=${q.index}`} className="ml-2 font-normal normal-case tracking-normal text-dim underline hover:text-chalk"><T>{"Report"}</T></Link>
                   </p>
                   <p className="display mt-1 text-xl font-extrabold leading-tight">{q.text}</p>
@@ -226,7 +227,7 @@ function Results() {
                     </p>
                   )}
                   {q.deepCuts === null ? (
-                    <p className="text-xs text-dim"><T>{"🔒 Deep cuts nobody found unlock after the reset at 00:00 UTC."}</T></p>
+                    <p className="text-xs text-dim"><PixelIcon name="lock" size={10} /> <T>{"Deep cuts nobody found unlock after the reset at 00:00 UTC."}</T></p>
                   ) : q.deepCuts.length > 0 && (
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-[.7rem] font-bold uppercase tracking-[.16em] text-dim"><T>{"Deep cuts nobody found ·"}</T> </span>
@@ -249,7 +250,7 @@ function Results() {
         <Link href="/profile" className="btn-ghost"><T>{"Your stats"}</T></Link>
       </div>
       <p className="text-center text-sm text-dim">
-        <T>{"Enjoying RABONA?"}</T> <Link href="/support" className="underline hover:text-chalk"><T>{"❤️ Support the game"}</T></Link>
+        <T>{"Enjoying RABONA?"}</T> <Link href="/support" className="underline hover:text-chalk"><T>{"Support the game"}</T></Link>
       </p>
 
       {toast && <div className="fixed inset-x-0 bottom-24 z-40 mx-auto w-fit rounded-full bg-chalk px-5 py-2.5 text-sm font-semibold text-bg shadow-xl anim-rise sm:bottom-10">{toast}</div>}

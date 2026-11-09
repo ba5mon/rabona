@@ -9,6 +9,8 @@ import { CATEGORY_LABELS, PLANS, RARITY_TIERS, type DailyInfo, type LeaderboardR
 import { VipBadge } from "@/components/VipBadge";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { T } from "@/components/T";
+import { useLang } from "@/components/I18n";
+import { PixelIcon } from "@/components/PixelIcon";
 
 function yesterday(date: string) {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -50,7 +52,7 @@ function ArcadeCard() {
         <span className="pixel text-[10px] uppercase text-cyan">{a?.opensIn != null ? <T>{"Arcade · Opens in"}</T> : <T>{"Arcade · Coming soon"}</T>}</span>
         {a?.opensIn != null
           ? <LiveCountdown ms={a.opensIn} className="mt-2 block text-3xl text-gold" />
-          : <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch"><T>{"🔒 New game"}</T></span>}
+          : <span className="pixel mt-2 block text-lg uppercase leading-relaxed text-pitch"><PixelIcon name="lock" size={14} /> <T>{"New game"}</T></span>}
         <span className="block text-sm text-muted"><T>{"A new arcade game is on its way. Stay tuned!"}</T></span>
       </span>
       <span className="btn-ghost shrink-0 !px-3 !py-2 !text-[10px]"><T>{"Soon"}</T></span>
@@ -59,6 +61,7 @@ function ArcadeCard() {
 }
 
 export default function Home() {
+  const { locale } = useLang();
   const daily = useApi<DailyInfo>("/api/daily");
   const board = useApi<{ rows: LeaderboardRow[] }>("/api/leaderboard?period=daily");
   const d = daily.data;
@@ -129,7 +132,7 @@ export default function Home() {
             <p className="pixel text-[10px] uppercase text-cyan"><T>{"Today's fixture"}</T></p>
             <p className="pixel mt-3 text-2xl text-chalk sm:text-3xl"><T>{"Matchday #"}</T>{d?.number ?? "--"}</p>
             <p className="mt-1 text-muted">
-              {d ? new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "…"}
+              {d ? new Date(`${d.date}T00:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "…"}
             </p>
           </div>
           {/* Phones: the countdown gets a full-width row so "00:00:00" fits; wider screens: three across. */}
@@ -151,7 +154,7 @@ export default function Home() {
         <p className="pixel mt-5 text-[9px] uppercase text-dim"><T>{"Line-up"}</T></p>
         <div className="mt-2 flex flex-wrap gap-2">
           {(d?.categories ?? Array(7).fill(null)).map((c, i) => (
-            <span key={i} className="chip !text-chalk">{i + 1}. {c ? CATEGORY_LABELS[c as keyof typeof CATEGORY_LABELS] : "…"}</span>
+            <span key={i} className="chip !text-chalk">{i + 1}. {c ? <T>{CATEGORY_LABELS[c as keyof typeof CATEGORY_LABELS]}</T> : "…"}</span>
           ))}
         </div>
         {daily.error && <p className="mt-4 text-danger">{daily.error.message} <button className="underline" onClick={daily.reload}><T>{"Retry"}</T></button></p>}
@@ -168,7 +171,7 @@ export default function Home() {
                 <span className="size-4 shrink-0 border-2 border-edge" style={{ background: t.color }} />
                 <span className="flex-1">
                   <span className="pixel text-[10px] uppercase" style={{ color: t.color }}><T>{t.label}</T></span>
-                  <span className="block text-sm text-dim">{FINISH[t.id]}</span>
+                  <span className="block text-sm text-dim"><T>{FINISH[t.id]}</T></span>
                 </span>
                 <span className="scoreboard text-3xl" style={{ color: t.color }}>{t.points}</span>
               </li>

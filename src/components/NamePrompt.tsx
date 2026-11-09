@@ -5,6 +5,8 @@ import { api } from "@/lib/api";
 import { useAccount } from "@/lib/account";
 import { randomName } from "@/lib/names";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
+import { useT } from "@/components/I18n";
 
 /** Pages that should never be covered (legal pages are read by reviewers; login has its own flow). */
 const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"];
@@ -14,6 +16,7 @@ const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"
  * automatic "Fan 9AA8" name and has never picked one; saving marks the name as chosen for good.
  */
 export function NamePrompt() {
+  const tr = useT();
   const path = usePathname();
   const { data, reload } = useAccount();
   const [name, setName] = useState("");
@@ -72,13 +75,13 @@ export function NamePrompt() {
           className="input-pitch mt-5 text-center"
           value={name}
           maxLength={20}
-          placeholder="Your name"
+          placeholder={tr("Your name")}
           autoComplete="nickname"
           onChange={(e) => { setName(e.target.value); setErr(null); }}
           aria-label="Player name"
         />
-        <button type="button" onClick={roll} className="btn-ghost mt-3 w-full"><T>{"🎲 Random name"}</T></button>
-        {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+        <button type="button" onClick={roll} className="btn-ghost mt-3 w-full"><PixelIcon name="dice" size={12} /> <T>{"Random name"}</T></button>
+        {err && <p className="mt-3 text-sm text-danger"><T>{err}</T></p>}
         <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Let's play ▶"}</T>}</button>
         <p className="mt-3 text-xs text-dim"><T>{"2–20 letters, numbers, spaces, dots, dashes or underscores."}</T></p>
       </form>

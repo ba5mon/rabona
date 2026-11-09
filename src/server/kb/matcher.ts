@@ -1,6 +1,7 @@
 import "server-only";
 import { GLOBAL_ALIASES } from "./aliases";
 import { allowedDistance, levenshtein, normalize, soundKey, typoCost } from "./normalize";
+import { arabicCountryName, arabicSkeleton, hasArabic, latinSkeletons } from "./arabic";
 import { QUESTION_BANK } from "./questions";
 import { computeTiers, type TierSource } from "./tiers";
 import type { RarityId } from "@/lib/shared";
@@ -152,6 +153,13 @@ export type Resolution =
  * one (only for nicknames shared in the curated alias list). Everything else goes through matchAnswer (and suggestAnswer for close spellings).
  */
 export function resolveAnswer(q: CompiledQuestion, input: string): Resolution {
+  if (hasArabic(input)) {
+    const hits = arabicHits(q, input);
+    const toRes = (i: number): MatchResult => ({ answerIndex: i, key: q.answers[i].key, display: q.answers[i].display, how: "alias" });
+    if (hits.length === 1) return { kind: "match", match: toRes(hits[0]) };
+    if (hits.length >= 2) return { kind: "choose", options: hits.slice(0, 4).map(toRes) };
+    return null;
+  }
   const n = normalize(input);
   const hits = n ? q.lookup.get(n) : undefined;
   if (hits?.length) {
@@ -182,6 +190,10 @@ function pick(hits: KeyHit[]): KeyHit {
  */
 export function matchAnswer(q: CompiledQuestion, input: string, opts: { typos?: boolean } = {}): MatchResult | null {
   const typos = opts.typos ?? true;
+  if (hasArabic(input)) {
+    const hits = arabicHits(q, input);
+    return hits.length === 1 ? { answerIndex: hits[0], key: q.answers[hits[0]].key, display: q.answers[hits[0]].display, how: "alias" } : null;
+  }
   const n = normalize(input);
   if (!n || n.length > 80) return null;
   const toResult = (answer: number, how: MatchResult["how"]): MatchResult => ({
@@ -269,6 +281,10 @@ const SUGGEST_STOP = new Set([...SURNAME_STOP, ...NAME_PARTICLES, "fc", "cf", "s
  * Philippe"). Ties go to the more famous answer (earlier in the list). Null when nothing is close.
  */
 export function suggestAnswer(q: CompiledQuestion, input: string): MatchResult | null {
+  if (hasArabic(input)) {
+    const a = arabicNear(q, input);
+    return a === null ? null : { answerIndex: a, key: q.answers[a].key, display: q.answers[a].display, how: "fuzzy" };
+  }
   const n = normalize(input);
   if (!n || n.length < 3 || n.length > 80) return null;
   const toResult = (answer: number): MatchResult => ({ answerIndex: answer, key: q.answers[answer].key, display: q.answers[answer].display, how: "fuzzy" });
@@ -346,3 +362,47 @@ function soundsLike(q: CompiledQuestion, n: string): number | null {
   return best ? (best as { answer: number }).answer : null;
 }
 
+
+// ---------------- Answers typed in Arabic script (see arabic.ts) ----------------
+
+/** Consonant skeleton → the answers whose name, alias or surname it can be, worked out once per compiled question. */
+const ARABIC_INDEX = new WeakMap<CompiledQuestion, Map<string, number[]>>();
+function arabicIndex(q: CompiledQuestion): Map<string, number[]> {
+  let idx = ARABIC_INDEX.get(q);
+  if (!idx) {
+    idx = new Map();
+    const put = (sk: string, answer: number) => {
+      if (!sk) return;
+      const list = idx!.get(sk) ?? [];
+      if (!list.includes(answer)) list.push(answer);
+      idx!.set(sk, list);
+    };
+    for (const [k, hits] of q.lookup) {
+      if (k.replace(/ /g, "").length < 4) continue; // codes and initials (ARG, PSG) aren't written in Arabic
+      for (const sk of latinSkeletons(k)) for (const h of hits) put(sk, h.answer);
+    }
+    q.answers.forEach((a, i) => { const ar = arabicCountryName(a.display); if (ar) put(arabicSkeleton(ar), i); });
+    for (const list of idx.values()) list.sort((a, b) => a - b); // the more famous first
+    ARABIC_INDEX.set(q, idx);
+  }
+  return idx;
+}
+
+/** The answers an Arabic-script input spells exactly (by consonants). */
+function arabicHits(q: CompiledQuestion, input: string): number[] {
+  const sk = arabicSkeleton(input);
+  // one consonant is enough for a short name written out in full ("كاكا" → Kaká); several answers → the player chooses
+  return sk.length >= 2 || (sk.length === 1 && input.trim().length >= 3) ? arabicIndex(q).get(sk) ?? [] : [];
+}
+
+/** For "Did you mean …?": the most famous answer one consonant away from a longer Arabic-script input. */
+function arabicNear(q: CompiledQuestion, input: string): number | null {
+  const sk = arabicSkeleton(input);
+  if (sk.length < 4) return null;
+  let best: number | null = null;
+  for (const [k, answers] of arabicIndex(q)) {
+    if (k.length < 4 || levenshtein(sk, k, 1) > 1) continue;
+    if (best === null || answers[0] < best) best = answers[0];
+  }
+  return best;
+}

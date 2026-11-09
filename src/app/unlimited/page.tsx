@@ -8,6 +8,8 @@ import { api, useApi } from "@/lib/api";
 import { useAccount } from "@/lib/account";
 import { FOUNDER, PLANS, type CheckoutPlan, type UnlimitedInfo, type VoucherInfo } from "@/lib/shared";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
+import { useLang, useT } from "@/components/I18n";
 
 export default function UnlimitedPage() {
   return (
@@ -18,11 +20,11 @@ export default function UnlimitedPage() {
 }
 
 const PERKS = [
-  ["∞", "Endless sets of seven", "Play as many as you like, any time, not just once a day."],
-  ["🎯", "Pick your topic", "Drill one category (Transfers, Stadiums, Managers…) or go mixed."],
-  ["⚽", "The full pitch experience", "Same 25-second clock, rarity reel and long-ball scoring."],
-  ["🧢", "Pure practice", "Unranked: leaderboards stay daily-only and fair for everyone."],
-  ["🚫", "No ads", "No ads anywhere on RABONA while your Unlimited is active."],
+  ["infinity", "Endless sets of seven", "Play as many as you like, any time, not just once a day."],
+  ["target", "Pick your topic", "Drill one category (Transfers, Stadiums, Managers…) or go mixed."],
+  ["ball", "The full pitch experience", "Same 25-second clock, rarity reel and long-ball scoring."],
+  ["cone", "Pure practice", "Unranked: leaderboards stay daily-only and fair for everyone."],
+  ["noads", "No ads", "No ads anywhere on RABONA while your Unlimited is active."],
 ];
 
 function Unlimited() {
@@ -110,8 +112,8 @@ function Unlimited() {
                   </span>
                 )}
                 <span className={`pixel block text-[9px] uppercase ${on ? "text-pitch" : "text-muted"}`}>{id === "yearly" ? <T>{"Yearly"}</T> : <T>{"Monthly"}</T>}</span>
-                <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{p.price}</span><span className="text-muted"> /{p.per}</span></span>
-                <span className="mt-1 block text-xs text-dim">{id === "yearly" ? `${p.perMonth}/month, billed yearly` : <T>{"billed monthly"}</T>}</span>
+                <span className="mt-1 block"><span className="scoreboard text-5xl leading-none">{p.price}</span><span className="text-muted"> /<T>{p.per}</T></span></span>
+                <span className="mt-1 block text-xs text-dim">{id === "yearly" ? <T vars={{ p: p.perMonth }}>{"{p}/month, billed yearly"}</T> : <T>{"billed monthly"}</T>}</span>
               </button>
             );
           })}
@@ -130,7 +132,7 @@ function Unlimited() {
         <p className="mt-4 text-xs text-dim">
           {plan === "lifetime"
             ? <><T>{"One payment, no renewals: Unlimited for as long as RABONA runs. 14-day money-back guarantee. Billed in USD."}</T> </>
-            : <><T>{"Renews every"}</T> {PLANS[plan].per} <T>{"until cancelled. Cancel any time. 14-day money-back guarantee. Billed in USD."}</T> </>}
+            : <><T>{PLANS[plan].per === "year" ? "Renews every year until cancelled." : "Renews every month until cancelled."}</T> <T>{"Cancel any time. 14-day money-back guarantee. Billed in USD."}</T> </>}
           <T>{"See the"}</T> <Link href="/terms" className="underline"><T>{"Terms"}</T></Link> <T>{"and"}</T> <Link href="/refunds" className="underline"><T>{"Refund Policy"}</T></Link>.
         </p>
 
@@ -167,9 +169,9 @@ function Unlimited() {
       <section className="grid gap-3 sm:grid-cols-2">
         {PERKS.map(([icon, title, body]) => (
           <div key={title} className="card p-5 sm:last:odd:col-span-2">
-            <p className="text-2xl">{icon}</p>
-            <p className="pixel mt-2 text-[11px] uppercase leading-relaxed">{title}</p>
-            <p className="mt-1 text-sm text-muted">{body}</p>
+            <p className="text-gold"><PixelIcon name={icon} size={24} /></p>
+            <p className="pixel mt-2 text-[11px] uppercase leading-relaxed"><T>{title}</T></p>
+            <p className="mt-1 text-sm text-muted"><T>{body}</T></p>
           </div>
         ))}
       </section>
@@ -182,6 +184,8 @@ function Unlimited() {
 
 /** "Redeem a voucher": a code gives free Unlimited time, no payment. Each code works once. */
 function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed: () => void }) {
+  const tr = useT();
+  const { locale } = useLang();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -191,8 +195,8 @@ function RedeemVoucher({ signedIn, onRedeemed }: { signedIn: boolean; onRedeemed
     setMsg(null);
     try {
       const r = await api<VoucherInfo>("/api/vouchers/redeem", { method: "POST", json: { code } });
-      const until = new Date(r.until).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-      setMsg({ ok: true, text: `Voucher redeemed: Unlimited is yours until ${until}. Kick off!` });
+      const until = new Date(r.until).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+      setMsg({ ok: true, text: tr("Voucher redeemed: Unlimited is yours until {date}. Kick off!", { date: until }) });
       setCode("");
       onRedeemed();
     } catch (err) {

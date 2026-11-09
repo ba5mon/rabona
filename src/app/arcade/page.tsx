@@ -12,6 +12,8 @@ import { api, useApi } from "@/lib/api";
 import { useArcadeAccess } from "@/lib/arcade";
 import type { KeepyState, Tap } from "@/lib/keepy";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
+import { useT } from "@/components/I18n";
 
 interface Row { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean; holds?: AwardKind[]; look?: Look }
 interface Board { period: "daily" | "alltime"; rows: Row[]; you: Row | null; players: number }
@@ -34,7 +36,7 @@ export default function ArcadePage() {
     <>
       {!a.open && (
         <p className="mx-auto mb-4 max-w-[440px] border-4 border-gold bg-gold/10 px-3 py-2 text-center text-sm text-gold">
-          <T>{"🔒 Admin preview: Keepy-Uppy is locked for players (\"Coming soon\")"}</T>
+          <PixelIcon name="lock" size={10} /> <T>{"Admin preview: Keepy-Uppy is locked for players (\"Coming soon\")"}</T>
           {a.opensIn != null
             ? <> <T>{"and opens by itself in"}</T> <LiveCountdown ms={a.opensIn} className="text-base" /> ({new Date(a.opensAt!).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}).</>
             : <> <T>{"until you set ARCADE_OPEN=on (now) or ARCADE_OPEN_AT (a date-time) on Render."}</T></>}
@@ -60,7 +62,7 @@ function ComingSoon({ opensIn, opensAt }: { opensIn: number | null; opensAt: str
           <p className="mt-1 text-xs text-muted">{new Date(opensAt).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
         </div>
       ) : null}
-      <p className="mt-3 text-muted"><T>{"A new arcade game is warming up on the touchline. ⚽ Stay tuned!"}</T></p>
+      <p className="mt-3 text-muted"><T>{"A new arcade game is warming up on the touchline. Stay tuned!"}</T></p>
       <Link href="/play" className="btn-primary mt-6"><T>{"Play today's 7 questions ▶"}</T></Link>
     </div>
   );
@@ -68,6 +70,7 @@ function ComingSoon({ opensIn, opensAt }: { opensIn: number | null; opensAt: str
 
 /** The free arcade mode: Keepy-Uppy, with its own Today / All-time tables. */
 function KeepyArcade() {
+  const tr = useT();
   const [day, setDay] = useState(todayUtc);
   const [runId, setRunId] = useState(0);
   const [phase, setPhase] = useState<"play" | "sending" | "done">("play");
@@ -101,8 +104,8 @@ function KeepyArcade() {
 
   async function share() {
     const n = result?.touches ?? local?.touches ?? 0;
-    const text = `⚽ I kept it up ${n} times in RABONA Keepy-Uppy${result?.rank ? ` (#${result.rank} today)` : ""}. Beat that! ${location.origin}/arcade`;
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setErr("Copied! Paste it anywhere."); } } catch {}
+    const text = tr(result?.rank ? "I kept it up {n} times in RABONA Keepy-Uppy (#{rank} today). Beat that! {url}" : "I kept it up {n} times in RABONA Keepy-Uppy. Beat that! {url}", { n, rank: result?.rank ?? "", url: `${location.origin}/arcade` });
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setErr(tr("Copied! Paste it anywhere.")); } } catch {}
   }
 
   return (
@@ -130,7 +133,7 @@ function KeepyArcade() {
                     {!result.ranked && <p className="text-xs text-dim"><T>{"That run was too perfect to be human, so it isn't ranked."}</T></p>}
                   </div>
                 )}
-                {err && <p className="mt-3 text-sm text-danger">{err}</p>}
+                {err && <p className="mt-3 text-sm text-danger"><T>{err}</T></p>}
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   <button className="btn-primary" onClick={again} disabled={phase === "sending"} autoFocus><T>{"Play again ▶"}</T></button>
                   <button className="btn-ghost" onClick={share} disabled={phase === "sending"}><T>{"Share"}</T></button>

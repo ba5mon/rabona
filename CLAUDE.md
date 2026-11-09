@@ -51,8 +51,19 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Languages (en, es, fr, pt, ar with right-to-left; Arabic letters in the owner's Pixel AE font, `src/fonts/pixel-ae-*.woff2`, no vowel marks since it has none): `rb_lang` cookie (from Accept-Language on the first visit,
   picker in the menu); UI text in `<T>` (`src/components/T.tsx`), dictionaries `src/i18n/<lang>.json` keyed by the
   English text (missing → English). Admin and legal pages stay English. Bank question patterns are translated in
-  `src/server/question-i18n.ts`; hand-written questions stay English. New player-facing text: wrap it in `<T>` and add
-  the four translations.
+  `src/server/question-i18n.ts`; hand-written questions one by one in `src/server/kb/question-text.json` (by id: a
+  new hand-written question needs its four translations there). API error messages are translated too (`handle()` in
+  `src/server/http.ts`, same dictionaries). New player-facing text: wrap it in `<T>` (or `useT()` for attributes and
+  canvas text) and add the four translations.
+- Answers typed in Arabic script are matched by consonant skeleton (`src/server/kb/arabic.ts`: "ميسي" = Messi,
+  country names via their Arabic exonyms); several fits → the player chooses, near misses → "Did you mean …?".
+- No emoji in the UI (owner's rule): icons are pixel grids in `src/components/PixelIcon.tsx` (menu, achievements,
+  store flairs, streak flame, locks). Share texts, push notifications and Instagram replies still use emoji.
+- Accented letters: Press Start 2P squashes its accented capitals, so `src/fonts/press-start-2p-accents.woff2`
+  (built by `scripts/press-start-accents.py`: full-size letter + pixel accent above) comes first wherever Press
+  Start 2P is used (`--font-accents`).
+- Header: on phones Support is a pixel heart and Sign in a pixel player icon; the desktop nav shows icons only between
+  1024 and 1280 px and labels from 1280 px (it doesn't fit otherwise in fr/es).
 
 ## Rules (from the owner; always follow)
 - **Secrets:** never commit `.env.local` or `.neon`, never put secrets in code, chat or the repo. Secrets go straight

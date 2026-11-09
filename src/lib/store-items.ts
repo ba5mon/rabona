@@ -19,7 +19,7 @@ export interface StoreItem {
   slot: Slot;
   name: string;
   price: number;
-  /** pattern: Pattern · color: index into KIT_COLORS · bg/frame/name: a colour or gradient · flair: an emoji */
+  /** pattern: Pattern · color: index into KIT_COLORS · bg/frame/name: a colour or gradient · flair: a pixel icon (src/components/PixelIcon.tsx) */
   value: string;
 }
 
@@ -58,15 +58,18 @@ export const STORE_ITEMS: StoreItem[] = [
   { id: "name:lime", slot: "name", name: "Lime", price: 250, value: "lime" },
   { id: "name:gold", slot: "name", name: "Gold", price: 400, value: "gold" },
   { id: "name:rainbow", slot: "name", name: "Rainbow", price: 2000, value: "rainbow" },
-  { id: "flair:bolt", slot: "flair", name: "Lightning", price: 100, value: "⚡" },
-  { id: "flair:fire", slot: "flair", name: "On fire", price: 150, value: "🔥" },
-  { id: "flair:target", slot: "flair", name: "Sniper", price: 150, value: "🎯" },
-  { id: "flair:brain", slot: "flair", name: "Big brain", price: 200, value: "🧠" },
-  { id: "flair:magic", slot: "flair", name: "Magician", price: 400, value: "🪄" },
-  { id: "flair:goat", slot: "flair", name: "G.O.A.T.", price: 1000, value: "🐐" },
-  { id: "flair:crown", slot: "flair", name: "Crown", price: 2500, value: "👑" },
+  { id: "flair:bolt", slot: "flair", name: "Lightning", price: 100, value: "bolt" },
+  { id: "flair:fire", slot: "flair", name: "On fire", price: 150, value: "flame" },
+  { id: "flair:target", slot: "flair", name: "Sniper", price: 150, value: "target" },
+  { id: "flair:brain", slot: "flair", name: "Big brain", price: 200, value: "bulb" },
+  { id: "flair:magic", slot: "flair", name: "Magician", price: 400, value: "wand" },
+  { id: "flair:goat", slot: "flair", name: "G.O.A.T.", price: 1000, value: "goat" },
+  { id: "flair:crown", slot: "flair", name: "Crown", price: 2500, value: "crown" },
 ];
 export const ITEM_BY_ID = new Map(STORE_ITEMS.map((i) => [i.id, i]));
+
+/** Each flair's colour (flairs are pixel icons, drawn in this colour). */
+export const FLAIR_COLORS: Record<string, string> = { bolt: "#ffd23f", flame: "#ff9f1c", target: "#ff4d6d", bulb: "#fff0a0", wand: "#c77dff", goat: "#fff6e3", crown: "#ffd23f" };
 
 /** What a player wears around their kit, as shown on the tables (ids of equipped items per slot). */
 export interface Look { bg?: string; frame?: string; name?: string; flair?: string }

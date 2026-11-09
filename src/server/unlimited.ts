@@ -135,7 +135,7 @@ export function pickNext<Q extends { id: string }>(u: UnlimitedState, candidates
 function serve(qid: string, index: number, servedAt: number, now: number, lang: Lang = "en"): ServedQuestion {
   const q = questionById(qid)!;
   return {
-    index, text: localizeQuestion(q.text, lang), category: q.category, difficulty: q.difficulty,
+    index, text: localizeQuestion(q.text, lang, q.id), category: q.category, difficulty: q.difficulty,
     remainingMs: Math.max(0, servedAt + DURATION_MS - now), durationMs: DURATION_MS,
   };
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { KEEPY, inReach, newKeepy, stepKeepy, type KeepyState, type Tap } from "@/lib/keepy";
 import { sfx, unlockAudio } from "@/lib/sfx";
+import { useT } from "@/components/I18n";
 
 /**
  * The Keepy-Uppy playfield: a pixel stadium, the player running after the ball, and the ball. Game logic lives in
@@ -16,6 +17,10 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
   overlay?: React.ReactNode;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // The words drawn on the canvas, in the player's language (a ref: the draw loop is set up once).
+  const tr = useT();
+  const trRef = useRef(tr);
+  trRef.current = tr;
   const wrap = useRef<HTMLDivElement>(null);
   const state = useRef<KeepyState>(newKeepy(day));
   const taps = useRef<Tap[]>([]);
@@ -45,7 +50,7 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
     const c = canvas.current!, ctx = c.getContext("2d")!;
     let raf = 0, last = performance.now(), acc = 0, ended = false;
     // Canvas fonts can't use CSS variables: resolve the pixel font's real family name once.
-    const font = getComputedStyle(document.body).getPropertyValue("--font-press-start").trim() || "monospace";
+    const font = [getComputedStyle(document.body).getPropertyValue("--font-arabic").trim(), getComputedStyle(document.body).getPropertyValue("--font-accents").trim(), getComputedStyle(document.body).getPropertyValue("--font-press-start").trim()].filter(Boolean).join(", ").trim() || "monospace";
     // Phone browsers change the window's height while you scroll (the address bar slides away and back). Resizing the
     // game on that made it grow and shrink under the finger, so the page and its bottom menu jumped. Outside full
     // screen the height is read once and again only when the width changes (rotating the phone, resizing a window).
@@ -78,14 +83,14 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
           if (e.kind === "touch") {
             kickAt.current = s.f;
             sfx.kick(e.perfect ? 0.9 : 0.5);
-            if (e.perfect) { sfx.tick(1500 + Math.min(e.combo, 5) * 180, 0.05); fx.current.push({ text: e.combo > 1 ? `PERFECT x${Math.min(e.combo, 5)}` : "PERFECT!", color: "#ffd23f", x: s.x, y: s.y - 12, t: now }); }
+            if (e.perfect) { sfx.tick(1500 + Math.min(e.combo, 5) * 180, 0.05); fx.current.push({ text: e.combo > 1 ? trRef.current("PERFECT x{n}", { n: Math.min(e.combo, 5) }) : trRef.current("PERFECT!"), color: "#ffd23f", x: s.x, y: s.y - 12, t: now }); }
           }
           if (e.kind === "whiff") {
             kickAt.current = s.f;                                   // the player swings at thin air
             sfx.tick(320, 0.04);
-            fx.current.push({ text: e.reason === "high" ? "TOO HIGH!" : "OUT OF REACH!", color: "#d9d4ff", x: s.px, y: KEEPY.HEAD_Y - 6, t: now });
+            fx.current.push({ text: trRef.current(e.reason === "high" ? "TOO HIGH!" : "OUT OF REACH!"), color: "#d9d4ff", x: s.px, y: KEEPY.HEAD_Y - 6, t: now });
           }
-          if (e.kind === "gust") fx.current.push({ text: e.wind > 0 ? "WIND →" : "← WIND", color: "#3ee6ff", x: 50, y: 40, t: now });
+          if (e.kind === "gust") fx.current.push({ text: trRef.current(e.wind > 0 ? "WIND →" : "← WIND"), color: "#3ee6ff", x: 50, y: 40, t: now });
           if (e.kind === "over") sfx.groan();
         }
         if (s.touches !== before) setTouches(s.touches);
@@ -124,7 +129,7 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
       // pop-up texts
       fx.current = fx.current.filter((f) => now - f.t < 900);
       for (const f of fx.current) { const a = 1 - (now - f.t) / 900; g.globalAlpha = a; g.fillStyle = f.color; g.font = `${Math.round(4 * k)}px ${font}`; g.textAlign = "center"; g.fillText(f.text, Math.min(85, Math.max(15, f.x)) * k, (f.y - (1 - a) * 8) * k); g.globalAlpha = 1; }
-      if (!s.started) { g.fillStyle = "#ffffff"; g.font = `${Math.round(4.5 * k)}px ${font}`; g.textAlign = "center"; if (Math.floor(now / 450) % 2) g.fillText("TAP THE BALL!", 50 * k, 62 * k); }
+      if (!s.started) { g.fillStyle = "#ffffff"; g.font = `${Math.round(4.5 * k)}px ${font}`; g.textAlign = "center"; if (Math.floor(now / 450) % 2) g.fillText(trRef.current("TAP THE BALL!"), 50 * k, 62 * k); }
     };
 
     raf = requestAnimationFrame(frame);
@@ -186,8 +191,8 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
           type="button"
           onClick={toggleFull}
           className="absolute right-2 top-2 z-20 grid size-10 place-items-center border-4 border-edge bg-[#0b0822]/80 text-chalk hover:text-gold"
-          aria-label={full ? "Exit full screen" : "Full screen"}
-          title={full ? "Exit full screen" : "Full screen"}
+          aria-label={tr(full ? "Exit full screen" : "Full screen")}
+          title={tr(full ? "Exit full screen" : "Full screen")}
         >
           <FullIcon exit={full} />
         </button>

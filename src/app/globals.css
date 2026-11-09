@@ -108,12 +108,12 @@ body::after, .crt-lines {
 .card-solid { background: var(--card); }
 
 .display { font-family: var(--font-digits), var(--font-pixelify), system-ui, sans-serif; letter-spacing: 0.01em; }
-.pixel { font-family: var(--font-press-start), monospace; letter-spacing: 0; line-height: 1.5; }
+.pixel { font-family: var(--font-accents), var(--font-press-start), monospace; letter-spacing: 0; line-height: 1.5; }
 /* Numbers (scores, countdown, points, ranks) in Press Start 2P: bold, unambiguous pixel digits. Its glyphs
    are about twice as wide as a normal font's, so the text-size steps are scaled to 0.6 inside .scoreboard to
    keep numbers about the width the layout was designed for. */
 .scoreboard {
-  font-family: var(--font-press-start), monospace; font-variant-numeric: tabular-nums; letter-spacing: 0;
+  font-family: var(--font-accents), var(--font-press-start), monospace; font-variant-numeric: tabular-nums; letter-spacing: 0;
   --text-xs: calc(0.75rem * 0.6); --text-sm: calc(0.875rem * 0.6); --text-base: calc(1rem * 0.6);
   --text-lg: calc(1.125rem * 0.6); --text-xl: calc(1.25rem * 0.6); --text-2xl: calc(1.5rem * 0.6);
   --text-3xl: calc(1.875rem * 0.6); --text-4xl: calc(2.25rem * 0.6); --text-5xl: calc(3rem * 0.6);
@@ -127,7 +127,7 @@ body::after, .crt-lines {
 
 .btn-primary, .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  font-family: var(--font-press-start), monospace; font-size: 12px; line-height: 1.4; text-transform: uppercase;
+  font-family: var(--font-accents), var(--font-press-start), monospace; font-size: 12px; line-height: 1.4; text-transform: uppercase;
   padding: 0.95rem 1.4rem; border: 4px solid var(--edge); cursor: pointer; user-select: none;
   transition: transform .06s steps(1), filter .1s;
   clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px),
@@ -149,7 +149,7 @@ body::after, .crt-lines {
 
 .chip {
   display: inline-flex; align-items: center; gap: .4rem;
-  font-family: var(--font-press-start), monospace; font-size: 9px; line-height: 1.4; text-transform: uppercase;
+  font-family: var(--font-accents), var(--font-press-start), monospace; font-size: 9px; line-height: 1.4; text-transform: uppercase;
   padding: .4rem .55rem; border: 3px solid var(--edge); background: var(--card-2); color: var(--muted);
 }
 
@@ -200,7 +200,7 @@ body::after, .crt-lines {
 
 /* Scene overlay text: big arcade callouts like "GOAL!" */
 .callout {
-  font-family: var(--font-press-start), monospace; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--font-accents), var(--font-press-start), monospace; text-transform: uppercase; white-space: nowrap;
   text-shadow: 3px 3px 0 var(--edge), -2px -2px 0 var(--edge), 2px -2px 0 var(--edge), -2px 2px 0 var(--edge);
   animation: callout 2.4s steps(16) both;
 }
@@ -218,7 +218,7 @@ body::after, .crt-lines {
    cover every character, Arabic included, so the browser never reached Pixel AE and drew Arabic in Arial. */
 html[lang="ar"] body, html[lang="ar"] .display, html[lang="ar"] .input-pitch { font-family: var(--font-arabic), var(--font-digits), var(--font-pixelify), system-ui, sans-serif; }
 html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost, html[lang="ar"] .scoreboard,
-html[lang="ar"] .chip, html[lang="ar"] .callout { font-family: var(--font-arabic), var(--font-press-start), monospace; letter-spacing: 0; }
+html[lang="ar"] .chip, html[lang="ar"] .callout { font-family: var(--font-arabic), var(--font-accents), var(--font-press-start), monospace; letter-spacing: 0; }
 
 /* The big RABONA on the home page; the joined-up Arabic wordmark (ربونا) takes a tighter shadow so it doesn't look doubled. */
 .hero-logo { text-shadow: 4px 4px 0 #07051a, 8px 8px 0 #2f9e2a; }
@@ -226,6 +226,10 @@ html[lang="ar"] .hero-logo { text-shadow: 2px 2px 0 #07051a, 4px 4px 0 #2f9e2a; 
 /* Arabic wordmark (رابونا) and pixel labels: Pixel AE Bold, like the chunky pixel RABONA. */
 html[lang="ar"] .wordmark, html[lang="ar"] .pixel, html[lang="ar"] .btn-primary, html[lang="ar"] .btn-ghost { font-weight: 700; font-synthesis: none; }
 /* Arabic letters are taller than the pixel fonts' Latin ones: give headlines and labels room between lines. */
-html[lang="ar"] body, html[lang="ar"] .display { line-height: 1.75; }
-html[lang="ar"] .pixel { line-height: 1.7; }
+/* Arabic line spacing. Pixel AE's marks reach 1.2em above the baseline and 0.5em below, drawn at 115% (size-adjust):
+   1.96em from one line to the next is the least that keeps two lines from touching, so every Arabic line gets 2.05,
+   whatever text-sm / text-lg / leading-* set. Single-line pieces (nowrap buttons, leading-none badges, scoreboard
+   digits) keep their own height. Measured page by page with a script (lines < 1.96em apart: none left). */
+html[lang="ar"] body,
+html[lang="ar"] body :not(.leading-none, .whitespace-nowrap, .scoreboard, svg, svg *) { line-height: 2.05 !important; }
 html[lang="ar"] .wordmark { line-height: 1.3; }

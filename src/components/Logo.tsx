@@ -1,5 +1,6 @@
 "use client";
 import { T } from "./T";
+import { useT } from "@/components/I18n";
 
 /** Club crest: a pitch-green shield with a pixel "R". Also drawn as src/app/icon.svg and apple-icon.png. */
 export const CREST = [
@@ -29,13 +30,14 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 }
 
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const tr = useT();
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark size={compact ? 26 : 32} />
       <span className="pixel wordmark leading-none text-pitch" style={{ fontSize: compact ? 17 : 22, textShadow: "3px 3px 0 #07051a, 5px 5px 0 #2f9e2a" }}>
         <T>{"RABONA"}</T>
       </span>
-      <span className="pixel self-start border-2 border-edge bg-gold px-1 py-0.5 text-[7px] uppercase leading-none text-edge" title="RABONA is still in testing: things may change">
+      <span className="pixel self-start border-2 border-edge bg-gold px-1 py-0.5 text-[7px] uppercase leading-none text-edge" title={tr("RABONA is still in testing: things may change")}>
         <T>{"Beta"}</T>
       </span>
     </span>

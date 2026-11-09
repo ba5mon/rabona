@@ -7,8 +7,9 @@ import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
 import { useAccount } from "@/lib/account";
 import { api, ApiError, useApi } from "@/lib/api";
 import { decodeAvatar, encodeAvatar, type Pattern } from "@/lib/shared";
-import { SLOTS, type Look, type Slot, type StoreItem } from "@/lib/store-items";
+import { SLOTS, type Look, type Slot, type StoreItem, FLAIR_COLORS } from "@/lib/store-items";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
 
 interface StoreState { coins: number; owned: string[]; equipped: Record<string, string>; look: Look; avatar: string; items: StoreItem[] }
 
@@ -58,7 +59,7 @@ export default function StorePage() {
         </div>
       </div>
       <p className="text-sm text-dim"><T>{SLOTS.find((t) => t.id === slot)!.blurb}</T>{(slot === "pattern" || slot === "color") && <> <T>{"· once bought, pick it on your"}</T> <Link href="/profile" className="text-cyan underline"><T>{"profile"}</T></Link></>}</p>
-      {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`} aria-live="polite">{msg.text}</p>}
+      {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`} aria-live="polite"><T>{msg.text}</T></p>}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((it) => {
@@ -100,5 +101,5 @@ function Preview({ item, avatar, look, name }: { item: StoreItem; avatar: string
   if (item.slot === "bg") return <PlayerAvatar avatar={avatar} look={{ ...look, bg: item.value }} size={52} />;
   if (item.slot === "frame") return <PlayerAvatar avatar={avatar} look={{ ...look, frame: item.value }} size={52} />;
   if (item.slot === "name") return <PlayerName name={name} look={{ name: item.value }} className="pixel max-w-full text-[11px] uppercase" />;
-  return <span className="text-5xl" aria-hidden>{item.value}</span>;
+  return <span style={{ color: FLAIR_COLORS[item.value] }}><PixelIcon name={item.value} size={48} /></span>;
 }

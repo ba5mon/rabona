@@ -23,7 +23,7 @@ export async function shareImage(r: ResultsPayload): Promise<Blob> {
   c.width = W; c.height = H;
   const g = c.getContext("2d")!;
   await document.fonts?.ready;
-  const display = getComputedStyle(document.body).getPropertyValue("--font-press-start") || "monospace";
+  const display = [getComputedStyle(document.body).getPropertyValue("--font-accents").trim(), getComputedStyle(document.body).getPropertyValue("--font-press-start").trim()].filter(Boolean).join(", ") || "monospace";
   // Numbers use the same pixel font as the site (Press Start 2P), sized down: its glyphs are twice as wide.
   const mono = display;
 

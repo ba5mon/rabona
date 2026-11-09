@@ -5,6 +5,7 @@ import { VipBadge } from "@/components/VipBadge";
 import { api } from "@/lib/api";
 import type { FriendCandidate, FriendRequests } from "@/lib/shared";
 import { T } from "@/components/T";
+import { useT } from "@/components/I18n";
 
 /** Small pixel button that leaves room for the player's name on phones. */
 const SMALL = "pixel shrink-0 border-4 border-edge bg-pitch px-2 py-1.5 text-[8px] uppercase text-edge hover:brightness-110";
@@ -70,6 +71,7 @@ export function FriendRequestsList({ requests, onChange }: { requests: FriendReq
 
 /** Search players by name and send friend requests. */
 export function FriendSearch({ onChange }: { onChange: () => void }) {
+  const tr = useT();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<FriendCandidate[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -106,8 +108,8 @@ export function FriendSearch({ onChange }: { onChange: () => void }) {
   const LABEL: Record<FriendCandidate["status"], string> = { none: "Add", requested: "Requested · cancel", incoming: "Accept", friend: "Friends ✓" };
   return (
     <div className="mt-4">
-      <input className="input-pitch !py-2 !text-base" placeholder="Find players by name" value={q} maxLength={40}
-        onChange={(e) => setQ(e.target.value)} aria-label="Find players by name" />
+      <input className="input-pitch !py-2 !text-base" placeholder={tr("Find players by name")} value={q} maxLength={40}
+        onChange={(e) => setQ(e.target.value)} aria-label={tr("Find players by name")} />
       {err && <p className="mt-2 text-sm text-danger">{err}</p>}
       {results && (
         <ul className="mt-2 divide-y divide-line">

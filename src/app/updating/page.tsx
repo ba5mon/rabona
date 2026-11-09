@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/Logo";
 import { T } from "@/components/T";
+import { PixelIcon } from "@/components/PixelIcon";
 
 export const metadata: Metadata = {
   title: "RABONA · Updating",
@@ -20,9 +21,9 @@ export default function Updating() {
           <T>{"We're updating"}</T>
         </h1>
         <div className="mt-9 flex gap-4 sm:gap-6">
-          {["🏆", "🛍️", "🌍"].map((icon, i) => (
-            <div key={i} className="card grid size-20 place-items-center text-3xl sm:size-24 sm:text-4xl"
-              style={{ animation: `bob 1.2s steps(2) ${i * 0.2}s infinite` }}>{icon}</div>
+          {["trophy", "bag", "globe"].map((icon, i) => (
+            <div key={i} className="card grid size-20 place-items-center text-gold sm:size-24"
+              style={{ animation: `bob 1.2s steps(2) ${i * 0.2}s infinite` }}><PixelIcon name={icon} size={36} /></div>
           ))}
         </div>
         <p className="mt-9 max-w-sm text-lg text-muted">

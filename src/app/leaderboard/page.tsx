@@ -10,6 +10,7 @@ import { TrophyBadges } from "@/components/TrophyBadge";
 import { T } from "@/components/T";
 import { useLang } from "@/components/I18n";
 import { ordinal } from "@/lib/i18n";
+import { PixelIcon } from "@/components/PixelIcon";
 
 const PERIODS = [
   { id: "daily", label: "Daily" },
@@ -33,7 +34,7 @@ export default function LeaderboardPage() {
         <div>
           <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"High scores"}</T></h1>
           <p className="mt-2 text-muted"><T>{"Real players only, ranked by rarity points."}</T> {data?.range && <span className="scoreboard text-dim">{data.range}</span>}</p>
-          {arcade?.open && <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline"><T>{"⚽ Keepy-Uppy high scores →"}</T></Link></p>}
+          {arcade?.open && <p className="mt-1 text-sm"><Link href="/arcade" className="text-cyan underline"><T>{"Keepy-Uppy high scores →"}</T></Link></p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
@@ -113,7 +114,7 @@ function Row({ r }: { r: LeaderboardRow }) {
         </span>
       </span>
       <span className="scoreboard text-right text-muted">{r.games}</span>
-      <span className="scoreboard text-right">{r.streak > 0 ? `${r.streak}🔥` : "–"}</span>
+      <span className="scoreboard text-right">{r.streak > 0 ? <>{r.streak}<span style={{ color: "#ff9f1c" }}><PixelIcon name="flame" size={12} /></span></> : "–"}</span>
       <span className="scoreboard hidden text-right text-3xl leading-none text-gold sm:block">{String(r.score).padStart(3, "0")}</span>
     </li>
   );

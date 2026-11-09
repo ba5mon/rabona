@@ -13,6 +13,7 @@ import {
   type AnswerReveal, type AnswerSuggestion, type Category, type DailyInfo, type ProfilePayload, type RarityId, type ServedQuestion, type UnlimitedInfo,
 } from "@/lib/shared";
 import { T } from "@/components/T";
+import { useT } from "@/components/I18n";
 
 export type GameMode = "daily" | "unlimited";
 
@@ -107,18 +108,20 @@ function CountUp({ to, from = 0, ms = 700 }: { to: number; from?: number; ms?: n
 }
 
 function MuteButton() {
+  const tr = useT();
   const [m, setM] = useState(false);
   useEffect(() => setM(isMuted()), []);
   return (
     <button type="button" onClick={() => { unlockAudio(); setMuted(!m); setM(!m); }}
       className="pixel grid size-9 place-items-center border-4 border-edge bg-card-2 text-[11px] text-muted hover:text-chalk"
-      aria-label={m ? "Unmute sound" : "Mute sound"} title={m ? "Sound off" : "Sound on"}>
+      aria-label={tr(m ? "Unmute sound" : "Mute sound")} title={tr(m ? "Sound off" : "Sound on")}>
       {m ? "×" : "♪"}
     </button>
   );
 }
 
 export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: UnlimitedInfo }) {
+  const tr = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [slots, setSlots] = useState<Slot[]>(Array(QUESTIONS_PER_DAY).fill("pending"));
@@ -343,7 +346,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 {([null, ...Object.keys(CATEGORY_LABELS)] as (Category | null)[]).map((c) => (
                   <button key={c ?? "mixed"} type="button" onClick={() => setCategory(c)}
                     className={`chip ${category === c ? "!bg-pitch !text-edge" : "hover:!text-chalk"}`}>
-                    {c ? CATEGORY_LABELS[c] : <T>{"Mixed"}</T>}
+                    {c ? <T>{CATEGORY_LABELS[c]}</T> : <T>{"Mixed"}</T>}
                   </button>
                 ))}
               </div>
@@ -363,10 +366,10 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 {phase.daily.status === "in_progress" ? <T>{"Second half!"}</T> : <T>{"Player 1 ready?"}</T>}
               </h1>
               <div className="mx-auto mt-4 grid max-w-md grid-cols-3 gap-2">
-                {[["7", "Shots"], ["25s", "Each"], ["1", "Answer"]].map(([n, l]) => (
+                {[["7", "Shots"], ["25s", "Each"], ["1", "Guess"]].map(([n, l]) => (
                   <div key={l} className="border-4 border-edge bg-[#0b0822] py-2">
                     <p className="scoreboard text-3xl leading-none text-gold">{n}</p>
-                    <p className="pixel text-[7px] uppercase text-dim">{l}</p>
+                    <p className="pixel text-[7px] uppercase text-dim"><T>{l}</T></p>
                   </div>
                 ))}
               </div>
@@ -387,7 +390,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
               onSubmit={(e) => { e.preventDefault(); if (answer.trim()) submit(phase.q, answer); }}>
               <ShotClock deadline={phase.deadline} duration={phase.q.durationMs} />
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="chip !text-pitch">Q{phase.q.index + 1} · {CATEGORY_LABELS[phase.q.category]}</span>
+                <span className="chip !text-pitch">Q{phase.q.index + 1} · <T>{CATEGORY_LABELS[phase.q.category]}</T></span>
                 <span className="chip" aria-label={`Difficulty ${phase.q.difficulty} of 3`}>
                   {[1, 2, 3].map((n) => <span key={n} className="inline-block size-2 border border-edge" style={{ background: n <= phase.q.difficulty ? "var(--gold)" : "transparent" }} />)}
                 </span>
@@ -398,7 +401,7 @@ export function GameRunner({ mode, unlimited }: { mode: GameMode; unlimited?: Un
                 <div className="relative flex-1">
                   <span className="pixel pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-pitch"><T>{">"}</T></span>
                   <input id="answer" ref={inputRef} className="input-pitch !pl-8" value={answer} maxLength={80}
-                    onChange={(e) => setAnswer(e.target.value)} placeholder="your rarest answer" autoComplete="off"
+                    onChange={(e) => setAnswer(e.target.value)} placeholder={tr("your rarest answer")} autoComplete="off"
                     autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="send" disabled={busy} />
                 </div>
                 <button type="submit" className="btn-primary shrink-0" disabled={busy || !answer.trim()}><T>{"Shoot"}</T></button>
@@ -493,7 +496,7 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
                 <p className="pixel whitespace-nowrap text-sm uppercase text-edge sm:text-base"><T>{tier.label}</T></p>
               </div>
               <p className="scoreboard mt-2 text-6xl leading-none" style={{ color: tier.color }}>+<CountUp to={r.points} /></p>
-              <p className="pixel mt-2 text-[9px] uppercase text-chalk">{FINISH_TEXT[r.rarity]}</p>
+              <p className="pixel mt-2 text-[9px] uppercase text-chalk"><T>{FINISH_TEXT[r.rarity]}</T></p>
               <p className="mt-2 text-sm text-muted">
                 {r.sameRealCount === 0 ? <T>{"No other fan has given this answer yet."}</T> : `${r.sameRealCount} other fan${r.sameRealCount === 1 ? "" : "s"} gave this answer too.`}
               </p>

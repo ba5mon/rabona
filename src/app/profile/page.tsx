@@ -13,11 +13,12 @@ import { Reminders } from "@/components/Reminders";
 import { FriendRequestsList, FriendSearch } from "@/components/FriendFinder";
 import { T } from "@/components/T";
 import { useLang, useT } from "@/components/I18n";
+import { PixelIcon } from "@/components/PixelIcon";
 
 function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
     <div className="card p-4">
-      <p className="text-[.7rem] font-bold uppercase tracking-[.18em] text-muted">{label}</p>
+      <p className="text-[.7rem] font-bold uppercase tracking-[.18em] text-muted"><T>{label}</T></p>
       <p className="scoreboard mt-1 text-2xl font-bold">{value}</p>
       {sub && <p className="text-xs text-dim">{sub}</p>}
     </div>
@@ -110,7 +111,7 @@ function AccountPanel() {
             <Link href="/unlimited" className="btn-primary mt-3 !py-2 text-sm"><T>{"See Unlimited"}</T></Link>
           </>
         )}
-        {err && <p className="mt-2 text-sm text-danger">{err}</p>}
+        {err && <p className="mt-2 text-sm text-danger"><T>{err}</T></p>}
       </div>
     </section>
   );
@@ -119,6 +120,7 @@ function AccountPanel() {
 export default function ProfilePage() {
   const { data, error, loading, reload } = useApi<ProfilePayload>("/api/profile");
   const owned = useApi<{ owned: string[]; coins: number }>("/api/store").data; // store patterns and colourways you've bought
+  const tr = useT();
   const { data: account } = useAccount();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<Avatar>(decodeAvatar(null));
@@ -153,7 +155,7 @@ export default function ProfilePage() {
     setFriendMsg(null);
     try {
       const f = await api<{ name: string }>("/api/friends", { method: "POST", json: { code } });
-      setFriendMsg({ ok: true, text: `${f.name} added. You're now on each other's friends table.` });
+      setFriendMsg({ ok: true, text: tr("{name} added. You're now on each other's friends table.", { name: f.name }) });
       setCode("");
       reload();
     } catch (err) {
@@ -198,11 +200,11 @@ export default function ProfilePage() {
               {KIT_COLORS.map(([p, s2], i) => {
                 const locked = i >= FREE_COLORS && !owned?.owned.includes(`color:${i}`);
                 return locked ? (
-                  <Link key={i} href="/store" title="In the store" aria-label={`Kit colour ${i + 1}, in the store`}
+                  <Link key={i} href="/store" title={tr("In the store")} aria-label={tr("Kit colour {n}, in the store", { n: i + 1 })}
                     className="relative size-8 rounded-full border-2 border-transparent opacity-50"
-                    style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }}><span className="absolute -right-1 -top-1 text-[10px]">🔒</span></Link>
+                    style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }}><span className="absolute -right-1 -top-1 text-chalk"><PixelIcon name="lock" size={10} /></span></Link>
                 ) : (
-                  <button key={i} aria-label={`Kit colour ${i + 1}`} onClick={() => setAvatar({ ...avatar, color: i })}
+                  <button key={i} aria-label={tr("Kit colour {n}", { n: i + 1 })} onClick={() => setAvatar({ ...avatar, color: i })}
                     className={`size-8 rounded-full border-2 ${avatar.color === i ? "border-pitch" : "border-transparent"}`}
                     style={{ background: `linear-gradient(135deg, ${p} 50%, ${s2} 50%)` }} />
                 );
@@ -213,10 +215,10 @@ export default function ProfilePage() {
             <p className="text-xs font-bold uppercase tracking-[.18em] text-muted"><T>{"Pattern"}</T></p>
             <div className="mt-2 flex flex-wrap gap-2">
               {PATTERNS.map((p, i) => i >= FREE_PATTERNS && !owned?.owned.includes(`pattern:${p}`) ? (
-                <Link key={p} href="/store" title="In the store" className="rounded-full border border-line px-3 py-1 text-sm capitalize text-dim">🔒 {p}</Link>
+                <Link key={p} href="/store" title={tr("In the store")} className="rounded-full border border-line px-3 py-1 text-sm capitalize text-dim"><PixelIcon name="lock" size={10} /> <T>{p.charAt(0).toUpperCase() + p.slice(1)}</T></Link>
               ) : (
                 <button key={p} onClick={() => setAvatar({ ...avatar, pattern: p })}
-                  className={`rounded-full border px-3 py-1 text-sm capitalize ${avatar.pattern === p ? "border-pitch text-pitch" : "border-line-strong text-muted"}`}>{p}</button>
+                  className={`rounded-full border px-3 py-1 text-sm capitalize ${avatar.pattern === p ? "border-pitch text-pitch" : "border-line-strong text-muted"}`}><T>{p.charAt(0).toUpperCase() + p.slice(1)}</T></button>
               ))}
             </div>
           </div>
@@ -228,17 +230,17 @@ export default function ProfilePage() {
         </div>
         <div className="mt-6 flex items-center gap-4">
           <button className="btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? <T>{"Saving…"}</T> : <T>{"Save profile"}</T>}</button>
-          <Link href="/store" className="btn-ghost"><T>{"🛍️ Store"}</T>{owned ? ` · ${owned.coins.toLocaleString("en-US")} coins` : ""}</Link>
-          {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
+          <Link href="/store" className="btn-ghost"><T>{"Store"}</T>{owned ? ` · ${tr("{n} coins", { n: owned.coins.toLocaleString("en-US") })}` : ""}</Link>
+          {msg && <p className={`text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}><T>{msg.text}</T></p>}
         </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Tile label="Games" value={s.gamesPlayed} />
-        <Tile label="Current streak" value={`${s.currentStreak}🔥`} />
+        <Tile label="Current streak" value={<>{s.currentStreak}<span style={{ color: "#ff9f1c" }}><PixelIcon name="flame" size={12} /></span></>} />
         <Tile label="Longest streak" value={s.longestStreak} />
         <Tile label="Best score" value={s.bestScore ?? "—"} sub={s.bestDate ?? undefined} />
-        <Tile label="Average" value={s.averageScore ?? "—"} sub={`of ${MAX_SCORE}`} />
+        <Tile label="Average" value={s.averageScore ?? "—"} sub={tr("of {n}", { n: MAX_SCORE })} />
         <Tile label="Correct rate" value={s.correctRate === null ? "—" : `${Math.round(s.correctRate * 100)}%`} />
       </section>
 
@@ -305,11 +307,11 @@ export default function ProfilePage() {
         <FriendSearch onChange={reload} />
         <p className="mt-4 text-xs uppercase tracking-[.16em] text-dim"><T>{"Or add instantly with a friend code"}</T></p>
         <form onSubmit={addFriend} className="mt-2 flex flex-wrap gap-2">
-          <input className="input-pitch !w-48 !py-2 !text-base uppercase" placeholder="Friend code" value={code} maxLength={6}
-            onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label="Friend code" />
+          <input className="input-pitch !w-48 !py-2 !text-base uppercase" placeholder={tr("Friend code")} value={code} maxLength={6}
+            onChange={(e) => setCode(e.target.value.toUpperCase())} aria-label={tr("Friend code")} />
           <button className="btn-primary !py-2" disabled={code.length < 6}><T>{"Add friend"}</T></button>
         </form>
-        {friendMsg && <p className={`mt-2 text-sm ${friendMsg.ok ? "text-pitch" : "text-danger"}`}>{friendMsg.text}</p>}
+        {friendMsg && <p className={`mt-2 text-sm ${friendMsg.ok ? "text-pitch" : "text-danger"}`}><T>{friendMsg.text}</T></p>}
         <ul className="mt-4 divide-y divide-line">
           {data.friends.length === 0 && <li className="py-2 text-sm text-muted"><T>{"No friends yet. Find them by name or swap codes, then compete on the Friends table."}</T></li>}
           {data.friends.map((f) => (
@@ -370,7 +372,7 @@ function DeleteAccount({ signedIn }: { signedIn: boolean }) {
             </button>
             <button type="button" className="btn-ghost !py-2" onClick={() => { setOpen(false); setTyped(""); setErr(null); }}><T>{"Keep my account"}</T></button>
           </div>
-          {err && <p className="text-sm text-danger">{err}</p>}
+          {err && <p className="text-sm text-danger"><T>{err}</T></p>}
         </form>
       )}
     </section>

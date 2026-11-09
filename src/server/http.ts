@@ -6,6 +6,9 @@ import { auth } from "@/auth";
 import { PLAYER_COOKIE, setPlayerCookie } from "./accounts";
 import { GameError } from "./service";
 import { read } from "./store";
+import { translate } from "@/lib/i18n";
+import { dictFor } from "@/i18n";
+import { requestLang } from "./question-i18n";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -66,9 +69,19 @@ export async function handle<T>(fn: () => Promise<T>) {
   try {
     return NextResponse.json(await fn(), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
-    if (e instanceof GameError) return NextResponse.json({ error: e.message }, { status: e.status });
+    if (e instanceof GameError) return NextResponse.json({ error: await inLang(e.message) }, { status: e.status });
     console.error(e);
     Sentry.captureException(e);
-    return NextResponse.json({ error: "Something went wrong on our side." }, { status: 500 });
+    return NextResponse.json({ error: await inLang("Something went wrong on our side.") }, { status: 500 });
   }
 }
+
+/** An error message in the player's language (rb_lang cookie), from the same dictionaries as the pages; English when missing. */
+async function inLang(message: string): Promise<string> {
+  try {
+    return translate(dictFor(await requestLang()), message);
+  } catch {
+    return message;
+  }
+}
+

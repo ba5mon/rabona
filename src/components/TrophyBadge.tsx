@@ -1,4 +1,6 @@
+"use client";
 import type { AwardKind } from "@/lib/shared";
+import { useT } from "@/components/I18n";
 
 export const AWARD_NAMES: Record<AwardKind, string> = {
   week: "Player of the Week",
@@ -15,8 +17,9 @@ const COLORS: Record<AwardKind, string> = {
 
 /** Pixel trophy tag shown next to the current holder's name until the next winner. */
 export function TrophyBadge({ kind, className = "" }: { kind: AwardKind; className?: string }) {
+  const tr = useT();
   return (
-    <span title={`${AWARD_NAMES[kind]} · current holder`}
+    <span title={tr("{award} · current holder", { award: tr(AWARD_NAMES[kind]) })}
       className={`pixel inline-flex shrink-0 items-center gap-1 border-2 border-edge px-1 py-px align-middle text-[7px] leading-none text-edge ${COLORS[kind]} ${className}`}>
       <svg width="7" height="7" viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden fill="currentColor">
         <rect x="0" y="0" width="7" height="1" /><rect x="0" y="1" width="1" height="2" /><rect x="6" y="1" width="1" height="2" />

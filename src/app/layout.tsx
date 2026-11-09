@@ -24,7 +24,7 @@ const pixelAe = localFont({
   adjustFontFallback: false,
   declarations: [
     { prop: "unicode-range", value: "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F" },
-    { prop: "size-adjust", value: "130%" }, // its letters are small next to the Latin pixel fonts at the same size
+    { prop: "size-adjust", value: "115%" }, // a little larger than its own size so it sits with the Latin pixel fonts (130% made headings overflow)
   ],
 });
 // Digits only (U+0030–0039) in Press Start 2P, listed before Pixelify Sans: Pixelify's 2/5 read like Z/S
@@ -40,6 +40,18 @@ const digits = localFont({
     { prop: "unicode-range", value: "U+0030-0039" },
     { prop: "size-adjust", value: "72%" },
   ],
+});
+
+// Press Start 2P squeezes its accented capitals (É, È, Ê, Ç, Ô…) to the height of the plain ones, so they read as small
+// letters. This copy has only the accented letters, each the full-size plain letter with a pixel accent above it (or a
+// cedilla below), built by scripts/press-start-accents.py. Listed before Press Start 2P wherever that font is used.
+const accents = localFont({
+  src: "../fonts/press-start-2p-accents.woff2",
+  variable: "--font-accents",
+  display: "swap",
+  fallback: [],
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+00C0-00C4, U+00C7-00CF, U+00D1-00D6, U+00D9-00DD, U+00E0-00E4, U+00E7-00EF, U+00F1-00F6, U+00F9-00FD, U+00FF" }],
 });
 
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // "ca-pub-…": turns on Google ads (components/Ads.tsx)
@@ -68,7 +80,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(c) ? c : "en";
   return (
-    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${pixelAe.variable}`}>
+    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${pixelAe.variable} ${accents.variable}`}>
       <body>
         <div className="stadium-bg" aria-hidden />
         <I18nProvider lang={lang} dict={dictFor(lang)}><Shell>{children}</Shell></I18nProvider>

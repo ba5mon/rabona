@@ -20,7 +20,7 @@ export default function SupportPage() {
 
       {paid ? (
         <section className="card card-solid p-6 text-center">
-          <p className="pixel text-[10px] uppercase text-pitch"><T>{"You already support RABONA ❤️"}</T></p>
+          <p className="pixel text-[10px] uppercase text-pitch"><T>{"You already support RABONA"}</T></p>
           <p className="mt-3 text-muted"><T>{"Your Unlimited keeps the game going. Thank you!"}</T></p>
           <p className="mt-3 text-sm text-dim">
             <T>{"Want to give a little extra? You can still"}</T> <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-chalk"><T>{"leave a tip on Ko-fi"}</T></a>.
@@ -28,7 +28,7 @@ export default function SupportPage() {
         </section>
       ) : (
         <section className="card card-solid flex flex-col items-center p-6 text-center">
-          <p className="pixel text-[10px] uppercase text-pitch"><T>{"❤️ Leave a tip"}</T></p>
+          <p className="pixel text-[10px] uppercase text-pitch"><T>{"Leave a tip"}</T></p>
           <p className="mt-3 max-w-md text-muted">
             <T>{"A one-off tip on Ko-fi, any amount. It doesn't unlock anything in the game."}</T>
           </p>

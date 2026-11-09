@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { T } from "@/components/T";
+import { useT } from "@/components/I18n";
 
 interface Status { enabled: boolean; publicKey: string; hours: number[]; subscribed: boolean; hour: number }
 type Support = "checking" | "ok" | "ios-home-screen" | "unsupported";
@@ -29,6 +30,7 @@ function detect(): Support {
  * aren't played yet. `compact` is the one-line version for the results screen.
  */
 export function Reminders({ compact = false }: { compact?: boolean }) {
+  const tr = useT();
   const [support, setSupport] = useState<Support>("checking");
   const [status, setStatus] = useState<Status | null>(null);
   const [sub, setSub] = useState<PushSubscription | null>(null);
@@ -67,7 +69,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
       const out = await api<{ hour: number }>("/api/push", { method: "POST", json: { subscription: s.toJSON(), timeZone, hour } });
       setSub(s);
       setStatus({ ...status, subscribed: true, hour: out.hour });
-      setMsg({ ok: true, text: `Done. We'll remind you around ${label(out.hour)} on days you haven't played yet.` });
+      setMsg({ ok: true, text: tr("Done. We'll remind you around {time} on days you haven't played yet.", { time: label(out.hour) }) });
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message || "Couldn't turn on reminders." });
     } finally {
@@ -116,7 +118,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <p className="text-sm text-muted"><b className="text-chalk"><T>{"Don't lose your streak."}</T></b> <T>{"Get a reminder when tomorrow's seven go live."}</T></p>
         <button className="btn-primary !px-3 !py-2 !text-[10px]" onClick={() => turnOn()} disabled={busy}>{busy ? "…" : <T>{"Remind me"}</T>}</button>
-        {msg && <p className={`w-full text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
+        {msg && <p className={`w-full text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}><T>{msg.text}</T></p>}
       </div>
     );
   }
@@ -149,7 +151,7 @@ export function Reminders({ compact = false }: { compact?: boolean }) {
           </div>
         </>
       )}
-      {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}>{msg.text}</p>}
+      {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-pitch" : "text-danger"}`}><T>{msg.text}</T></p>}
     </section>
   );
 }

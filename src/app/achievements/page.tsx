@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, DAILY_RANK_COINS, DAILY_TASKS, type EconomyPayload } from
 import { CoinCount } from "@/components/Coins";
 import { T } from "@/components/T";
 import { useLang } from "@/components/I18n";
+import { PixelIcon } from "@/components/PixelIcon";
 
 const BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
 const TASK_BY_ID = new Map(DAILY_TASKS.map((t) => [t.id, t]));
@@ -60,7 +61,7 @@ export default function AchievementsPage() {
             const pct = Math.round((a.progress / a.goal) * 100);
             return (
               <li key={a.id} className={`card flex gap-3 p-4 ${done ? "" : "opacity-80"}`}>
-                <span className={`grid size-12 shrink-0 place-items-center border-4 border-edge text-2xl ${done ? "bg-gold/20" : "bg-[#0b0822] grayscale"}`} aria-hidden>{def.icon}</span>
+                <span className={`grid size-12 shrink-0 place-items-center border-4 border-edge ${done ? "bg-gold/20 text-gold" : "bg-[#0b0822] text-dim"}`}><PixelIcon name={def.icon} size={24} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start justify-between gap-2">
                     <span className={`pixel text-[10px] uppercase leading-relaxed ${done ? "text-gold" : "text-chalk"}`}><T>{def.name}</T></span>

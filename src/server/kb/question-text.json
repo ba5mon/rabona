@@ -1,0 +1,686 @@
+{
+ "aw-ballon-dor": {
+  "fr": "Cite un homme qui a gagné le Ballon d'Or (jusqu'en 2025).",
+  "es": "Nombra a un hombre que haya ganado el Balón de Oro (hasta 2025).",
+  "pt": "Diga um homem que tenha ganho a Bola de Ouro (até 2025).",
+  "ar": "اذكر لاعبا فاز بالكرة الذهبية (حتى 2025)."
+ },
+ "aw-fifa-best": {
+  "fr": "Cite un homme qui a été élu Joueur mondial de la FIFA ou The Best FIFA (1991–2024).",
+  "es": "Nombra a un hombre que haya ganado el FIFA World Player o The Best FIFA (1991–2024).",
+  "pt": "Diga um homem que tenha sido eleito Melhor Jogador do Mundo da FIFA ou The Best FIFA (1991–2024).",
+  "ar": "اذكر لاعبا فاز بجائزة أفضل لاعب في العالم من الفيفا أو جائزة The Best (1991–2024)."
+ },
+ "aw-wc-golden-ball": {
+  "fr": "Cite un joueur qui a reçu le Ballon d'or de la Coupe du monde / meilleur joueur du tournoi (1930–2022, choix rétrospectifs de la FIFA compris).",
+  "es": "Nombra a un jugador que haya ganado el Balón de Oro del Mundial / mejor jugador del torneo (1930–2022, incluidas las elecciones retrospectivas de la FIFA).",
+  "pt": "Diga um jogador que tenha ganho a Bola de Ouro do Mundial / melhor jogador do torneio (1930–2022, incluindo as escolhas retrospetivas da FIFA).",
+  "ar": "اذكر لاعبا فاز بالكرة الذهبية لكأس العالم أو جائزة أفضل لاعب في البطولة (1930–2022، بما فيها اختيارات الفيفا اللاحقة)."
+ },
+ "aw-wc-top-scorer": {
+  "fr": "Cite un joueur qui a fini meilleur buteur (ex aequo compris) d'une Coupe du monde (1930–2022).",
+  "es": "Nombra a un jugador que haya sido máximo goleador (o compartido) de un Mundial (1930–2022).",
+  "pt": "Diga um jogador que tenha sido o melhor marcador (ou empatado) de um Mundial (1930–2022).",
+  "ar": "اذكر لاعبا كان هدافا (أو هدافا مشتركا) لإحدى بطولات كأس العالم (1930–2022)."
+ },
+ "aw-pl-golden-boot": {
+  "fr": "Cite un joueur qui a gagné (ou partagé) le Soulier d'or de Premier League (1992–93 à 2024–25).",
+  "es": "Nombra a un jugador que haya ganado (o compartido) la Bota de Oro de la Premier League (1992–93 a 2024–25).",
+  "pt": "Diga um jogador que tenha ganho (ou partilhado) a Bota de Ouro da Premier League (1992–93 a 2024–25).",
+  "ar": "اذكر لاعبا فاز (أو تقاسم) بلقب هداف الدوري الإنجليزي الممتاز (من 1992–93 إلى 2024–25)."
+ },
+ "aw-golden-shoe": {
+  "fr": "Cite un vainqueur du Soulier d'or européen (meilleur buteur des championnats d'Europe).",
+  "es": "Nombra a un ganador de la Bota de Oro europea (máximo goleador de las ligas de Europa).",
+  "pt": "Diga um vencedor da Bota de Ouro europeia (melhor marcador das ligas da Europa).",
+  "ar": "اذكر لاعبا فاز بالحذاء الذهبي الأوروبي (هداف الدوريات الأوروبية)."
+ },
+ "aw-golden-boy": {
+  "fr": "Cite un lauréat du Golden Boy, le prix du meilleur jeune joueur d'Europe (2003–2024).",
+  "es": "Nombra a un ganador del Golden Boy al mejor jugador joven de Europa (2003–2024).",
+  "pt": "Diga um vencedor do Golden Boy, o prémio de melhor jovem jogador da Europa (2003–2024).",
+  "ar": "اذكر لاعبا فاز بجائزة الفتى الذهبي لأفضل لاعب شاب في أوروبا (2003–2024)."
+ },
+ "aw-pfa-poty": {
+  "fr": "Cite un lauréat du titre de joueur de l'année PFA, élu par les joueurs (1993–2025).",
+  "es": "Nombra a un ganador del premio al Jugador del Año de la PFA, votado por los jugadores (1993–2025).",
+  "pt": "Diga um vencedor do prémio de Jogador do Ano da PFA, votado pelos jogadores (1993–2025).",
+  "ar": "اذكر لاعبا فاز بجائزة أفضل لاعب في إنجلترا التي يمنحها اتحاد اللاعبين المحترفين PFA (1993–2025)."
+ },
+ "aw-caf-poty": {
+  "fr": "Cite un lauréat du titre de footballeur africain de l'année de la CAF (jusqu'en 2024).",
+  "es": "Nombra a un ganador del premio al Futbolista Africano del Año de la CAF (hasta 2024).",
+  "pt": "Diga um vencedor do prémio de Futebolista Africano do Ano da CAF (até 2024).",
+  "ar": "اذكر لاعبا فاز بجائزة أفضل لاعب أفريقي من الكاف (حتى 2024)."
+ },
+ "aw-ballon-dor-english-club": {
+  "fr": "Cite un joueur qui a gagné le Ballon d'Or en jouant pour un club anglais.",
+  "es": "Nombra a un jugador que haya ganado el Balón de Oro jugando en un club inglés.",
+  "pt": "Diga um jogador que tenha ganho a Bola de Ouro enquanto jogava num clube inglês.",
+  "ar": "اذكر لاعبا فاز بالكرة الذهبية وهو يلعب لنادٍ إنجليزي."
+ },
+ "cl-ucl-winners": {
+  "fr": "Cite un club qui a gagné la Coupe des clubs champions / Ligue des champions (jusqu'en 2025).",
+  "es": "Nombra a un club que haya ganado la Copa de Europa / Champions League (hasta 2025).",
+  "pt": "Diga um clube que tenha ganho a Taça dos Campeões Europeus / Liga dos Campeões (até 2025).",
+  "ar": "اذكر ناديا فاز بكأس الأندية الأوروبية البطلة / دوري أبطال أوروبا (حتى 2025)."
+ },
+ "cl-english-champions": {
+  "fr": "Cite un club qui a été champion d'Angleterre de première division.",
+  "es": "Nombra a un club que haya sido campeón de la máxima categoría inglesa.",
+  "pt": "Diga um clube que tenha sido campeão da primeira divisão inglesa.",
+  "ar": "اذكر ناديا توج بطلا للدرجة الأولى في إنجلترا."
+ },
+ "cl-italian-champions": {
+  "fr": "Cite un club qui a été champion d'Italie.",
+  "es": "Nombra a un club que haya sido campeón de Italia.",
+  "pt": "Diga um clube que tenha sido campeão de Itália.",
+  "ar": "اذكر ناديا توج بطلا لإيطاليا."
+ },
+ "cl-laliga-champions": {
+  "fr": "Cite un club qui a gagné la Liga.",
+  "es": "Nombra a un club que haya ganado LaLiga.",
+  "pt": "Diga um clube que tenha ganho a La Liga.",
+  "ar": "اذكر ناديا فاز بالدوري الإسباني."
+ },
+ "cl-bundesliga-champions": {
+  "fr": "Cite un club qui a gagné la Bundesliga (depuis 1963).",
+  "es": "Nombra a un club que haya ganado la Bundesliga (desde 1963).",
+  "pt": "Diga um clube que tenha ganho a Bundesliga (desde 1963).",
+  "ar": "اذكر ناديا فاز بالدوري الألماني (منذ 1963)."
+ },
+ "cl-france-champions": {
+  "fr": "Cite un club qui a été champion de France (Ligue 1 / Division 1).",
+  "es": "Nombra a un club que haya sido campeón de Francia (Ligue 1 / Division 1).",
+  "pt": "Diga um clube que tenha sido campeão de França (Ligue 1 / Division 1).",
+  "ar": "اذكر ناديا توج بطلا لفرنسا (الدوري الفرنسي)."
+ },
+ "cl-uefa-cup-winners": {
+  "fr": "Cite un club qui a gagné la Coupe UEFA / Ligue Europa (1972–2025).",
+  "es": "Nombra a un club que haya ganado la Copa de la UEFA / Europa League (1972–2025).",
+  "pt": "Diga um clube que tenha ganho a Taça UEFA / Liga Europa (1972–2025).",
+  "ar": "اذكر ناديا فاز بكأس الاتحاد الأوروبي / الدوري الأوروبي (1972–2025)."
+ },
+ "cl-fa-cup-winners": {
+  "fr": "Cite un club qui a gagné la FA Cup.",
+  "es": "Nombra a un club que haya ganado la FA Cup.",
+  "pt": "Diga um clube que tenha ganho a FA Cup.",
+  "ar": "اذكر ناديا فاز بكأس الاتحاد الإنجليزي."
+ },
+ "cl-libertadores": {
+  "fr": "Cite un club qui a gagné la Copa Libertadores (jusqu'en 2025).",
+  "es": "Nombra a un club que haya ganado la Copa Libertadores (hasta 2025).",
+  "pt": "Diga um clube que tenha ganho a Taça Libertadores (até 2025).",
+  "ar": "اذكر ناديا فاز بكأس ليبرتادوريس (حتى 2025)."
+ },
+ "cl-scottish-champions": {
+  "fr": "Cite un club qui a été champion d'Écosse.",
+  "es": "Nombra a un club que haya sido campeón de Escocia.",
+  "pt": "Diga um clube que tenha sido campeão da Escócia.",
+  "ar": "اذكر ناديا توج بطلا لاسكتلندا."
+ },
+ "cl-eredivisie": {
+  "fr": "Cite un club qui a gagné l'Eredivisie (1956–2025).",
+  "es": "Nombra a un club que haya ganado la Eredivisie (1956–2025).",
+  "pt": "Diga um clube que tenha ganho a Eredivisie (1956–2025).",
+  "ar": "اذكر ناديا فاز بالدوري الهولندي (1956–2025)."
+ },
+ "cl-portugal": {
+  "fr": "Cite un club qui a été champion du Portugal.",
+  "es": "Nombra a un club que haya sido campeón de Portugal.",
+  "pt": "Diga um clube que tenha sido campeão de Portugal.",
+  "ar": "اذكر ناديا توج بطلا للبرتغال."
+ },
+ "cl-club-world-cup": {
+  "fr": "Cite un club qui a gagné la Coupe du monde des clubs de la FIFA (2000–2025).",
+  "es": "Nombra a un club que haya ganado el Mundial de Clubes de la FIFA (2000–2025).",
+  "pt": "Diga um clube que tenha ganho o Mundial de Clubes da FIFA (2000–2025).",
+  "ar": "اذكر ناديا فاز بكأس العالم للأندية (2000–2025)."
+ },
+ "cl-ever-present": {
+  "fr": "Cite un club qui a joué toutes les saisons de Premier League (1992–93 à 2025–26).",
+  "es": "Nombra a un club que haya jugado todas las temporadas de la Premier League (1992–93 a 2025–26).",
+  "pt": "Diga um clube que tenha jogado todas as épocas da Premier League (1992–93 a 2025–26).",
+  "ar": "اذكر ناديا شارك في كل مواسم الدوري الإنجليزي الممتاز (من 1992–93 إلى 2025–26)."
+ },
+ "cl-treble": {
+  "fr": "Cite un club qui a réussi le triplé championnat, coupe nationale et Coupe des clubs champions / Ligue des champions.",
+  "es": "Nombra a un club que haya ganado el triplete de liga, copa nacional y Copa de Europa / Champions League.",
+  "pt": "Diga um clube que tenha conquistado o triplete de campeonato, taça nacional e Taça dos Campeões / Liga dos Campeões.",
+  "ar": "اذكر ناديا حقق الثلاثية: الدوري والكأس المحلية ودوري أبطال أوروبا."
+ },
+ "cl-ucl-final-never-won": {
+  "fr": "Cite un club qui a joué une finale de Coupe des clubs champions / Ligue des champions sans jamais la gagner (en 2025).",
+  "es": "Nombra a un club que haya llegado a una final de la Copa de Europa / Champions League sin ganarla nunca (a 2025).",
+  "pt": "Diga um clube que tenha chegado a uma final da Taça dos Campeões / Liga dos Campeões sem nunca a ganhar (em 2025).",
+  "ar": "اذكر ناديا بلغ نهائي دوري أبطال أوروبا ولم يفز به قط (حتى 2025)."
+ },
+ "cl-cwc-winners": {
+  "fr": "Cite un club qui a gagné la Coupe des coupes (1961–1999).",
+  "es": "Nombra a un club que haya ganado la Recopa de Europa (1961–1999).",
+  "pt": "Diga um clube que tenha ganho a Taça das Taças (1961–1999).",
+  "ar": "اذكر ناديا فاز بكأس الكؤوس الأوروبية (1961–1999)."
+ },
+ "cl-english-euro": {
+  "fr": "Cite un club anglais qui a gagné un grand trophée de l'UEFA ou la Coupe des villes de foires.",
+  "es": "Nombra a un club inglés que haya ganado un gran título de la UEFA o la Copa de Ferias.",
+  "pt": "Diga um clube inglês que tenha ganho um grande troféu da UEFA ou a Taça das Cidades com Feiras.",
+  "ar": "اذكر ناديا إنجليزيا فاز بلقب أوروبي كبير من الاتحاد الأوروبي أو بكأس المعارض."
+ },
+ "co-pl-2526": {
+  "fr": "Cite un club qui joue la Premier League 2025–26.",
+  "es": "Nombra a un club que juegue la Premier League 2025–26.",
+  "pt": "Diga um clube que jogue a Premier League 2025–26.",
+  "ar": "اذكر ناديا يلعب في الدوري الإنجليزي الممتاز 2025–26."
+ },
+ "co-bundesliga-2425": {
+  "fr": "Cite un club qui a joué la Bundesliga 2024–25.",
+  "es": "Nombra a un club que jugara la Bundesliga 2024–25.",
+  "pt": "Diga um clube que tenha jogado a Bundesliga 2024–25.",
+  "ar": "اذكر ناديا لعب في الدوري الألماني 2024–25."
+ },
+ "co-laliga-2425": {
+  "fr": "Cite un club qui a joué la Liga 2024–25.",
+  "es": "Nombra a un club que jugara LaLiga 2024–25.",
+  "pt": "Diga um clube que tenha jogado a La Liga 2024–25.",
+  "ar": "اذكر ناديا لعب في الدوري الإسباني 2024–25."
+ },
+ "co-seriea-2425": {
+  "fr": "Cite un club qui a joué la Serie A 2024–25.",
+  "es": "Nombra a un club que jugara la Serie A 2024–25.",
+  "pt": "Diga um clube que tenha jogado a Serie A 2024–25.",
+  "ar": "اذكر ناديا لعب في الدوري الإيطالي 2024–25."
+ },
+ "co-conference-league": {
+  "fr": "Cite un club qui a gagné la Ligue Europa Conférence (2022–2025).",
+  "es": "Nombra a un club que haya ganado la Conference League (2022–2025).",
+  "pt": "Diga um clube que tenha ganho a Liga Conferência (2022–2025).",
+  "ar": "اذكر ناديا فاز بدوري المؤتمر الأوروبي (2022–2025)."
+ },
+ "co-euro-finalists": {
+  "fr": "Cite un pays qui a joué une finale de l'Euro masculin (1960–2024).",
+  "es": "Nombra a un país que haya jugado una final de la Eurocopa masculina (1960–2024).",
+  "pt": "Diga um país que tenha jogado uma final do Europeu masculino (1960–2024).",
+  "ar": "اذكر منتخبا لعب نهائي بطولة أمم أوروبا للرجال (1960–2024)."
+ },
+ "co-ucl-finalists-2020s": {
+  "fr": "Cite un club qui a joué une finale de Ligue des champions entre 2020 et 2025.",
+  "es": "Nombra a un club que haya jugado una final de la Champions League entre 2020 y 2025.",
+  "pt": "Diga um clube que tenha jogado uma final da Liga dos Campeões entre 2020 e 2025.",
+  "ar": "اذكر ناديا لعب نهائي دوري أبطال أوروبا بين 2020 و2025."
+ },
+ "hi-zlatan-clubs": {
+  "fr": "Cite un club où a joué Zlatan Ibrahimović.",
+  "es": "Nombra a un club en el que haya jugado Zlatan Ibrahimović.",
+  "pt": "Diga um clube onde tenha jogado Zlatan Ibrahimović.",
+  "ar": "اذكر ناديا لعب له زلاتان إبراهيموفيتش."
+ },
+ "hi-anelka-clubs": {
+  "fr": "Cite un club où a joué Nicolas Anelka.",
+  "es": "Nombra a un club en el que haya jugado Nicolas Anelka.",
+  "pt": "Diga um clube onde tenha jogado Nicolas Anelka.",
+  "ar": "اذكر ناديا لعب له نيكولا أنيلكا."
+ },
+ "hi-etoo-clubs": {
+  "fr": "Cite un club où a joué Samuel Eto'o.",
+  "es": "Nombra a un club en el que haya jugado Samuel Eto'o.",
+  "pt": "Diga um clube onde tenha jogado Samuel Eto'o.",
+  "ar": "اذكر ناديا لعب له صامويل إيتو."
+ },
+ "hi-beckham-clubs": {
+  "fr": "Cite un club où a joué David Beckham.",
+  "es": "Nombra a un club en el que haya jugado David Beckham.",
+  "pt": "Diga um clube onde tenha jogado David Beckham.",
+  "ar": "اذكر ناديا لعب له ديفيد بيكهام."
+ },
+ "hi-lukaku-clubs": {
+  "fr": "Cite un club où a joué Romelu Lukaku (jusqu'en 2025).",
+  "es": "Nombra a un club en el que haya jugado Romelu Lukaku (hasta 2025).",
+  "pt": "Diga um clube onde tenha jogado Romelu Lukaku (até 2025).",
+  "ar": "اذكر ناديا لعب له روميلو لوكاكو (حتى 2025)."
+ },
+ "hi-ronaldinho-clubs": {
+  "fr": "Cite un club où a joué Ronaldinho.",
+  "es": "Nombra a un club en el que haya jugado Ronaldinho.",
+  "pt": "Diga um clube onde tenha jogado Ronaldinho.",
+  "ar": "اذكر ناديا لعب له رونالدينيو."
+ },
+ "hi-falcao-clubs": {
+  "fr": "Cite un club où a joué Radamel Falcao (jusqu'en 2025).",
+  "es": "Nombra a un club en el que haya jugado Radamel Falcao (hasta 2025).",
+  "pt": "Diga um clube onde tenha jogado Radamel Falcao (até 2025).",
+  "ar": "اذكر ناديا لعب له راداميل فالكاو (حتى 2025)."
+ },
+ "hi-crespo-clubs": {
+  "fr": "Cite un club où a joué Hernán Crespo.",
+  "es": "Nombra a un club en el que haya jugado Hernán Crespo.",
+  "pt": "Diga um clube onde tenha jogado Hernán Crespo.",
+  "ar": "اذكر ناديا لعب له هيرنان كريسبو."
+ },
+ "hi-cavani-clubs": {
+  "fr": "Cite un club où a joué Edinson Cavani (jusqu'en 2025).",
+  "es": "Nombra a un club en el que haya jugado Edinson Cavani (hasta 2025).",
+  "pt": "Diga um clube onde tenha jogado Edinson Cavani (até 2025).",
+  "ar": "اذكر ناديا لعب له إدينسون كافاني (حتى 2025)."
+ },
+ "hi-henry-clubs": {
+  "fr": "Cite un club où a joué Thierry Henry.",
+  "es": "Nombra a un club en el que haya jugado Thierry Henry.",
+  "pt": "Diga um clube onde tenha jogado Thierry Henry.",
+  "ar": "اذكر ناديا لعب له تييري هنري."
+ },
+ "hi-ronaldo-clubs": {
+  "fr": "Cite un club où a joué Cristiano Ronaldo (jusqu'en 2025).",
+  "es": "Nombra a un club en el que haya jugado Cristiano Ronaldo (hasta 2025).",
+  "pt": "Diga um clube onde tenha jogado Cristiano Ronaldo (até 2025).",
+  "ar": "اذكر ناديا لعب له كريستيانو رونالدو (حتى 2025)."
+ },
+ "hi-r9-clubs": {
+  "fr": "Cite un club où a joué Ronaldo, le Brésilien (R9).",
+  "es": "Nombra a un club en el que haya jugado Ronaldo, el brasileño (R9).",
+  "pt": "Diga um clube onde tenha jogado Ronaldo, o Fenómeno (R9).",
+  "ar": "اذكر ناديا لعب له رونالدو البرازيلي (R9)."
+ },
+ "in-wc-winners": {
+  "fr": "Cite un pays qui a gagné la Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a un país que haya ganado el Mundial masculino (1930–2022).",
+  "pt": "Diga um país que tenha ganho o Mundial masculino (1930–2022).",
+  "ar": "اذكر منتخبا فاز بكأس العالم للرجال (1930–2022)."
+ },
+ "in-wc-hosts": {
+  "fr": "Cite un pays qui a organisé (ou co-organisé) la Coupe du monde masculine (1930–2026).",
+  "es": "Nombra a un país que haya organizado (o coorganizado) el Mundial masculino (1930–2026).",
+  "pt": "Diga um país que tenha organizado (ou coorganizado) o Mundial masculino (1930–2026).",
+  "ar": "اذكر بلدا استضاف (أو شارك في استضافة) كأس العالم للرجال (1930–2026)."
+ },
+ "in-euro-winners": {
+  "fr": "Cite un pays qui a gagné l'Euro masculin (1960–2024).",
+  "es": "Nombra a un país que haya ganado la Eurocopa masculina (1960–2024).",
+  "pt": "Diga um país que tenha ganho o Europeu masculino (1960–2024).",
+  "ar": "اذكر منتخبا فاز ببطولة أمم أوروبا للرجال (1960–2024)."
+ },
+ "in-copa-winners": {
+  "fr": "Cite un pays qui a gagné la Copa América.",
+  "es": "Nombra a un país que haya ganado la Copa América.",
+  "pt": "Diga um país que tenha ganho a Copa América.",
+  "ar": "اذكر منتخبا فاز بكوبا أمريكا."
+ },
+ "in-afcon-winners": {
+  "fr": "Cite un pays qui a gagné la Coupe d'Afrique des nations.",
+  "es": "Nombra a un país que haya ganado la Copa Africana de Naciones.",
+  "pt": "Diga um país que tenha ganho a Taça das Nações Africanas.",
+  "ar": "اذكر منتخبا فاز بكأس الأمم الأفريقية."
+ },
+ "in-asian-cup-winners": {
+  "fr": "Cite un pays qui a gagné la Coupe d'Asie des nations.",
+  "es": "Nombra a un país que haya ganado la Copa Asiática.",
+  "pt": "Diga um país que tenha ganho a Taça da Ásia.",
+  "ar": "اذكر منتخبا فاز بكأس آسيا."
+ },
+ "in-wc-top-three": {
+  "fr": "Cite un pays qui a fini sur le podium d'une Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a un país que haya terminado entre los tres primeros de un Mundial masculino (1930–2022).",
+  "pt": "Diga um país que tenha terminado nos três primeiros de um Mundial masculino (1930–2022).",
+  "ar": "اذكر منتخبا أنهى إحدى بطولات كأس العالم للرجال في المراكز الثلاثة الأولى (1930–2022)."
+ },
+ "in-wc-2022-teams": {
+  "fr": "Cite un pays qui a joué la Coupe du monde 2022 au Qatar.",
+  "es": "Nombra a un país que jugara el Mundial 2022 de Catar.",
+  "pt": "Diga um país que tenha jogado o Mundial 2022 no Catar.",
+  "ar": "اذكر منتخبا شارك في كأس العالم 2022 في قطر."
+ },
+ "in-african-wc": {
+  "fr": "Cite une nation africaine qui a joué une Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a una selección africana que haya jugado un Mundial masculino (1930–2022).",
+  "pt": "Diga uma seleção africana que tenha jogado um Mundial masculino (1930–2022).",
+  "ar": "اذكر منتخبا أفريقيا شارك في كأس العالم للرجال (1930–2022)."
+ },
+ "in-afc-wc": {
+  "fr": "Cite une nation qui a joué une Coupe du monde masculine en représentant l'Asie (AFC) (1930–2022).",
+  "es": "Nombra a una selección que haya jugado un Mundial masculino como representante de Asia (AFC) (1930–2022).",
+  "pt": "Diga uma seleção que tenha jogado um Mundial masculino como representante da Ásia (AFC) (1930–2022).",
+  "ar": "اذكر منتخبا شارك في كأس العالم للرجال ممثلا لقارة آسيا (1930–2022)."
+ },
+ "in-concacaf-wc": {
+  "fr": "Cite une nation de la CONCACAF qui a joué une Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a una selección de la CONCACAF que haya jugado un Mundial masculino (1930–2022).",
+  "pt": "Diga uma seleção da CONCACAF que tenha jogado um Mundial masculino (1930–2022).",
+  "ar": "اذكر منتخبا من الكونكاكاف شارك في كأس العالم للرجال (1930–2022)."
+ },
+ "in-conmebol": {
+  "fr": "Cite l'une des dix sélections de la CONMEBOL (Amérique du Sud).",
+  "es": "Nombra a una de las diez selecciones de la CONMEBOL (Sudamérica).",
+  "pt": "Diga uma das dez seleções da CONMEBOL (América do Sul).",
+  "ar": "اذكر أحد منتخبات الكونميبول العشرة (أمريكا الجنوبية)."
+ },
+ "in-euro-hosts": {
+  "fr": "Cite un pays qui a accueilli des matchs d'un Euro masculin (1960–2024).",
+  "es": "Nombra a un país que haya albergado partidos de una Eurocopa masculina (1960–2024).",
+  "pt": "Diga um país que tenha recebido jogos de um Europeu masculino (1960–2024).",
+  "ar": "اذكر بلدا استضاف مباريات في بطولة أمم أوروبا للرجال (1960–2024)."
+ },
+ "in-olympic-gold": {
+  "fr": "Cite un pays qui a gagné l'or olympique en football masculin.",
+  "es": "Nombra a un país que haya ganado el oro olímpico en fútbol masculino.",
+  "pt": "Diga um país que tenha ganho o ouro olímpico no futebol masculino.",
+  "ar": "اذكر منتخبا فاز بذهبية كرة القدم للرجال في الألعاب الأولمبية."
+ },
+ "in-womens-wc": {
+  "fr": "Cite un pays qui a gagné la Coupe du monde féminine de la FIFA.",
+  "es": "Nombra a un país que haya ganado el Mundial Femenino de la FIFA.",
+  "pt": "Diga um país que tenha ganho o Mundial Feminino da FIFA.",
+  "ar": "اذكر منتخبا فاز بكأس العالم للسيدات."
+ },
+ "in-nicknames": {
+  "fr": "Donne le surnom d'une sélection masculine (par exemple La Roja).",
+  "es": "Di el apodo de cualquier selección masculina (por ejemplo, La Roja).",
+  "pt": "Diga a alcunha de qualquer seleção masculina (por exemplo, La Roja).",
+  "ar": "اذكر لقب أي منتخب للرجال (مثل La Roja)."
+ },
+ "in-wc-final-reds": {
+  "fr": "Cite un joueur expulsé lors d'une finale de Coupe du monde masculine.",
+  "es": "Nombra a un jugador expulsado en una final del Mundial masculino.",
+  "pt": "Diga um jogador expulso numa final do Mundial masculino.",
+  "ar": "اذكر لاعبا طرد في نهائي كأس العالم للرجال."
+ },
+ "in-euro24-qf": {
+  "fr": "Cite un pays qui a atteint les quarts de finale de l'Euro 2024.",
+  "es": "Nombra a un país que llegara a los cuartos de final de la Eurocopa 2024.",
+  "pt": "Diga um país que tenha chegado aos quartos de final do Euro 2024.",
+  "ar": "اذكر منتخبا بلغ ربع نهائي يورو 2024."
+ },
+ "mg-ucl-winning-managers": {
+  "fr": "Cite un entraîneur qui a gagné la Ligue des champions (1993–2025).",
+  "es": "Nombra a un entrenador que haya ganado la Champions League (1993–2025).",
+  "pt": "Diga um treinador que tenha ganho a Liga dos Campeões (1993–2025).",
+  "ar": "اذكر مدربا فاز بدوري أبطال أوروبا (1993–2025)."
+ },
+ "mg-wc-winning-managers": {
+  "fr": "Cite un sélectionneur qui a gagné la Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a un seleccionador que haya ganado el Mundial masculino (1930–2022).",
+  "pt": "Diga um selecionador que tenha ganho o Mundial masculino (1930–2022).",
+  "ar": "اذكر مدربا فاز بكأس العالم للرجال (1930–2022)."
+ },
+ "mg-euro-winning-managers": {
+  "fr": "Cite un sélectionneur qui a gagné l'Euro masculin (1960–2024).",
+  "es": "Nombra a un seleccionador que haya ganado la Eurocopa masculina (1960–2024).",
+  "pt": "Diga um selecionador que tenha ganho o Europeu masculino (1960–2024).",
+  "ar": "اذكر مدربا فاز ببطولة أمم أوروبا للرجال (1960–2024)."
+ },
+ "mg-england-managers": {
+  "fr": "Cite un sélectionneur (en titre ou par intérim) de l'équipe d'Angleterre masculine.",
+  "es": "Nombra a un seleccionador (titular o interino) de la selección masculina de Inglaterra.",
+  "pt": "Diga um selecionador (efetivo ou interino) da seleção masculina de Inglaterra.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لمنتخب إنجلترا للرجال."
+ },
+ "mg-man-utd": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) de Manchester United depuis 1945.",
+  "es": "Nombra a un entrenador (titular o interino) del Manchester United desde 1945.",
+  "pt": "Diga um treinador (efetivo ou interino) do Manchester United desde 1945.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لمانشستر يونايتد منذ 1945."
+ },
+ "mg-real-madrid": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) du Real Madrid entre 2000 et 2025.",
+  "es": "Nombra a un entrenador (titular o interino) del Real Madrid entre 2000 y 2025.",
+  "pt": "Diga um treinador (efetivo ou interino) do Real Madrid entre 2000 e 2025.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لريال مدريد بين 2000 و2025."
+ },
+ "mg-pl-winners": {
+  "fr": "Cite un entraîneur qui a gagné la Premier League (jusqu'en 2024–25).",
+  "es": "Nombra a un entrenador que haya ganado la Premier League (hasta 2024–25).",
+  "pt": "Diga um treinador que tenha ganho a Premier League (até 2024–25).",
+  "ar": "اذكر مدربا فاز بالدوري الإنجليزي الممتاز (حتى 2024–25)."
+ },
+ "mg-barcelona": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) du FC Barcelone depuis 1988.",
+  "es": "Nombra a un entrenador (titular o interino) del FC Barcelona desde 1988.",
+  "pt": "Diga um treinador (efetivo ou interino) do FC Barcelona desde 1988.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لبرشلونة منذ 1988."
+ },
+ "mg-chelsea": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) de Chelsea entre 2000 et 2025.",
+  "es": "Nombra a un entrenador (titular o interino) del Chelsea entre 2000 y 2025.",
+  "pt": "Diga um treinador (efetivo ou interino) do Chelsea entre 2000 e 2025.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لتشيلسي بين 2000 و2025."
+ },
+ "mg-liverpool": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) de Liverpool depuis 1959.",
+  "es": "Nombra a un entrenador (titular o interino) del Liverpool desde 1959.",
+  "pt": "Diga um treinador (efetivo ou interino) do Liverpool desde 1959.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لليفربول منذ 1959."
+ },
+ "mg-arsenal": {
+  "fr": "Cite un entraîneur (en titre ou par intérim) d'Arsenal depuis 1986.",
+  "es": "Nombra a un entrenador (titular o interino) del Arsenal desde 1986.",
+  "pt": "Diga um treinador (efetivo ou interino) do Arsenal desde 1986.",
+  "ar": "اذكر مدربا (دائما أو مؤقتا) لأرسنال منذ 1986."
+ },
+ "mg-player-and-manager-ucl": {
+  "fr": "Cite quelqu'un qui a gagné la Coupe des clubs champions / Ligue des champions comme joueur et comme entraîneur.",
+  "es": "Nombra a alguien que haya ganado la Copa de Europa / Champions League como jugador y como entrenador.",
+  "pt": "Diga alguém que tenha ganho a Taça dos Campeões / Liga dos Campeões como jogador e como treinador.",
+  "ar": "اذكر شخصا فاز بدوري أبطال أوروبا لاعبا ومدربا."
+ },
+ "mg-ancelotti-clubs": {
+  "fr": "Cite un club ou une sélection entraînés par Carlo Ancelotti (jusqu'en 2025).",
+  "es": "Nombra a un club o selección que haya dirigido Carlo Ancelotti (hasta 2025).",
+  "pt": "Diga um clube ou seleção que Carlo Ancelotti tenha treinado (até 2025).",
+  "ar": "اذكر ناديا أو منتخبا دربه كارلو أنشيلوتي (حتى 2025)."
+ },
+ "mg-mourinho-clubs": {
+  "fr": "Cite un club entraîné par José Mourinho (jusqu'en 2025).",
+  "es": "Nombra a un club que haya dirigido José Mourinho (hasta 2025).",
+  "pt": "Diga um clube que José Mourinho tenha treinado (até 2025).",
+  "ar": "اذكر ناديا دربه جوزيه مورينيو (حتى 2025)."
+ },
+ "mg-ranieri-teams": {
+  "fr": "Cite un club ou une sélection entraînés par Claudio Ranieri.",
+  "es": "Nombra a un club o selección que haya dirigido Claudio Ranieri.",
+  "pt": "Diga um clube ou seleção que Claudio Ranieri tenha treinado.",
+  "ar": "اذكر ناديا أو منتخبا دربه كلاوديو رانييري."
+ },
+ "pl-gk-scored": {
+  "fr": "Cite un gardien qui a marqué un but en match officiel chez les seniors.",
+  "es": "Nombra a un portero que haya marcado un gol en un partido oficial absoluto.",
+  "pt": "Diga um guarda-redes que tenha marcado um golo num jogo oficial sénior.",
+  "ar": "اذكر حارس مرمى سجل هدفا في مباراة رسمية للكبار."
+ },
+ "pl-england-centurions": {
+  "fr": "Cite un homme qui compte 100 sélections ou plus avec l'Angleterre.",
+  "es": "Nombra a un hombre con 100 o más partidos con Inglaterra.",
+  "pt": "Diga um homem com 100 ou mais internacionalizações por Inglaterra.",
+  "ar": "اذكر لاعبا خاض 100 مباراة دولية أو أكثر مع إنجلترا."
+ },
+ "pl-wc-final-scorers": {
+  "fr": "Cite un joueur qui a marqué en finale de Coupe du monde masculine (1930–2022 ; tirs au but exclus).",
+  "es": "Nombra a un jugador que haya marcado en una final del Mundial masculino (1930–2022; sin contar las tandas de penaltis).",
+  "pt": "Diga um jogador que tenha marcado numa final do Mundial masculino (1930–2022; sem contar desempates por penáltis).",
+  "ar": "اذكر لاعبا سجل في نهائي كأس العالم للرجال (1930–2022، دون ركلات الترجيح)."
+ },
+ "pl-ucl-two-clubs": {
+  "fr": "Cite un joueur qui a gagné la Coupe des clubs champions / Ligue des champions avec au moins deux clubs différents.",
+  "es": "Nombra a un jugador que haya ganado la Copa de Europa / Champions League con dos o más clubes distintos.",
+  "pt": "Diga um jogador que tenha ganho a Taça dos Campeões / Liga dos Campeões com dois ou mais clubes diferentes.",
+  "ar": "اذكر لاعبا فاز بدوري أبطال أوروبا مع ناديين مختلفين أو أكثر."
+ },
+ "pl-france-wc-winners": {
+  "fr": "Cite un joueur de l'équipe de France championne du monde en 1998 ou 2018.",
+  "es": "Nombra a un jugador de la Francia campeona del mundo en 1998 o 2018.",
+  "pt": "Diga um jogador da França campeã do mundo em 1998 ou 2018.",
+  "ar": "اذكر لاعبا من منتخب فرنسا المتوج بكأس العالم 1998 أو 2018."
+ },
+ "pl-argentina-2022": {
+  "fr": "Cite un joueur de l'Argentine championne du monde en 2022.",
+  "es": "Nombra a un jugador de la Argentina campeona del mundo en 2022.",
+  "pt": "Diga um jogador da Argentina campeã do mundo em 2022.",
+  "ar": "اذكر لاعبا من منتخب الأرجنتين المتوج بكأس العالم 2022."
+ },
+ "pl-spain-2010": {
+  "fr": "Cite un joueur de l'Espagne championne du monde en 2010.",
+  "es": "Nombra a un jugador de la España campeona del mundo en 2010.",
+  "pt": "Diga um jogador da Espanha campeã do mundo em 2010.",
+  "ar": "اذكر لاعبا من منتخب إسبانيا المتوج بكأس العالم 2010."
+ },
+ "pl-germany-2014": {
+  "fr": "Cite un joueur de l'Allemagne championne du monde en 2014.",
+  "es": "Nombra a un jugador de la Alemania campeona del mundo en 2014.",
+  "pt": "Diga um jogador da Alemanha campeã do mundo em 2014.",
+  "ar": "اذكر لاعبا من منتخب ألمانيا المتوج بكأس العالم 2014."
+ },
+ "pl-italy-2006": {
+  "fr": "Cite un joueur de l'Italie championne du monde en 2006.",
+  "es": "Nombra a un jugador de la Italia campeona del mundo en 2006.",
+  "pt": "Diga um jogador da Itália campeã do mundo em 2006.",
+  "ar": "اذكر لاعبا من منتخب إيطاليا المتوج بكأس العالم 2006."
+ },
+ "pl-brazil-2002": {
+  "fr": "Cite un joueur du Brésil champion du monde en 2002.",
+  "es": "Nombra a un jugador del Brasil campeón del mundo en 2002.",
+  "pt": "Diga um jogador do Brasil campeão do mundo em 2002.",
+  "ar": "اذكر لاعبا من منتخب البرازيل المتوج بكأس العالم 2002."
+ },
+ "pl-england-1966": {
+  "fr": "Cite un joueur de l'Angleterre championne du monde en 1966.",
+  "es": "Nombra a un jugador de la Inglaterra campeona del mundo en 1966.",
+  "pt": "Diga um jogador da Inglaterra campeã do mundo em 1966.",
+  "ar": "اذكر لاعبا من منتخب إنجلترا المتوج بكأس العالم 1966."
+ },
+ "pl-leicester-1516": {
+  "fr": "Cite un joueur de Leicester City lors de la saison du titre en Premier League 2015–16.",
+  "es": "Nombra a un jugador del Leicester City en su temporada campeona de la Premier League 2015–16.",
+  "pt": "Diga um jogador do Leicester City na época do título da Premier League 2015–16.",
+  "ar": "اذكر لاعبا لعب لليستر سيتي في موسم تتويجه بالدوري الإنجليزي 2015–16."
+ },
+ "pl-invincibles": {
+  "fr": "Cite un joueur d'Arsenal lors de la saison invaincue de Premier League 2003–04.",
+  "es": "Nombra a un jugador del Arsenal en la temporada invicta de la Premier League 2003–04.",
+  "pt": "Diga um jogador do Arsenal na época invicta da Premier League 2003–04.",
+  "ar": "اذكر لاعبا لعب لأرسنال في موسم اللاهزيمة بالدوري الإنجليزي 2003–04."
+ },
+ "pl-wc-captains": {
+  "fr": "Cite un capitaine qui a soulevé la Coupe du monde masculine (1930–2022).",
+  "es": "Nombra a un capitán que haya levantado el Mundial masculino (1930–2022).",
+  "pt": "Diga um capitão que tenha levantado o Mundial masculino (1930–2022).",
+  "ar": "اذكر قائدا رفع كأس العالم للرجال (1930–2022)."
+ },
+ "pl-wc-winning-gk": {
+  "fr": "Cite le gardien titulaire d'une équipe championne du monde (1930–2022).",
+  "es": "Nombra al portero titular de una selección campeona del mundo (1930–2022).",
+  "pt": "Diga o guarda-redes titular de uma seleção campeã do mundo (1930–2022).",
+  "ar": "اذكر الحارس الأساسي لمنتخب فاز بكأس العالم للرجال (1930–2022)."
+ },
+ "pl-libertadores-ucl": {
+  "fr": "Cite un joueur qui a gagné la Copa Libertadores et la Coupe des clubs champions / Ligue des champions.",
+  "es": "Nombra a un jugador que haya ganado la Copa Libertadores y la Copa de Europa / Champions League.",
+  "pt": "Diga um jogador que tenha ganho a Libertadores e a Taça dos Campeões / Liga dos Campeões.",
+  "ar": "اذكر لاعبا فاز بكأس ليبرتادوريس ودوري أبطال أوروبا."
+ },
+ "pl-argentine-ucl": {
+  "fr": "Cite un joueur né en Argentine qui a gagné la Coupe des clubs champions / Ligue des champions.",
+  "es": "Nombra a un jugador nacido en Argentina que haya ganado la Copa de Europa / Champions League.",
+  "pt": "Diga um jogador nascido na Argentina que tenha ganho a Taça dos Campeões / Liga dos Campeões.",
+  "ar": "اذكر لاعبا مولودا في الأرجنتين فاز بدوري أبطال أوروبا."
+ },
+ "pl-five-ucl": {
+  "fr": "Cite un joueur qui a gagné la Coupe des clubs champions / Ligue des champions cinq fois ou plus.",
+  "es": "Nombra a un jugador que haya ganado la Copa de Europa / Champions League cinco o más veces.",
+  "pt": "Diga um jogador que tenha ganho a Taça dos Campeões / Liga dos Campeões cinco ou mais vezes.",
+  "ar": "اذكر لاعبا فاز بدوري أبطال أوروبا خمس مرات أو أكثر."
+ },
+ "rc-pl-100-goals": {
+  "fr": "Cite un joueur qui a marqué 100 buts ou plus en Premier League.",
+  "es": "Nombra a un jugador que haya marcado 100 o más goles en la Premier League.",
+  "pt": "Diga um jogador que tenha marcado 100 ou mais golos na Premier League.",
+  "ar": "اذكر لاعبا سجل 100 هدف أو أكثر في الدوري الإنجليزي الممتاز."
+ },
+ "rc-pl-30-season": {
+  "fr": "Cite un joueur qui a marqué 30 buts ou plus en une saison de Premier League (jusqu'en 2024–25).",
+  "es": "Nombra a un jugador que haya marcado 30 o más goles en una sola temporada de la Premier League (hasta 2024–25).",
+  "pt": "Diga um jogador que tenha marcado 30 ou mais golos numa só época da Premier League (até 2024–25).",
+  "ar": "اذكر لاعبا سجل 30 هدفا أو أكثر في موسم واحد من الدوري الإنجليزي الممتاز (حتى 2024–25)."
+ },
+ "rc-pl-five-goals": {
+  "fr": "Cite un joueur qui a marqué cinq buts dans un même match de Premier League (jusqu'en 2024–25).",
+  "es": "Nombra a un jugador que haya marcado cinco goles en un solo partido de la Premier League (hasta 2024–25).",
+  "pt": "Diga um jogador que tenha marcado cinco golos num só jogo da Premier League (até 2024–25).",
+  "ar": "اذكر لاعبا سجل خمسة أهداف في مباراة واحدة بالدوري الإنجليزي الممتاز (حتى 2024–25)."
+ },
+ "rc-three-ucl-clubs": {
+  "fr": "Cite un club qui a gagné la Coupe des clubs champions / Ligue des champions au moins trois fois.",
+  "es": "Nombra a un club que haya ganado la Copa de Europa / Champions League al menos tres veces.",
+  "pt": "Diga um clube que tenha ganho a Taça dos Campeões / Liga dos Campeões pelo menos três vezes.",
+  "ar": "اذكر ناديا فاز بدوري أبطال أوروبا ثلاث مرات على الأقل."
+ },
+ "rc-pl-two-clubs": {
+  "fr": "Cite un joueur qui a gagné la Premier League avec deux clubs différents.",
+  "es": "Nombra a un jugador que haya ganado la Premier League con dos clubes distintos.",
+  "pt": "Diga um jogador que tenha ganho a Premier League com dois clubes diferentes.",
+  "ar": "اذكر لاعبا فاز بالدوري الإنجليزي الممتاز مع ناديين مختلفين."
+ },
+ "st-wc-final-venues": {
+  "fr": "Cite un stade qui a accueilli une finale de Coupe du monde masculine (1930–2026).",
+  "es": "Nombra a un estadio que haya albergado una final del Mundial masculino (1930–2026).",
+  "pt": "Diga um estádio que tenha recebido uma final do Mundial masculino (1930–2026).",
+  "ar": "اذكر ملعبا استضاف نهائي كأس العالم للرجال (1930–2026)."
+ },
+ "st-ucl-final-venues": {
+  "fr": "Cite un stade qui a accueilli une finale de Ligue des champions (1993–2025).",
+  "es": "Nombra a un estadio que haya albergado una final de la Champions League (1993–2025).",
+  "pt": "Diga um estádio que tenha recebido uma final da Liga dos Campeões (1993–2025).",
+  "ar": "اذكر ملعبا استضاف نهائي دوري أبطال أوروبا (1993–2025)."
+ },
+ "st-euro-final-venues": {
+  "fr": "Cite un stade qui a accueilli une finale d'Euro masculin (1960–2024).",
+  "es": "Nombra a un estadio que haya albergado una final de la Eurocopa masculina (1960–2024).",
+  "pt": "Diga um estádio que tenha recebido uma final do Europeu masculino (1960–2024).",
+  "ar": "اذكر ملعبا استضاف نهائي بطولة أمم أوروبا للرجال (1960–2024)."
+ },
+ "st-qatar-2022": {
+  "fr": "Cite un stade qui a accueilli des matchs de la Coupe du monde 2022.",
+  "es": "Nombra a un estadio que albergara partidos del Mundial 2022.",
+  "pt": "Diga um estádio que tenha recebido jogos do Mundial 2022.",
+  "ar": "اذكر ملعبا استضاف مباريات كأس العالم 2022."
+ },
+ "st-euro-2024": {
+  "fr": "Cite un stade qui a accueilli des matchs de l'Euro 2024.",
+  "es": "Nombra a un estadio que albergara partidos de la Eurocopa 2024.",
+  "pt": "Diga um estádio que tenha recebido jogos do Euro 2024.",
+  "ar": "اذكر ملعبا استضاف مباريات يورو 2024."
+ },
+ "st-brazil-2014": {
+  "fr": "Cite un stade qui a accueilli des matchs de la Coupe du monde 2014 au Brésil.",
+  "es": "Nombra a un estadio que albergara partidos del Mundial 2014 de Brasil.",
+  "pt": "Diga um estádio que tenha recebido jogos do Mundial 2014 no Brasil.",
+  "ar": "اذكر ملعبا استضاف مباريات كأس العالم 2014 في البرازيل."
+ },
+ "st-euro-96": {
+  "fr": "Cite un stade anglais qui a accueilli des matchs de l'Euro 96.",
+  "es": "Nombra a un estadio inglés que albergara partidos de la Eurocopa 96.",
+  "pt": "Diga um estádio inglês que tenha recebido jogos do Euro 96.",
+  "ar": "اذكر ملعبا إنجليزيا استضاف مباريات يورو 96."
+ },
+ "st-pl-2526": {
+  "fr": "Cite le stade d'un club de la Premier League 2025–26.",
+  "es": "Nombra el estadio de un club de la Premier League 2025–26.",
+  "pt": "Diga o estádio de um clube da Premier League 2025–26.",
+  "ar": "اذكر ملعب أحد أندية الدوري الإنجليزي الممتاز 2025–26."
+ },
+ "st-london-grounds": {
+  "fr": "Cite un stade, actuel ou ancien, d'un club londonien passé par la Premier League.",
+  "es": "Nombra un estadio, actual o antiguo, de un club londinense que haya jugado en la Premier League.",
+  "pt": "Diga um estádio, atual ou antigo, de um clube de Londres que tenha jogado na Premier League.",
+  "ar": "اذكر ملعبا حاليا أو سابقا لنادٍ لندني لعب في الدوري الإنجليزي الممتاز."
+ },
+ "tr-world-record": {
+  "fr": "Cite un joueur qui a fait l'objet d'un transfert record du monde (depuis les années 1970).",
+  "es": "Nombra a un jugador protagonista de un traspaso récord mundial (desde los años 70).",
+  "pt": "Diga um jogador que tenha sido alvo de uma transferência recorde mundial (desde os anos 70).",
+  "ar": "اذكر لاعبا انتقل بصفقة قياسية عالميا (منذ السبعينيات)."
+ },
+ "tr-saudi-2023": {
+  "fr": "Cite un joueur qui a rejoint un club de Saudi Pro League lors de la vague de grandes signatures (déc. 2022 – janv. 2024).",
+  "es": "Nombra a un jugador que fichara por un club de la Saudi Pro League en la ola de grandes fichajes (dic. 2022 – ene. 2024).",
+  "pt": "Diga um jogador que tenha ido para um clube da Liga Saudita na vaga de grandes contratações (dez. 2022 – jan. 2024).",
+  "ar": "اذكر لاعبا انضم إلى نادٍ في دوري روشن السعودي خلال موجة التعاقدات الكبرى (ديسمبر 2022 – يناير 2024)."
+ }
+}

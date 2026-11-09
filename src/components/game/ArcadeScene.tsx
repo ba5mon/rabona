@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RarityId } from "@/lib/shared";
 import { sfx } from "@/lib/sfx";
+import { T } from "@/components/T";
 
 /**
  * 16-bit penalty shootout drawn on a 160×100 canvas and scaled up with crisp pixels.
@@ -328,7 +329,7 @@ export function ArcadeScene({ shot, kit = ["#16a34a", "#ffffff"], demo = false, 
       {callout && (
         <div key={callout.id} className="pointer-events-none absolute inset-x-0 top-[38%] flex justify-center">
           <span className={`callout ${callout.big ? "text-[clamp(18px,5vw,34px)]" : "text-[clamp(14px,3.6vw,24px)]"}`} style={{ color: callout.color }}>
-            {callout.text}
+            <T>{callout.text}</T>
           </span>
         </div>
       )}
