@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
+import { useArcadeAccess } from "@/lib/arcade";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
@@ -14,14 +16,31 @@ const ICONS: Record<string, string[]> = {
   trophy: ["#########", "#.#####.#", "#.#####.#", ".#.###.#.", "...###...", "....#....", "....#....", "..#####..", "..#####.."],
   shirt: [".##...##.", "####.####", "#########", "##.###.##", "..#####..", "..#####..", "..#####..", "..#####..", "........."],
   help: ["..#####..", ".#.....#.", ".....###.", "....#....", "...#.....", "...#.....", ".........", "...#.....", "........."],
+  // A medal on a ribbon: the nominees for Player of the Week, Month and Year.
+  medal: ["##.....##", ".##...##.", "..##.##..", "...###...", "..#####..", ".##...##.", ".##.#.##.", ".##...##.", "..#####.."],
+  star: ["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..##.##..", ".##...##.", ".#.....#."],
+  coin: ["..#####..", ".#.....#.", "#..###..#", "#..#....#", "#..###..#", "#....#..#", "#..###..#", ".#.....#.", "..#####.."],
+  ball: ["..#####..", ".#..#..#.", "#..###..#", "#.#####.#", "##.###.##", "#...#...#", "#..#.#..#", ".##...##.", "..#####.."],
+  heart: [".........", ".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."],
+  menu: [".........", "#########", "#########", ".........", "#########", "#########", ".........", "#########", "#########"],
+  close: ["#.......#", "##.....##", ".##...##.", "..##.##..", "...###...", "..##.##..", ".##...##.", "##.....##", "#.......#"],
 };
 
+/** The main sections: in the header on wide screens and at the top of the menu drawer. */
 const NAV = [
   { href: "/", label: "Today", icon: "calendar" },
   { href: "/unlimited", label: "Unlimited", icon: "infinity" },
+  { href: "/nominees", label: "Nominees", icon: "medal" },
   { href: "/leaderboard", label: "Scores", icon: "trophy" },
   { href: "/profile", label: "Player", icon: "shirt" },
+];
+/** The rest, in the drawer only. */
+const MORE = [
+  { href: "/achievements", label: "Achievements", icon: "star" },
+  { href: "/store", label: "Store", icon: "coin" },
+  { href: "/arcade", label: "Keepy-Uppy", icon: "ball" },
   { href: "/how-to-play", label: "Rules", icon: "help" },
+  { href: "/support", label: "Support RABONA", icon: "heart" },
 ];
 
 function PixelIcon({ name, size = 18 }: { name: string; size?: number }) {
@@ -67,9 +86,57 @@ function SupportButton() {
   );
 }
 
+/**
+ * The full menu: a pixel panel sliding in from the side, on every screen size. The bottom of the screen is left
+ * free (it's kept for ads), so phones have no bottom bar any more.
+ */
+function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void; active: (href: string) => boolean }) {
+  const arcade = useArcadeAccess().data; // Keepy-Uppy is listed only once it's open (or for admins testing it)
+  const more = MORE.filter((n) => n.href !== "/arcade" || arcade?.open || arcade?.admin);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [open, onClose]);
+  const item = (n: { href: string; label: string; icon: string }) => (
+    <li key={n.href}>
+      <Link href={n.href} onClick={onClose}
+        className={`pixel flex items-center gap-3 px-4 py-3.5 text-[11px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-chalk hover:bg-card-2"}`}>
+        <PixelIcon name={n.icon} size={16} />{n.label}
+      </Link>
+    </li>
+  );
+  return (
+    <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+      <div onClick={onClose} className={`absolute inset-0 bg-black/60 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
+      <nav aria-label="Menu" role="dialog" aria-modal="true"
+        className={`absolute inset-y-0 end-0 flex w-[min(20rem,86vw)] flex-col border-s-4 border-edge bg-[#0d0a24] shadow-[-4px_0_0_#2f9e2a] transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"}`}
+        style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="flex h-16 items-center justify-between border-b-4 border-edge px-4">
+          <span className="pixel text-[11px] uppercase text-gold">Menu</span>
+          <button onClick={onClose} aria-label="Close menu" className="grid size-10 place-items-center text-muted hover:text-chalk"><PixelIcon name="close" size={14} /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto py-2">
+          <Link href="/play" onClick={onClose} className="btn-primary mx-4 my-2 flex justify-center !py-3">Play today</Link>
+          <ul className="mt-2">{NAV.map(item)}</ul>
+          <ul className="mt-2 border-t-4 border-edge pt-2">{more.map(item)}</ul>
+        </div>
+        <p className="border-t-4 border-edge px-4 py-3 text-xs text-dim">
+          <Link href="/privacy" onClick={onClose} className="underline">Privacy</Link> · <Link href="/terms" onClick={onClose} className="underline">Terms</Link> ·{" "}
+          <Link href="/refunds" onClick={onClose} className="underline">Refunds</Link> · <Link href="/report" onClick={onClose} className="underline">Report a question</Link>
+        </p>
+      </nav>
+    </div>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const inGame = path === "/play";
+  const [menu, setMenu] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   if (path === "/coming-soon") return <>{children}</>; // the pre-launch teaser stands alone
   return (
@@ -80,7 +147,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <Link href="/" aria-label="RABONA home"><Logo compact /></Link>
           {!inGame && (
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-1 lg:flex">
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href}
                   className={`pixel flex items-center gap-1.5 px-2.5 py-2 text-[9px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-muted hover:text-chalk"}`}>
@@ -92,13 +159,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <AccountChip />
             </nav>
           )}
-          {!inGame && <div className="flex shrink-0 items-center gap-2 md:hidden"><SupportButton /><AccountChip /></div>}
+          {!inGame && (
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="flex items-center lg:hidden"><AccountChip /></span>
+              <button onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}
+                className="grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch">
+                <PixelIcon name="menu" size={14} />
+              </button>
+            </div>
+          )}
           {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk">◄ Exit</Link>}
         </div>
       </header>
-      <main className={`mx-auto w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-28 md:pb-16"}`}>{children}</main>
+      <main className={`mx-auto w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}</main>
       {!inGame && (
-        <footer className="mx-auto -mt-20 w-full max-w-5xl px-4 pb-28 text-sm text-dim md:mt-0 md:pb-8">
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-sm text-dim">
           RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·{" "}
           <Link href="/privacy" className="underline hover:text-muted">Privacy</Link> ·{" "}
           <Link href="/terms" className="underline hover:text-muted">Terms</Link> ·{" "}
@@ -107,18 +182,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/support" className="underline hover:text-muted">❤️ Support RABONA</Link>
         </footer>
       )}
-      {!inGame && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-edge bg-[#0d0a24] shadow-[0_-2px_0_#2f9e2a] md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-          <div className="grid grid-cols-5">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className={`pixel flex flex-col items-center gap-1.5 py-2.5 text-[7px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-muted"}`}>
-                <PixelIcon name={n.icon} />
-                {n.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      )}
+      {!inGame && <Drawer open={menu} onClose={closeMenu} active={active} />}
     </div>
   );
 }
