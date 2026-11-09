@@ -7,6 +7,8 @@ import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
 import { useArcadeAccess } from "@/lib/arcade";
+import { useApi } from "@/lib/api";
+import { CoinCount } from "./Coins";
 
 // 9×9 pixel icons ("#" = filled).
 const ICONS: Record<string, string[]> = {
@@ -93,6 +95,7 @@ function SupportButton() {
 function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void; active: (href: string) => boolean }) {
   const arcade = useArcadeAccess().data; // Keepy-Uppy is listed only once it's open (or for admins testing it)
   const more = MORE.filter((n) => n.href !== "/arcade" || arcade?.open || arcade?.admin);
+  const wallet = useApi<{ coins: number }>(open ? "/api/economy" : null).data; // fetched when the menu opens
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -115,7 +118,8 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
         className={`absolute inset-y-0 end-0 flex w-[min(20rem,86vw)] flex-col border-s-4 border-edge bg-[#0d0a24] shadow-[-4px_0_0_#2f9e2a] transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"}`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex h-16 items-center justify-between border-b-4 border-edge px-4">
-          <span className="pixel text-[11px] uppercase text-gold">Menu</span>
+          <span className="flex items-center gap-3"><span className="pixel text-[11px] uppercase text-gold">Menu</span>
+            {wallet && <Link href="/store" onClick={onClose} title="Your coins"><CoinCount coins={wallet.coins} /></Link>}</span>
           <button onClick={onClose} aria-label="Close menu" className="grid size-10 place-items-center text-muted hover:text-chalk"><PixelIcon name="close" size={14} /></button>
         </div>
         <div className="flex-1 overflow-y-auto py-2">

@@ -6,6 +6,7 @@ import { GameError, ensurePlayer } from "./service";
 import { mutate, read } from "./store";
 import { replayKeepy, validTaps } from "@/lib/keepy";
 import { holderBadges } from "./awards";
+import { syncAfterPlay } from "./economy";
 import type { AwardKind } from "./store";
 
 /**
@@ -80,6 +81,7 @@ export async function submitKeepy(playerId: string, body: { day?: unknown; taps?
     return { best: cur.best, newBest };
   });
   BOARD.clear();
+  await syncAfterPlay(playerId).catch((e) => console.error("[rabona] coins after a Keepy-Uppy run:", e));
   const board = await keepyBoard(playerId, "daily");
   return { day, score: r.score, touches: r.touches, perfects: r.perfects, best: rec.best, newBest: rec.newBest, ranked: !flagged, rank: board.you?.rank ?? null, players: board.players };
 }

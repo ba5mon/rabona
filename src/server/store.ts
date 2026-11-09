@@ -28,6 +28,20 @@ export interface PlayerRec {
   /** Unlimited granted by a voucher code (no billing): active until `until`. Separate from the Paddle subscription. */
   voucher?: { code: string; until: number; redeemedAt: number };
   unlimited?: UnlimitedState;
+  /** Coins (earned only, spent in the store) and the last few movements. */
+  coins?: number;
+  coinLog?: { at: number; amount: number; reason: string }[];
+  /** Achievements unlocked: id → when. Daily tasks done: id → the UTC day it was done. */
+  achievements?: Record<string, number>;
+  tasks?: Record<string, string>;
+  /** Best finishes on the daily table and the Keepy-Uppy table (1 = first), set when days are settled. */
+  bestDailyRank?: number;
+  bestKeepyRank?: number;
+  /** Set once the player changes their kit (the "Kit man" achievement). */
+  kitChanged?: boolean;
+  /** Store: items owned and what's worn in each slot (src/lib/store-items.ts). */
+  inventory?: string[];
+  equipped?: Record<string, string>;
 }
 
 export interface Subscription {
@@ -226,6 +240,8 @@ interface DB {
   missesDismissed: Record<string, number>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
   tierOverrides: Record<string, Record<string, RarityId>>;
+  /** Coin payouts already made for a finished day or an award ("daily:2026-11-10", "keepy:…", "award:week:…"). */
+  payouts: Record<string, number>;
   /** Player of the Week / Month / Year winners (src/server/awards.ts), by period key. */
   awards: Record<AwardKind, Record<string, AwardRec>>;
   /** 3 once games from the old crowd scoring have been rescored with fixed tiers (service.ts). */
@@ -447,7 +463,7 @@ const emptyDb = (): DB => ({
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
   tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {},
-  awards: { week: {}, month: {}, year: {} },
+  awards: { week: {}, month: {}, year: {} }, payouts: {},
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -527,6 +543,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};
   g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };
+  g.__rabonaDb.payouts ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

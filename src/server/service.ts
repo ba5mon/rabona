@@ -1,5 +1,6 @@
 import "server-only";
 import { holderBadges, settleAwards, trophiesOf } from "./awards";
+import { syncAfterPlay } from "./economy";
 import {
   KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
   type AnswerReveal, type AnswerSuggestion, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
@@ -295,7 +296,7 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
   await loadChallenges([date]);
   const qs = questionsFor(date);
   const typed = String(rawInput ?? "").slice(0, 80).trim();
-  return mutate((db) => {
+  const out = await mutate((db): AnswerReveal | AnswerSuggestion => {
     const play = db.plays[date]?.[playerId];
     if (!play) throw new GameError(400, "Kick off first: no active game for today.");
     if (!Number.isInteger(index) || index < 0 || index >= QUESTIONS_PER_DAY) throw new GameError(400, "Bad question index.");
@@ -350,6 +351,9 @@ export async function submitAnswer(playerId: string, index: number, rawInput: st
       realValidCount: crowd.realTotal, share: c?.share ?? 0, done,
     };
   });
+  // a finished game pays its achievements and daily tasks straight away
+  if ("done" in out && out.done) await syncAfterPlay(playerId).catch((e) => console.error("[rabona] coins after a game:", e));
+  return out;
 }
 
 // ---------------- Results ----------------
@@ -555,7 +559,7 @@ export async function updateProfile(playerId: string, name: unknown, avatar: unk
       p.name = n;
       p.nameChosen = true;
     }
-    if (typeof avatar === "string" && /^\d{1,2}-(plain|stripes|hoops|sash|halves)-\d{1,2}$/.test(avatar)) p.avatar = avatar;
+    if (typeof avatar === "string" && /^\d{1,2}-(plain|stripes|hoops|sash|halves)-\d{1,2}$/.test(avatar) && avatar !== p.avatar) { p.avatar = avatar; p.kitChanged = true; }
     return pub(p);
   });
 }
