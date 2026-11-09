@@ -187,6 +187,10 @@ export interface InstagramState {
   log: { at: number; commentId?: string; mediaId: string; username: string; comment: string; reply: string | null; outcome: string }[];
 }
 
+/** A trophy: Player of the Week (key = the Monday, "2026-11-09"), Month ("2026-11") or Year ("2026"). */
+export type AwardKind = "week" | "month" | "year";
+export interface AwardRec { kind: AwardKind; key: string; playerId: string; name: string; points: number; from: string; to: string; settledAt: number }
+
 /** A player's Keepy-Uppy results for one day (arcade mode). */
 export interface ArcadeRec { best: number; touches: number; at: number; runs: number; flagged?: number }
 
@@ -222,6 +226,8 @@ interface DB {
   missesDismissed: Record<string, number>;
   /** Admin corrections to answers' fixed rarity tiers: question id → answer key → tier. */
   tierOverrides: Record<string, Record<string, RarityId>>;
+  /** Player of the Week / Month / Year winners (src/server/awards.ts), by period key. */
+  awards: Record<AwardKind, Record<string, AwardRec>>;
   /** 3 once games from the old crowd scoring have been rescored with fixed tiers (service.ts). */
   scoringVersion?: number;
 }
@@ -441,6 +447,7 @@ const emptyDb = (): DB => ({
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
   tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {},
+  awards: { week: {}, month: {}, year: {} },
 });
 
 async function readFileDb(): Promise<DB | null> {
@@ -519,6 +526,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.unlimitedMisses ??= {};
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};
+  g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };
   return g.__rabonaDb;
 }

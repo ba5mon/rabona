@@ -131,6 +131,9 @@ export interface PublicPlayer {
   vip: boolean; // active RABONA Unlimited subscriber
 }
 
+export type AwardKind = "week" | "month" | "year";
+export interface Trophy { kind: AwardKind; key: string; points: number; from: string; to: string }
+
 export interface ServedQuestion {
   index: number;
   text: string;
@@ -221,10 +224,15 @@ export interface LeaderboardRow {
   streak: number;
   isYou: boolean;
   vip: boolean; // active RABONA Unlimited subscriber
+  /** Awards this player currently holds (Player of the Week / Month / Year): a badge by their name. */
+  holds?: AwardKind[];
 }
 
 export interface ProfilePayload {
   player: PublicPlayer;
+  /** Every award won, newest first, and the ones held right now. */
+  trophies: Trophy[];
+  holds: AwardKind[];
   stats: {
     gamesPlayed: number;
     totalPoints: number;

@@ -7,6 +7,7 @@ import { useAccount } from "@/lib/account";
 import { api, useApi } from "@/lib/api";
 import { FOUNDER, KIT_COLORS, MAX_SCORE, PATTERNS, PLANS, RARITY_TIERS, decodeAvatar, encodeAvatar, type Avatar, type ProfilePayload } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
+import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge";
 import { Reminders } from "@/components/Reminders";
 import { FriendRequestsList, FriendSearch } from "@/components/FriendFinder";
 
@@ -179,7 +180,7 @@ export default function ProfilePage() {
           </div>
           <div className="flex-1 space-y-3">
             <label className="block">
-              <span className="flex items-center gap-2"><span className="pixel text-[9px] uppercase text-cyan">Player name</span>{data.player.vip && <VipBadge />}</span>
+              <span className="flex flex-wrap items-center gap-2"><span className="pixel text-[9px] uppercase text-cyan">Player name</span><TrophyBadges holds={data.holds} />{data.player.vip && <VipBadge />}</span>
               <input className="input-pitch mt-1 !py-2.5 !text-lg" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
             </label>
             <p className="text-sm text-muted">Friend code: <span className="scoreboard rounded-md bg-white/5 px-2 py-0.5 text-chalk">{data.player.friendCode}</span> <span className="text-dim">· share it so friends can add you</span></p>
@@ -226,6 +227,8 @@ export default function ProfilePage() {
         <Tile label="Average" value={s.averageScore ?? "—"} sub={`of ${MAX_SCORE}`} />
         <Tile label="Correct rate" value={s.correctRate === null ? "—" : `${Math.round(s.correctRate * 100)}%`} />
       </section>
+
+      <TrophyCabinet trophies={data.trophies} />
 
       <section className="grid gap-6 md:grid-cols-2">
         <div className="card p-5">
@@ -358,6 +361,39 @@ function DeleteAccount({ signedIn }: { signedIn: boolean }) {
           {err && <p className="text-sm text-danger">{err}</p>}
         </form>
       )}
+    </section>
+  );
+}
+
+/** Player of the Week / Month / Year awards won, with counts. */
+function TrophyCabinet({ trophies }: { trophies: ProfilePayload["trophies"] }) {
+  const count = (k: "week" | "month" | "year") => trophies.filter((t) => t.kind === k).length;
+  const label = (t: ProfilePayload["trophies"][number]) =>
+    t.kind === "year" ? t.key
+    : t.kind === "month" ? new Date(`${t.from}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+    : `Week of ${new Date(`${t.from}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`;
+  return (
+    <section className="card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-muted">Trophy cabinet</p>
+        <Link href="/nominees" className="text-sm text-cyan underline">Nominees →</Link>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {(["week", "month", "year"] as const).map((k) => (
+          <div key={k} className="border-4 border-edge bg-[#0b0822] p-3 text-center">
+            <TrophyBadge kind={k} />
+            <p className="scoreboard mt-2 text-3xl leading-none text-gold">{count(k)}</p>
+            <p className="mt-1 text-[11px] text-dim">{AWARD_NAMES[k]}</p>
+          </div>
+        ))}
+      </div>
+      {trophies.length > 0 ? (
+        <ul className="mt-4 space-y-1.5 text-sm text-muted">
+          {trophies.slice(0, 12).map((t) => (
+            <li key={`${t.kind}:${t.key}`} className="flex items-center gap-2"><TrophyBadge kind={t.kind} /> {label(t)} <span className="scoreboard text-dim">· {t.points} pts</span></li>
+          ))}
+        </ul>
+      ) : <p className="mt-3 text-sm text-dim">No trophies yet. Top the Nominees table when a week, month or year ends to win one.</p>}
     </section>
   );
 }

@@ -5,6 +5,8 @@ import { isAdmin } from "./http";
 import { GameError, ensurePlayer } from "./service";
 import { mutate, read } from "./store";
 import { replayKeepy, validTaps } from "@/lib/keepy";
+import { holderBadges } from "./awards";
+import type { AwardKind } from "./store";
 
 /**
  * Keepy-Uppy (the free arcade mode): runs are submitted as their taps and replayed here with the same game code
@@ -48,7 +50,7 @@ const RESET_GRACE_MS = 10 * 60_000; // a run started just before midnight UTC ma
 const MIN_GAP_MS = 2500;
 const lastRun = new Map<string, number>();
 
-export interface KeepyRow { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean }
+export interface KeepyRow { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean; holds?: AwardKind[] }
 
 /** Inhumanly precise long runs (dead-centre on 95%+ of 80+ touches: a script, not a thumb) are kept but not ranked. */
 const suspicious = (touches: number, perfects: number) => touches >= 80 && perfects / touches > 0.95;
@@ -94,6 +96,7 @@ export async function keepyBoard(playerId: string, period: unknown) {
   let hit: { at: number; rows: Omit<KeepyRow, "rank" | "isYou">[] } | undefined = BOARD.get(key);
   if (!hit || Date.now() - hit.at > BOARD_TTL) {
     const rows = await read((db) => {
+      const badges = holderBadges(db);
       const best = new Map<string, { score: number; touches: number }>();
       const days = p === "daily" ? [today] : Object.keys(db.arcade);
       for (const d of days) for (const [pid, rec] of Object.entries(db.arcade[d] ?? {})) {
@@ -103,7 +106,7 @@ export async function keepyBoard(playerId: string, period: unknown) {
       }
       return [...best.entries()].filter(([pid]) => db.players[pid]).map(([pid, v]) => {
         const pl = db.players[pid];
-        return { playerId: pid, name: pl.name, avatar: pl.avatar, score: v.score, touches: v.touches, vip: isActive(pl.subscription) || !!pl.lifetime };
+        return { playerId: pid, name: pl.name, avatar: pl.avatar, score: v.score, touches: v.touches, vip: isActive(pl.subscription) || !!pl.lifetime, holds: badges.get(pid) ?? [] };
       }).sort((a, b) => b.score - a.score || a.touches - b.touches);
     });
     hit = { at: Date.now(), rows };

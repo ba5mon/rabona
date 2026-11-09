@@ -1,4 +1,5 @@
 import "server-only";
+import { holderBadges, settleAwards, trophiesOf } from "./awards";
 import {
   KIT_COLORS, PATTERNS, QUESTION_SECONDS, QUESTIONS_PER_DAY, RARITY_TIERS, TIER_BY_ID, encodeAvatar,
   type AnswerReveal, type AnswerSuggestion, type DailyInfo, type LeaderboardRow, type ProfilePayload, type PublicPlayer,
@@ -60,7 +61,7 @@ const pub = (p: PlayerRec): PublicPlayer => ({ id: p.id, name: p.name, avatar: p
 
 // ---------------- Scoring helpers ----------------
 
-function completedPlays(plays: Record<string, PlayRec> | undefined): PlayRec[] {
+export function completedPlays(plays: Record<string, PlayRec> | undefined): PlayRec[] {
   return Object.values(plays ?? {}).filter((p) => p.finishedAt);
 }
 
@@ -77,7 +78,7 @@ function scorePlay(play: PlayRec) {
   });
 }
 
-function totalFor(play: PlayRec) {
+export function totalFor(play: PlayRec) {
   return scorePlay(play).reduce((s, x) => s + x.points, 0);
 }
 
@@ -435,6 +436,7 @@ export async function leaderboard(
   playerId: string, period: Period, friendsOnly: boolean,
 ): Promise<{ rows: LeaderboardRow[]; range: string; you: LeaderboardRow | null; totalPlayers: number }> {
   await rescoreWithFixedTiers();
+  await settleAwards();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadChallenges(await read((db) => Object.keys(db.plays)));
@@ -466,12 +468,14 @@ export async function leaderboard(
     // Shared ranks for ties: a player's rank is one more than the number of players strictly ahead.
     const ranks: number[] = [];
     ranked.forEach(([, v], i) => { ranks[i] = i > 0 && ranked[i - 1][1].score === v.score ? ranks[i - 1] : i + 1; });
+    const badges = holderBadges(db);
     const row = (i: number): LeaderboardRow => {
       const [id, v] = ranked[i];
       const p = db.players[id];
       return {
         rank: ranks[i], playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
         streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: hasUnlimited(p),
+        holds: badges.get(id) ?? [],
       };
     };
     const rows = ranked.slice(0, BOARD_ROWS).map((_, i) => row(i));
@@ -489,6 +493,7 @@ export async function leaderboard(
 
 export async function profile(playerId: string): Promise<ProfilePayload> {
   await rescoreWithFixedTiers();
+  await settleAwards();
   const me = await ensurePlayer(playerId);
   const today = dateKey();
   await loadPlayerDates(playerId);
@@ -524,6 +529,8 @@ export async function profile(playerId: string): Promise<ProfilePayload> {
       history: history.reverse().slice(0, 60),
       friends: me.friends.map((id) => db.players[id]).filter(Boolean).map(pub),
       friendRequests: requestsFor(db, me),
+      trophies: trophiesOf(db, playerId).map(({ kind, key, points, from, to }) => ({ kind, key, points, from, to })),
+      holds: holderBadges(db).get(playerId) ?? [],
       unlimited: me.unlimited
         ? { answered: me.unlimited.answered, correct: me.unlimited.correct, points: me.unlimited.points, sets: me.unlimited.sets, bestSet: me.unlimited.bestSet }
         : null,

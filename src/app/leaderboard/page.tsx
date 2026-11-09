@@ -6,6 +6,7 @@ import { useApi } from "@/lib/api";
 import { useArcadeAccess } from "@/lib/arcade";
 import type { LeaderboardRow } from "@/lib/shared";
 import { VipBadge } from "@/components/VipBadge";
+import { TrophyBadges } from "@/components/TrophyBadge";
 
 const PERIODS = [
   { id: "daily", label: "Daily" },
@@ -102,6 +103,7 @@ function Row({ r }: { r: LeaderboardRow }) {
         <span className="min-w-0">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && " (you)"}</span>
+            <TrophyBadges holds={r.holds} />
             {r.vip && <span className="hidden sm:inline-flex"><VipBadge /></span>}
           </span>
           {/* Phones: the badge sits under the name so it doesn't squeeze it. */}

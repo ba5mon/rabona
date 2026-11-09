@@ -3,13 +3,15 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { KitAvatar } from "@/components/KitAvatar";
 import { VipBadge } from "@/components/VipBadge";
+import { TrophyBadges } from "@/components/TrophyBadge";
+import type { AwardKind } from "@/lib/shared";
 import { KeepyGame } from "@/components/game/KeepyGame";
 import { LiveCountdown } from "@/components/Countdown";
 import { api, useApi } from "@/lib/api";
 import { useArcadeAccess } from "@/lib/arcade";
 import type { KeepyState, Tap } from "@/lib/keepy";
 
-interface Row { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean }
+interface Row { rank: number; playerId: string; name: string; avatar: string; score: number; touches: number; vip: boolean; isYou: boolean; holds?: AwardKind[] }
 interface Board { period: "daily" | "alltime"; rows: Row[]; you: Row | null; players: number }
 interface Result { score: number; touches: number; perfects: number; best: number; newBest: boolean; ranked: boolean; rank: number | null; players: number }
 
@@ -158,7 +160,7 @@ function KeepyArcade() {
               <span className={`pixel text-[10px] ${r.rank <= 3 ? "text-gold" : "text-dim"}`}>#{r.rank}</span>
               <span className="flex min-w-0 items-center gap-2">
                 <KitAvatar avatar={r.avatar} size={26} />
-                <span className="truncate font-semibold">{r.name}</span>{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-pitch">(you)</span>}
+                <span className="truncate font-semibold">{r.name}</span><TrophyBadges holds={r.holds} />{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-pitch">(you)</span>}
               </span>
               <span className="scoreboard text-right text-gold">{r.score}<span className="block text-[.65rem] text-dim">{r.touches} touches</span></span>
             </div>
