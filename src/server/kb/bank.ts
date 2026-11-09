@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import type { Category } from "@/lib/shared";
 import { COMPILED, compile, type CompiledQuestion } from "./matcher";
-import { CORRECTIONS, JUNK_ALIASES, RENAMED } from "./corrections";
+import { CORRECTIONS, JUNK_ALIASES, RENAMED, WRONG_LINKS } from "./corrections";
 import { normalize } from "./normalize";
 
 /**
@@ -68,6 +68,11 @@ export function cleanAnswers(answers: string[], views: Record<string, number>): 
   return { answers: out, views: outViews };
 }
 
+/** Players whose link to a club named in the question is wrong (WRONG_LINKS). */
+function wrongLinks(text: string): string[] {
+  return Object.entries(WRONG_LINKS).filter(([, clubs]) => clubs.some((c) => new RegExp(`(for|both|and) ${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( and|\\.)`).test(text))).map(([name]) => name);
+}
+
 /** Drop answers whose canonical name (the part before the first "|") is in `names`, ignoring accents and case. */
 export function withoutRemoved(answers: string[], names: string[] | undefined): string[] {
   if (!names?.length) return answers;
@@ -92,7 +97,7 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   if (!raw) return undefined;
   const fix = CORRECTIONS[id];
   const { answers, views } = cleanAnswers(raw.answers, raw.views);
-  const base = withoutRemoved(answers, [...(fix?.remove ?? []), ...(REMOVED.get(id) ?? [])]);
+  const base = withoutRemoved(answers, [...(fix?.remove ?? []), ...wrongLinks(raw.text), ...(REMOVED.get(id) ?? [])]);
   const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);

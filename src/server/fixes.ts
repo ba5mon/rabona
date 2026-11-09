@@ -249,25 +249,37 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       for (const [id, fix] of Object.entries(CORRECTIONS)) {
         if (id.startsWith("ul-gk-") && fix.add?.length) credited += await creditNewAnswers(id, fix.add);
       }
-      const renamed = await mutate((db) => {
-        let n = 0;
-        const days: string[] = [];
-        for (const [d, plays] of Object.entries(db.plays)) {
-          let touched = false;
-          for (const play of Object.values(plays)) for (const a of play.answers) {
-            const real = a?.display ? RENAMED[a.display] : undefined;
-            if (!a || !real) continue;
-            a.display = real; a.key = normalize(real); n++; touched = true;
-          }
-          if (touched) days.push(d);
-        }
-        touchPlayDays(days);
-        return n;
-      });
+      const renamed = await renameVandalized();
       console.log(`[rabona] step 4: ${credited} answers given their point, ${renamed} answers renamed`);
     },
   },
+  {
+    // Step 4, second pass: more vandalized names found ("Juan Mata Pata", "Marc Hagit Cucurella"…).
+    id: "2026-11-09-step4b",
+    run: async () => {
+      console.log(`[rabona] step 4b: ${await renameVandalized()} answers renamed`);
+    },
+  },
 ];
+
+/** Show the real name on daily answers saved under a vandalized one (RENAMED). Returns how many changed. */
+function renameVandalized(): Promise<number> {
+  return mutate((db) => {
+    let n = 0;
+    const days: string[] = [];
+    for (const [d, plays] of Object.entries(db.plays)) {
+      let touched = false;
+      for (const play of Object.values(plays)) for (const a of play.answers) {
+        const real = a?.display ? RENAMED[a.display] : undefined;
+        if (!a || !real) continue;
+        a.display = real; a.key = normalize(real); n++; touched = true;
+      }
+      if (touched) days.push(d);
+    }
+    touchPlayDays(days);
+    return n;
+  });
+}
 
 /**
  * Give the point to daily answers that match one of `lines` (names just accepted, "Canonical|alias|…") and nothing

@@ -43,12 +43,12 @@ export const CORRECTIONS: Record<string, { add?: string[]; remove?: string[] }> 
   "ul-gk-Q1543": { add: ["Antonio Mirante|Mirante", "Marco Sportiello|Sportiello"] }, // AC Milan
   "ul-gk-Q631": { add: ["Samir Handanović|Samir Handanovic|Handanovic|Handanović|Handanovič"] }, // Inter
   "ul-gk-Q9617": { add: ["Alexander Manninger|Alex Manninger|Manninger", "Karl Hein|Karl Jakob Hein"] }, // Arsenal
-  "ul-gk-Q9616": { add: ["Đorđe Petrović|Djordje Petrovic|Dorde Petrovic|Petrovic|Petrović"], remove: ["Emiliano Martínez"] }, // Chelsea: Martínez never played there
-  "ul-gk-Q81888": { add: ["Remko Pasveer|Pasveer", "Diant Ramaj|Ramaj", "Jay Gorter|Gorter", "Kjell Scherpen|Scherpen", "Vitězslav Jaroš|Vitezslav Jaros|Jaros|Jaroš"], remove: ["Marc-André ter Stegen", "Tim Krul"] }, // Ajax: neither played there
+  "ul-gk-Q9616": { add: ["Đorđe Petrović|Djordje Petrovic|Dorde Petrovic|Petrovic|Petrović"] }, // Chelsea (Emiliano Martínez joined in Aug 2026: right)
+  "ul-gk-Q81888": { add: ["Remko Pasveer|Pasveer", "Diant Ramaj|Ramaj", "Jay Gorter|Gorter", "Kjell Scherpen|Scherpen", "Vitězslav Jaroš|Vitezslav Jaros|Jaros|Jaroš"] }, // Ajax (ter Stegen on loan since Aug 2026, Krul on loan 2016–17: right)
   "ul-gk-Q2739": { add: ["Mile Svilar|Svilar", "Pau López|Pau Lopez"] }, // Roma
   "ul-gk-Q2641": { add: ["Vanja Milinković-Savić|Vanja Milinkovic-Savic|Milinkovic-Savic|Milinković-Savić|Vanja Milinkovic"] }, // Napoli
   "ul-gk-Q5794": { add: ["Mark Travers|Travers", "Andy Lonergan|Lonergan"], remove: ["Royston Drenthe"] }, // Everton: Drenthe is a winger
-  "ul-gk-Q18711": { add: ["Robin Olsen", "Joe Gauci|Gauci", "Marco Bizot|Bizot"], remove: ["Zion Suzuki"] }, // Aston Villa: Suzuki never played there
+  "ul-gk-Q18711": { add: ["Robin Olsen", "Joe Gauci|Gauci", "Marco Bizot|Bizot"] }, // Aston Villa (Zion Suzuki joined in Aug 2026: right)
   "ul-gk-Q18747": { add: ["Mads Hermansen|Hermansen", "Wes Foderingham|Foderingham"] }, // West Ham United
   "ul-gk-Q18741": { add: ["Alfie Whiteman|Whiteman"] }, // Tottenham Hotspur
   "ul-gk-Q128446": { add: ["Agustín Marchesín|Agustin Marchesin|Marchesin|Marchesín", "Cláudio Ramos|Claudio Ramos", "Samuel Portugal"] }, // Porto
@@ -107,6 +107,20 @@ export const CORRECTIONS: Record<string, { add?: string[]; remove?: string[] }> 
   "ul-gk-Q172969": { add: ["Kiril Fesyun|Kyrylo Fesiun|Fesyun"] }, // Shakhtar Donetsk
   "ul-gk-Q10329": { add: ["Fran González|Fran Gonzalez"] }, // Sevilla
   "ul-gk-Q176371": { remove: ["Leonid Slutsky"] }, // CSKA: Slutsky was the coach
+  // ---- 9 Nov 2026, step 4: "played for both" and international lists in the daily reserve ----
+  "ul-both-Q8682-Q483020": { add: ["Sergio Ramos|Ramos"] },                                               // Real Madrid, PSG 2021–23
+  "ul-intl-Q166776-Q9616": { add: ["Roméo Lavia|Romeo Lavia|Lavia"] },                                     // Belgium, Chelsea 2023–
+  "ul-both-Q8682-Q18741": { add: ["Sergio Reguilón|Sergio Reguilon|Reguilón|Reguilon"] },                 // Real Madrid, Spurs 2020–24
+  "ul-intl-Q83459-Q9616": { add: ["Estêvão|Estevao|Estêvão Willian|Estevao Willian"] },                   // Brazil, Chelsea 2025–
+  "ul-intl-Q47774-Q15789": { add: ["Michael Olise|Michaël Olise|Olise"] }, // France, Bayern 2024–
+  "ul-intl-Q42267-Q483020": { add: ["Sergio Ramos|Ramos"] }, // Spain, PSG 2021–23
+  "ul-both-Q9616-Q2052": { add: ["Marcos Alonso"] }, // Fiorentina 2013–16, Chelsea 2016–22
+  "ul-intl-Q170566-Q4512": { add: ["Hiroki Itō|Hiroki Ito"] }, // Japan, Stuttgart 2021–24
+  "ul-both-Q81888-Q495299": { add: ["Davinson Sánchez|Davinson Sanchez"] }, // Ajax 2016–17, Galatasaray 2023–
+  "ul-intl-Q83459-Q172969": { add: ["Taison|Taison Freda"] }, // Brazil, Shakhtar 2013–21
+  "ul-intl-Q83459-Q81888": { add: ["Antony|Antony dos Santos"] }, // Brazil, Ajax 2020–22
+  "ul-intl-Q170566-Q19593": { add: ["Reo Hatate|Hatate"] }, // Japan, Celtic 2022–
+  "ul-intl-Q181930-Q19481": { add: ["Kelechi Iheanacho|Iheanacho"] }, // Nigeria, Leicester 2017–24
 };
 
 /**
@@ -136,6 +150,20 @@ export const RENAMED: Record<string, string> = {
   "Ángel Amadeo labruna": "Ángel Labruna",
   "Alfredito Olivas": "Alfredo Talavera",
   "Roman Bucaran": "Beder Caicedo",
+  "Juan Mata Pata": "Juan Mata",
+  "Marc Hagit Cucurella": "Marc Cucurella",
+  "Miguel Ángel Pérez Pilipiux": "Miguel Ángel Pérez",
+  "Lucas El Oso Pratto": "Lucas Pratto",
+  "Mamadou Niang Babacar Ndiaye": "Mamadou Niang",
+};
+
+/**
+ * Club links Wikidata has wrong for a player (a youth spell, a namesake, a plain mistake): the player is dropped
+ * from every bank question about that club. Only for links checked to be wrong; recent transfers are real far more
+ * often than they look (the banks know summer 2026), so active players are checked on the web first.
+ */
+export const WRONG_LINKS: Record<string, string[]> = {
+  "Mohamed Sissoko": ["Real Madrid"], // Valencia, Liverpool, Juventus, PSG, Fiorentina: never Real Madrid
 };
 
 /**

@@ -31,7 +31,9 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   admin "Common misses" page are merged in `src/server/kb/bank.ts` (`withExtras`).
 - Scoring uses fixed rarity tiers (`scoreFixed`, with `tierOverrides` set on /admin/tiers).
 - Answer corrections: `src/server/kb/corrections.ts` (hand-checked adds and removes for the Wikidata-built banks, survive the
-  weekly rebuild); admins can also add answers and remove wrong ones on /admin/schedule (`db.extraAnswers`,
+  weekly rebuild; also `RENAMED` for vandalized shown names, `JUNK_ALIASES`, and `WRONG_LINKS` for a player–club link
+  that's wrong in every question naming the club). The banks include summer-2026 transfers: check a surprising link on
+  the web before calling it wrong; admins can also add answers and remove wrong ones on /admin/schedule (`db.extraAnswers`,
   `db.removedAnswers`; removing never takes points away). "AI check" there asks Claude (`src/server/ai-check.ts`,
   needs `ANTHROPIC_API_KEY` on Render) to fact-check a question.
 - Admin pages are under `src/app/admin/` (questions, schedule, tiers, misses, reports, stats, vouchers, instagram);
