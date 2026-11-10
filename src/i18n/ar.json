@@ -824,5 +824,7 @@
  "Unknown action.": "إجراء غير معروف.",
  "test": "تجربة",
  "Redeem voucher": "استبدل قسيمة",
- "See what Unlimited includes": "شوف وش يشمل Unlimited"
+ "See what Unlimited includes": "شوف وش يشمل Unlimited",
+ "Admin preview: DAILY GOLAZO is locked for players and opens by itself in": "معاينة المشرف: غولازو اليومي مقفل للاعبين وبيفتح لحاله بعد",
+ "Admin preview: DAILY GOLAZO is locked for players until you set GOLAZO_OPEN=on (now) or GOLAZO_OPEN_AT (a date-time) on Render.": "معاينة المشرف: غولازو اليومي مقفل للاعبين حتى تضبط GOLAZO_OPEN=on (الحين) أو GOLAZO_OPEN_AT (تاريخ ووقت) في Render."
 }

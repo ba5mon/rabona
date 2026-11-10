@@ -11,6 +11,7 @@ import { useGolazoAccess } from "@/lib/golazo";
 import { useApi } from "@/lib/api";
 import { CoinCount } from "./Coins";
 import { PixelIcon } from "./PixelIcon";
+import { LiveCountdown } from "./Countdown";
 import { setLanguage, useLang, useT } from "./I18n";
 import { LANGS } from "@/lib/i18n";
 import { T } from "@/components/T";
@@ -136,7 +137,10 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
                   <span className="game-card-icon"><PixelIcon name={g.icon} size={30} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="pixel block text-[13px] uppercase leading-snug"><T>{g.title}</T></span>
-                    {g.soon && <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>}
+                    {g.soon && (g.key === "golazo" && golazo?.opensIn != null
+                      // a launch date is set (GOLAZO_OPEN_AT): count down to it
+                      ? <span className="pixel mt-2 inline-flex items-center gap-1.5 border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Kick-off in"}</T> <LiveCountdown ms={golazo.opensIn} className="text-[11px] normal-case" /></span>
+                      : <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>)}
                     <span className="mt-1.5 block text-[15px] leading-snug opacity-85"><T>{g.line}</T></span>
                   </span>
                   {g.href ? <span className="pixel text-[14px] rtl:-scale-x-100" aria-hidden>►</span> : <PixelIcon name="lock" size={16} className="shrink-0 opacity-70" />}

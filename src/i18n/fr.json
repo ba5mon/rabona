@@ -798,5 +798,7 @@
  "Unknown action.": "Action inconnue.",
  "test": "test",
  "Redeem voucher": "Utiliser un bon",
- "See what Unlimited includes": "Voir ce que comprend Unlimited"
+ "See what Unlimited includes": "Voir ce que comprend Unlimited",
+ "Admin preview: DAILY GOLAZO is locked for players and opens by itself in": "Aperçu admin : GOLAZO du jour est verrouillé pour les joueurs et s'ouvre tout seul dans",
+ "Admin preview: DAILY GOLAZO is locked for players until you set GOLAZO_OPEN=on (now) or GOLAZO_OPEN_AT (a date-time) on Render.": "Aperçu admin : GOLAZO du jour est verrouillé pour les joueurs jusqu'à ce que tu mettes GOLAZO_OPEN=on (maintenant) ou GOLAZO_OPEN_AT (une date et heure) sur Render."
 }

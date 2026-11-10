@@ -20,13 +20,24 @@ import BANK from "./golazo-questions.json";
  * = −50 and the spare heart, but you keep the ball; the second wrong answer gets you tackled and ends the run;
  * the goal = +250. A run never scores below 0. The day's score is the sum of its runs.
  *
- * Locked ("coming soon") for players until GOLAZO_OPEN=on on Render; admins can always play it to test. Runs played
- * while it's locked are marked `test` and don't show on the tables once it opens.
+ * Locked ("coming soon") for players until GOLAZO_OPEN=on or GOLAZO_OPEN_AT on Render; admins can always play it to
+ * test. Runs played while it's locked are marked `test` and don't show on the tables once it opens.
  */
-export const golazoOpen = () => (process.env.GOLAZO_OPEN ?? "").toLowerCase() === "on";
+/**
+ * It opens with GOLAZO_OPEN=on (right away), or by itself at GOLAZO_OPEN_AT (an ISO date-time such as
+ * 2026-11-15T00:00:00Z), with a countdown on the menu card and the "coming soon" page until then.
+ */
+const OPEN_AT = Date.parse(process.env.GOLAZO_OPEN_AT ?? "");
+if (process.env.GOLAZO_OPEN_AT && !Number.isFinite(OPEN_AT)) {
+  console.warn(`[rabona] GOLAZO_OPEN_AT "${process.env.GOLAZO_OPEN_AT}" isn't a date-time (use e.g. 2026-11-15T00:00:00Z); ignored`);
+}
+export const golazoOpen = (now = Date.now()) =>
+  (process.env.GOLAZO_OPEN ?? "").toLowerCase() === "on" || (Number.isFinite(OPEN_AT) && now >= OPEN_AT);
 
-export async function golazoAccess(): Promise<{ open: boolean; admin: boolean }> {
-  return { open: golazoOpen(), admin: await isAdmin() };
+/** Who may play, and when it opens if it hasn't (`opensIn` by the server's clock, so a visitor's wrong clock doesn't matter). */
+export async function golazoAccess(): Promise<{ open: boolean; admin: boolean; opensAt: string | null; opensIn: number | null }> {
+  const now = Date.now(), open = golazoOpen(now), scheduled = !open && Number.isFinite(OPEN_AT);
+  return { open, admin: await isAdmin(), opensAt: scheduled ? new Date(OPEN_AT).toISOString() : null, opensIn: scheduled ? OPEN_AT - now : null };
 }
 async function requireGolazo() {
   if (golazoOpen() || (await isAdmin())) return;
@@ -112,7 +123,7 @@ export interface RunSummary {
   questions: { q: string; topic: string; a: string | null; typed: string | null; points: number | null; secs: number | null }[];
 }
 export interface DayState {
-  day: string; dayNo: number; open: boolean; admin: boolean; total: number; nextDayIn: number;
+  day: string; dayNo: number; open: boolean; admin: boolean; opensAt: string | null; opensIn: number | null; total: number; nextDayIn: number;
   runs: { score: number; goal: boolean; time: number; res: GolazoRunRec["res"] }[];
   /** The run being played (unfinished), if any. */
   current: { run: number; stage: number; hearts: number; res: GolazoRunRec["res"]; points: number[]; secs: number[]; score: number; question: ShownQuestion } | null;
