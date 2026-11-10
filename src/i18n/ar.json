@@ -752,5 +752,9 @@
  "Beat five defenders with five answers, then score.": "تجاوز خمسة مدافعين بخمس إجابات، ثم سجّل.",
  "Tap to keep the ball up. Mind the wind!": "انقر عشان تخلي الكورة في الهوا. انتبه للريح!",
  "More": "المزيد",
- "Our games": "ألعابنا"
+ "Our games": "ألعابنا",
+ "Admin preview: DAILY GOLAZO is locked for players (\"Coming soon\") until you set GOLAZO_OPEN=on on Render. The questions are samples for now.": "معاينة المشرف: غولازو اليومي مقفل للاعبين («قريبًا») حتى تضبط GOLAZO_OPEN=on في Render. الأسئلة حاليًا مجرد أمثلة.",
+ "Five questions, five defenders. Every right answer dribbles you past one; beat them all and shoot. Three runs a day.": "خمسة أسئلة، خمسة مدافعين. كل إجابة صحيحة تتجاوز فيها مدافع؛ تجاوزهم كلهم وسدّد. ثلاث محاولات كل يوم.",
+ "Kick off ▶": "ابدأ ▶",
+ "Five questions, five defenders, one shot at goal. A new daily game is warming up on the touchline. Stay tuned!": "خمسة أسئلة، خمسة مدافعين، وتسديدة وحدة على المرمى. لعبة يومية جديدة تتجهز على خط التماس. ترقبوها!"
 }

@@ -7,6 +7,7 @@ import { Logo } from "./Logo";
 import { NamePrompt } from "./NamePrompt";
 import { VipBadge } from "@/components/VipBadge";
 import { useArcadeAccess } from "@/lib/arcade";
+import { useGolazoAccess } from "@/lib/golazo";
 import { useApi } from "@/lib/api";
 import { CoinCount } from "./Coins";
 import { PixelIcon } from "./PixelIcon";
@@ -75,7 +76,7 @@ function SupportButton() {
 /** The three games, big, at the top of the menu. */
 const GAMES = [
   { key: "rabona", href: "/play", title: "Daily RABONA", line: "7 questions a day. Name the one nobody else will.", icon: "bulb", tone: "pitch" },
-  { key: "golazo", href: null, title: "Daily GOLAZO", line: "Beat five defenders with five answers, then score.", icon: "boot", tone: "gold" },
+  { key: "golazo", href: "/golazo", title: "Daily GOLAZO", line: "Beat five defenders with five answers, then score.", icon: "boot", tone: "gold" },
   { key: "keepy", href: "/arcade", title: "Keepy-Uppy", line: "Tap to keep the ball up. Mind the wind!", icon: "ball", tone: "cyan" },
 ] as const;
 
@@ -103,7 +104,12 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; back?.focus?.({ preventScroll: true }); };
   }, [open, onClose]);
   let i = 0; // the order things drop in
-  const games = GAMES.filter((g) => g.key !== "keepy" || showKeepy);
+  // DAILY GOLAZO is locked ("coming soon") for players: their card can't be opened. Admins can open it to test it.
+  const golazo = useGolazoAccess().data;
+  const games = GAMES.filter((g) => g.key !== "keepy" || showKeepy).map((g) => {
+    if (g.key !== "golazo") return { ...g, soon: false };
+    return { ...g, soon: !golazo?.open, href: golazo?.open || golazo?.admin ? g.href : null };
+  });
   return (
     <nav aria-label={tr("Menu")} role="dialog" aria-modal="true" aria-hidden={!open} inert={!open}
       className={`menu-sheet fixed inset-0 z-50 flex flex-col ${open ? "open" : ""}`}
@@ -129,7 +135,7 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
                   <span className="game-card-icon"><PixelIcon name={g.icon} size={30} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="pixel block text-[13px] uppercase leading-snug"><T>{g.title}</T></span>
-                    {!g.href && <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>}
+                    {g.soon && <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>}
                     <span className="mt-1.5 block text-[15px] leading-snug opacity-85"><T>{g.line}</T></span>
                   </span>
                   {g.href ? <span className="pixel text-[14px] rtl:-scale-x-100" aria-hidden>►</span> : <PixelIcon name="lock" size={16} className="shrink-0 opacity-70" />}
@@ -138,7 +144,7 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
               const style = { "--i": i++ } as React.CSSProperties;
               return g.href ? (
                 <Link key={g.key} href={g.href} onClick={onClose} style={style}
-                  className={`menu-in game-card game-${g.tone} ${active(g.href) ? "is-here" : ""}`}>{body}</Link>
+                  className={`menu-in game-card game-${g.tone} ${active(g.href) ? "is-here" : ""} ${g.soon ? "is-preview" : ""}`}>{body}</Link>
               ) : (
                 <div key={g.key} style={style} aria-disabled="true" className={`menu-in game-card game-${g.tone} is-soon`}>{body}</div>
               );

@@ -725,5 +725,9 @@
  "Beat five defenders with five answers, then score.": "Élimine cinq défenseurs en cinq réponses, puis marque.",
  "Tap to keep the ball up. Mind the wind!": "Tape pour garder le ballon en l'air. Attention au vent !",
  "More": "Plus",
- "Our games": "Nos jeux"
+ "Our games": "Nos jeux",
+ "Admin preview: DAILY GOLAZO is locked for players (\"Coming soon\") until you set GOLAZO_OPEN=on on Render. The questions are samples for now.": "Aperçu admin : GOLAZO du jour est verrouillé pour les joueurs (« Bientôt ») jusqu'à ce que tu mettes GOLAZO_OPEN=on sur Render. Les questions sont des exemples pour l'instant.",
+ "Five questions, five defenders. Every right answer dribbles you past one; beat them all and shoot. Three runs a day.": "Cinq questions, cinq défenseurs. Chaque bonne réponse t'en fait dribbler un ; élimine-les tous et frappe. Trois essais par jour.",
+ "Kick off ▶": "Coup d'envoi ▶",
+ "Five questions, five defenders, one shot at goal. A new daily game is warming up on the touchline. Stay tuned!": "Cinq questions, cinq défenseurs, une frappe au but. Un nouveau jeu quotidien s'échauffe au bord du terrain. Restez connectés !"
 }
