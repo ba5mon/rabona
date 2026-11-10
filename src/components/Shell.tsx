@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { Logo } from "./Logo";
@@ -72,59 +72,97 @@ function SupportButton() {
   );
 }
 
+/** The three games, big, at the top of the menu. */
+const GAMES = [
+  { key: "rabona", href: "/play", title: "Daily RABONA", line: "7 questions a day. Name the one nobody else will.", icon: "bulb", tone: "pitch" },
+  { key: "golazo", href: null, title: "Daily GOLAZO", line: "Beat five defenders with five answers, then score.", icon: "boot", tone: "gold" },
+  { key: "keepy", href: "/arcade", title: "Keepy-Uppy", line: "Tap to keep the ball up. Mind the wind!", icon: "ball", tone: "cyan" },
+] as const;
+
 /**
- * The full menu: a pixel panel sliding in from the side, on every screen size. The bottom of the screen is left
- * free (it's kept for ads), so phones have no bottom bar any more.
+ * The full menu: the screen fills from the menu button in chunky pixel steps, then the games and sections drop in
+ * one after another. The three games come first as big cards (DAILY GOLAZO is coming soon, so its card can't be
+ * opened yet); the rest of the site follows as tiles. Closing shrinks it back into the button.
  */
-function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void; active: (href: string) => boolean }) {
+function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () => void; active: (href: string) => boolean; origin: { x: number; y: number } }) {
   const tr = useT();
-  const arcade = useArcadeAccess().data; // Keepy-Uppy is listed only once it's open (or for admins testing it)
-  const more = MORE.filter((n) => n.href !== "/arcade" || arcade?.open || arcade?.admin);
+  // Keepy-Uppy is live; its card hides only if the arcade says it's closed (and you're not an admin testing it).
+  const arcade = useArcadeAccess().data;
+  const showKeepy = !arcade || arcade.open || arcade.admin;
+  const tiles = [...NAV, ...MORE.filter((n) => n.href !== "/arcade")];
   const wallet = useApi<{ coins: number }>(open ? "/api/economy" : null).data; // fetched when the menu opens
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
+    // Keyboard and screen-reader users land in the menu; closing returns them to the menu button.
+    const back = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; back?.focus?.({ preventScroll: true }); };
   }, [open, onClose]);
-  const item = (n: { href: string; label: string; icon: string }) => (
-    <li key={n.href}>
-      <Link href={n.href} onClick={onClose}
-        className={`pixel flex items-center gap-3 px-4 py-3.5 text-[11px] uppercase ${active(n.href) ? "bg-card-2 text-pitch" : "text-chalk hover:bg-card-2"}`}>
-        <PixelIcon name={n.icon} size={16} /><T>{n.label}</T>
-      </Link>
-    </li>
-  );
+  let i = 0; // the order things drop in
+  const games = GAMES.filter((g) => g.key !== "keepy" || showKeepy);
   return (
-    <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div onClick={onClose} className={`absolute inset-0 bg-black/60 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
-      <nav aria-label={tr("Menu")} role="dialog" aria-modal="true"
-        className={`absolute inset-y-0 end-0 flex w-[min(20rem,86vw)] flex-col border-s-4 border-edge bg-[#0d0a24] shadow-[-4px_0_0_#2f9e2a] transition-transform duration-200 ${open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"}`}
-        style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="flex h-16 items-center justify-between border-b-4 border-edge px-4">
-          <span className="flex items-center gap-3"><span className="pixel text-[11px] uppercase text-gold"><T>{"Menu"}</T></span>
-            {wallet && <Link href="/store" onClick={onClose} title={tr("Your coins")}><CoinCount coins={wallet.coins} /></Link>}</span>
-          <button onClick={onClose} aria-label={tr("Close menu")} className="grid size-10 place-items-center text-muted hover:text-chalk"><PixelIcon name="close" size={14} /></button>
+    <nav aria-label={tr("Menu")} role="dialog" aria-modal="true" aria-hidden={!open} inert={!open}
+      className={`menu-sheet fixed inset-0 z-50 flex flex-col ${open ? "open" : ""}`}
+      style={{ "--mx": `${origin.x}px`, "--my": `${origin.y}px`, paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" } as React.CSSProperties}>
+      {/* The top bar lines up with the site header, so the close button sits exactly where the menu button was. */}
+      <div className="border-b-4 border-edge shadow-[0_2px_0_#2f9e2a]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 xl:max-w-7xl">
+          <span className="flex items-center gap-3">
+            <span className="pixel text-[11px] uppercase text-gold"><T>{"Menu"}</T></span>
+            {wallet && <Link href="/store" onClick={onClose} title={tr("Your coins")}><CoinCount coins={wallet.coins} /></Link>}
+          </span>
+          <button ref={closeRef} onClick={onClose} aria-label={tr("Close menu")}
+            className="grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch"><PixelIcon name="close" size={14} /></button>
         </div>
-        <div className="flex-1 overflow-y-auto py-2">
-          {/* One big button per game. Keepy-Uppy's appears once the arcade is open (admins see it to test). */}
-          <div className="mx-4 my-2 grid gap-2">
-            <Link href="/play" onClick={onClose} className="btn-primary flex justify-center !py-3"><T>{"Daily RABONA"}</T></Link>
-            {(arcade?.open || arcade?.admin) && (
-              <Link href="/arcade" onClick={onClose} className="btn-primary flex justify-center !bg-cyan !py-3 !text-edge"><T>{"Keepy-Uppy"}</T></Link>
-            )}
+      </div>
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-5xl px-4 py-5 xl:max-w-7xl">
+          <p className="menu-in pixel mb-3 text-[9px] uppercase text-dim" style={{ "--i": i++ } as React.CSSProperties}><T>{"Our games"}</T></p>
+          <div className={`grid gap-3 ${games.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+            {games.map((g) => {
+              const body = (
+                <>
+                  <span className="game-card-icon"><PixelIcon name={g.icon} size={30} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="pixel block text-[13px] uppercase leading-snug"><T>{g.title}</T></span>
+                    {!g.href && <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>}
+                    <span className="mt-1.5 block text-[15px] leading-snug opacity-85"><T>{g.line}</T></span>
+                  </span>
+                  {g.href ? <span className="pixel text-[14px] rtl:-scale-x-100" aria-hidden>►</span> : <PixelIcon name="lock" size={16} className="shrink-0 opacity-70" />}
+                </>
+              );
+              const style = { "--i": i++ } as React.CSSProperties;
+              return g.href ? (
+                <Link key={g.key} href={g.href} onClick={onClose} style={style}
+                  className={`menu-in game-card game-${g.tone} ${active(g.href) ? "is-here" : ""}`}>{body}</Link>
+              ) : (
+                <div key={g.key} style={style} aria-disabled="true" className={`menu-in game-card game-${g.tone} is-soon`}>{body}</div>
+              );
+            })}
           </div>
-          <ul className="mt-2">{NAV.map(item)}</ul>
-          <ul className="mt-2 border-t-4 border-edge pt-2">{more.map(item)}</ul>
+          <p className="menu-in pixel mb-3 mt-7 text-[9px] uppercase text-dim" style={{ "--i": i++ } as React.CSSProperties}><T>{"More"}</T></p>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {tiles.map((n) => (
+              <li key={n.href} className="menu-in" style={{ "--i": i++ } as React.CSSProperties}>
+                <Link href={n.href} onClick={onClose}
+                  className={`pixel flex h-full items-center gap-3 border-4 border-edge px-3 py-3.5 text-[10px] uppercase leading-snug ${active(n.href) ? "bg-card-2 text-pitch" : "bg-[#120e2e] text-chalk hover:bg-card-2"}`}>
+                  <PixelIcon name={n.icon} size={16} className="shrink-0" /><T>{n.label}</T>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="menu-in mt-7 border-4 border-edge bg-[#120e2e]" style={{ "--i": i++ } as React.CSSProperties}><LanguagePicker /></div>
+          <p className="menu-in mt-4 text-xs text-dim" style={{ "--i": i++ } as React.CSSProperties}>
+            <Link href="/privacy" onClick={onClose} className="underline"><T>{"Privacy"}</T></Link> · <Link href="/terms" onClick={onClose} className="underline"><T>{"Terms"}</T></Link> ·{" "}
+            <Link href="/refunds" onClick={onClose} className="underline"><T>{"Refunds"}</T></Link> · <Link href="/report" onClick={onClose} className="underline"><T>{"Report a question"}</T></Link>
+          </p>
         </div>
-        <LanguagePicker />
-        <p className="border-t-4 border-edge px-4 py-3 text-xs text-dim">
-          <Link href="/privacy" onClick={onClose} className="underline"><T>{"Privacy"}</T></Link> · <Link href="/terms" onClick={onClose} className="underline"><T>{"Terms"}</T></Link> ·{" "}
-          <Link href="/refunds" onClick={onClose} className="underline"><T>{"Refunds"}</T></Link> · <Link href="/report" onClick={onClose} className="underline"><T>{"Report a question"}</T></Link>
-        </p>
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 }
 
@@ -132,7 +170,7 @@ function Drawer({ open, onClose, active }: { open: boolean; onClose: () => void;
 function LanguagePicker() {
   const { lang } = useLang();
   return (
-    <div className="border-t-4 border-edge px-4 py-3">
+    <div className="px-4 py-3">
       <p className="pixel mb-2 text-[9px] uppercase text-dim"><T>Language</T></p>
       <div className="flex flex-wrap gap-1.5">
         {LANGS.map((l) => (
@@ -149,6 +187,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const inGame = path === "/play";
   const [menu, setMenu] = useState(false);
+  const [origin, setOrigin] = useState({ x: 0, y: 0 }); // where the menu grows from: the centre of the menu button
   const closeMenu = useCallback(() => setMenu(false), []);
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   if (path === "/coming-soon" || path === "/updating") return <>{children}</>; // the closed-site pages stand alone
@@ -176,7 +215,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {!inGame && (
             <div className="flex shrink-0 items-center gap-2">
               <span className="flex items-center gap-2 lg:hidden"><SupportButton /><AccountChip /></span>
-              <button onClick={() => setMenu(true)} aria-label={tr("Open menu")} aria-expanded={menu}
+              <button onClick={(e) => {
+                  // Place the circle on the button first and open a frame later, so it grows from here instead of sliding over.
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                  requestAnimationFrame(() => requestAnimationFrame(() => setMenu(true)));
+                }} aria-label={tr("Open menu")} aria-expanded={menu}
                 className="grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch">
                 <PixelIcon name="menu" size={14} />
               </button>
@@ -196,7 +240,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/support" className="underline hover:text-muted"><T>{"Support RABONA"}</T></Link>
         </footer>
       )}
-      {!inGame && <Drawer open={menu} onClose={closeMenu} active={active} />}
+      {!inGame && <Drawer open={menu} onClose={closeMenu} active={active} origin={origin} />}
     </div>
   );
 }
