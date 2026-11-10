@@ -191,7 +191,8 @@ function LanguagePicker() {
 export function Shell({ children }: { children: React.ReactNode }) {
   const tr = useT();
   const path = usePathname();
-  const inGame = path === "/play";
+  // The game screens: no nav, menu or footer, just the logo and an Exit button.
+  const inGame = ["/play", "/unlimited", "/arcade", "/golazo/play"].includes(path);
   const [menu, setMenu] = useState(false);
   const [origin, setOrigin] = useState({ x: 0, y: 0 }); // where the menu grows from: the centre of the menu button
   const closeMenu = useCallback(() => setMenu(false), []);
@@ -232,7 +233,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           )}
-          {inGame && <Link href="/" className="pixel text-[10px] uppercase text-muted hover:text-chalk"><T>{"◄ Exit"}</T></Link>}
+          {inGame && <Link href="/" className="btn-ghost !px-3 !py-2 !text-[10px]"><span aria-hidden className="rtl:-scale-x-100">◄</span><T>{"Exit"}</T></Link>}
         </div>
       </header>
       <main className={`mx-auto w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}</main>

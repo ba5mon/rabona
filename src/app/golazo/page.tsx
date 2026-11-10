@@ -26,8 +26,7 @@ export default function GolazoPage() {
         <p className="pixel text-[10px] uppercase text-cyan"><T>{"New game"}</T></p>
         <h1 className="pixel mt-3 text-xl uppercase leading-relaxed text-gold" style={{ textShadow: "3px 3px 0 #07051a" }}><T>{"Daily GOLAZO"}</T></h1>
         <p className="mt-3 text-muted"><T>{"Five questions, five defenders. Every right answer dribbles you past one; beat them all and shoot. Three runs a day."}</T></p>
-        {/* A full page load: the game is its own page, not part of the app. */}
-        <a href="/golazo/play" className="btn-primary mt-6 !bg-gold !text-edge"><T>{"Kick off ▶"}</T></a>
+        <Link href="/golazo/play" className="btn-primary mt-6 !bg-gold !text-edge"><T>{"Kick off ▶"}</T></Link>
       </div>
     </div>
   );

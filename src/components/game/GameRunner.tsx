@@ -36,7 +36,7 @@ const CONFETTI: Record<RarityId, number> = { common: 0, unusual: 10, rare: 22, v
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Shot clock: 25 pixel blocks that drain, with a ticking sound in the last five seconds. */
-function ShotClock({ deadline, duration }: { deadline: number; duration: number }) {
+export function ShotClock({ deadline, duration }: { deadline: number; duration: number }) {
   const [left, setLeft] = useState(duration);
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
@@ -70,7 +70,7 @@ function ShotClock({ deadline, duration }: { deadline: number; duration: number 
 }
 
 /** Types the question out like a game dialog box. */
-function Typewriter({ text }: { text: string }) {
+export function Typewriter({ text }: { text: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     setN(0);
@@ -91,7 +91,7 @@ function Typewriter({ text }: { text: string }) {
   );
 }
 
-function CountUp({ to, from = 0, ms = 700 }: { to: number; from?: number; ms?: number }) {
+export function CountUp({ to, from = 0, ms = 700 }: { to: number; from?: number; ms?: number }) {
   const [v, setV] = useState(from);
   useEffect(() => {
     const start = performance.now();
@@ -107,7 +107,7 @@ function CountUp({ to, from = 0, ms = 700 }: { to: number; from?: number; ms?: n
   return <>{v}</>;
 }
 
-function MuteButton() {
+export function MuteButton() {
   const tr = useT();
   const [m, setM] = useState(false);
   useEffect(() => setM(isMuted()), []);
