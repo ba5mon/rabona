@@ -1,58 +1,75 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createGolazo, type Callout, type Snapshot } from "@/lib/golazo/engine";
+import { createGolazo, type Callout, type Snapshot, type Verdict } from "@/lib/golazo/engine";
 import { drawIcon, drawStrip, type Outcome } from "@/lib/golazo/scene";
-import {
-  GOAL, MISS, PER_RUN, RUNS, RUNS_A_DAY, SECONDS, SPARE, dayNumber, loadDay, nextDayAt, resetDay, saveDay, todaysRuns,
-  type DayRecord,
-} from "@/lib/golazo/rules";
+import { GOAL, PER_RUN, RUNS_A_DAY, SECONDS, SPARE, type Result } from "@/lib/golazo/rules";
+import type { DayState, GolazoRow, RunSummary, ShownQuestion } from "@/server/golazo";
 import { MuteButton, ShotClock, Typewriter, CountUp } from "@/components/game/GameRunner";
 import { LiveCountdown } from "@/components/Countdown";
 import { PixelIcon } from "@/components/PixelIcon";
+import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
+import { TrophyBadges } from "@/components/TrophyBadge";
+import { VipBadge } from "@/components/VipBadge";
 import { T } from "@/components/T";
 import { useT } from "@/components/I18n";
+import { api, useApi } from "@/lib/api";
 import { unlockAudio } from "@/lib/sfx";
 
-type View = "intro" | "play" | "runover" | "day";
+type View = "loading" | "intro" | "play" | "runover" | "day" | "error";
+type Started = { run: number; stage: number; hearts: number; res: Result[]; points: number[]; secs: number[]; score: number; question: ShownQuestion };
+type Answered = Verdict & { stage: number; hearts: number; score: number; done: boolean; goal: boolean; next: ShownQuestion | null; run: RunSummary | null; runsLeft: number };
 const fmt = (n: number) => n.toLocaleString("en");
+/** "Daily GOLAZO #3"; before launch day (admins testing) "Daily GOLAZO · test". */
+const dayLabel = (n: number) => (n > 0 ? <><T>{"Daily GOLAZO #"}</T>{n}</> : <><T>{"Daily GOLAZO"}</T> · <T>{"test"}</T></>);
 
 /**
- * DAILY GOLAZO, laid out like DAILY RABONA's game screen: the LED scoreboard, the pitch, and the dialog card under
- * it (the question with the shot clock, then what happened, then the run's card). Three runs a day; the day's runs
- * and progress are kept on this device for now (src/lib/golazo/rules.ts). ?reset starts the day again (testing).
+ * DAILY GOLAZO, laid out like DAILY RABONA's game screen: the LED scoreboard, the pitch, the dialog card under it
+ * (the question with the shot clock, then what happened, then the run's card), and the tables below. The server
+ * sends each question, checks each answer and keeps the score (src/server/golazo.ts); a reload carries on where
+ * you were.
  */
 export function GolazoGame() {
   const tr = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof createGolazo> | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const [dayNo, setDayNo] = useState(0);
-  const [day, setDay] = useState<DayRecord>({ runs: [] });
-  const [view, setView] = useState<View>("intro");
+  const [state, setState] = useState<DayState | null>(null);
+  const [view, setView] = useState<View>("loading");
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [question, setQuestion] = useState<ShownQuestion | null>(null);
+  const [runNo, setRunNo] = useState(0);
+  const [summary, setSummary] = useState<RunSummary | null>(null);
+  const pendingSummary = useRef<RunSummary | null>(null);
   const [callout, setCallout] = useState<(Callout & { id: number }) | null>(null);
   const [shake, setShake] = useState(false);
   const [answer, setAnswer] = useState("");
-  const runNo = Math.min(day.runs.length, RUNS_A_DAY - 1);
-  const dayRef = useRef({ dayNo, day });
-  dayRef.current = { dayNo, day };
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [boardKey, setBoardKey] = useState(0);
+  const sending = useRef(false);
 
-  // Today (by the UTC date) and what's already been played on this device.
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const n = dayNumber(Date.now(), Number(q.get("day")) || 0);
-    if (q.has("reset")) resetDay(n);
-    const d = loadDay(n);
-    setDayNo(n); setDay(d);
-    if (d.runs.length >= RUNS_A_DAY) setView("day");
+  const loadState = useCallback(async () => {
+    const s = await api<DayState>("/api/golazo?state=1");
+    setState(s);
+    return s;
   }, []);
 
-  const runOver = useCallback((s: Snapshot) => {
-    const { dayNo: n, day: d } = dayRef.current;
-    const i = d.runs.length;
-    const next: DayRecord = { runs: [...d.runs, { run: todaysRuns(n)[i], score: s.score, res: s.results.slice(0, PER_RUN), goal: s.goal, time: s.time }] };
-    saveDay(n, next); setDay(next); setView("runover");
-  }, []);
+  // Send an answer (empty = out of time) and play out the verdict.
+  const send = useCallback(async (text: string) => {
+    if (sending.current || !question) return;
+    sending.current = true; setBusy(true);
+    engine.current?.checking();
+    try {
+      const r = await api<Answered>("/api/golazo", { method: "POST", json: { action: "answer", text, qid: question.id } });
+      if (r.next) setQuestion(r.next);
+      pendingSummary.current = r.run;
+      engine.current?.resolve(r);
+    } catch (e) {
+      setErr((e as Error).message); setView("error");
+    } finally { sending.current = false; setBusy(false); }
+  }, [question]);
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   useEffect(() => {
     const e = createGolazo(canvas.current!, {
@@ -61,32 +78,48 @@ export function GolazoGame() {
         setCallout({ ...c, id: Date.now() });
         if (c.tone === "bad") { setShake(true); setTimeout(() => setShake(false), 420); }
       },
-      runOver,
+      runOver: () => {
+        setSummary(pendingSummary.current); setView("runover"); setBoardKey((k) => k + 1);
+        loadState().catch(() => {});
+      },
+      timeout: () => { sendRef.current(""); },
     });
     engine.current = e;
+    // Today: what's been played, and a run to carry on with if the page was reloaded mid-run.
+    loadState().then((s) => {
+      if (s.current) {
+        setRunNo(s.current.run); setQuestion(s.current.question); setView("play");
+        e.start({ ...s.current, msLeft: s.current.question.msLeft });
+      } else setView(s.runs.length >= RUNS_A_DAY ? "day" : "intro");
+    }).catch((x) => { setErr((x as Error).message); setView("error"); });
     return () => { e.destroy(); engine.current = null; };
-  }, [runOver]);
+  }, [loadState]);
 
   // A new question: empty box, focused.
   useEffect(() => {
     if (snap?.phase === "ask") { setAnswer(""); input.current?.focus({ preventScroll: true }); }
   }, [snap?.phase, snap?.stage]);
 
-  const kickOff = () => {
-    unlockAudio();
-    const run = RUNS[todaysRuns(dayNo)[runNo]];
-    setView("play"); setCallout(null);
-    engine.current?.start(run);
+  const kickOff = async () => {
+    unlockAudio(); setBusy(true); setCallout(null);
+    try {
+      const r = await api<Started>("/api/golazo", { method: "POST", json: { action: "start" } });
+      setRunNo(r.run); setQuestion(r.question); setView("play");
+      engine.current?.start({ ...r, msLeft: r.question.msLeft });
+    } catch (e) { setErr((e as Error).message); setView("error"); }
+    finally { setBusy(false); }
   };
   const afterRun = () => {
     engine.current?.idle();
-    setView(day.runs.length >= RUNS_A_DAY ? "day" : "intro");
+    setView((state?.runs.length ?? 0) >= RUNS_A_DAY ? "day" : "intro");
   };
 
-  const run = dayNo ? RUNS[todaysRuns(dayNo)[runNo]] : RUNS[0];
   const s = snap;
-  const beaten = s?.results.filter((r) => r !== "out").length ?? 0;
-  const hearts = view === "play" && s ? s.hearts : SPARE;
+  const playing = view === "play" && !!s && s.phase !== "idle";
+  const beaten = playing ? s!.results.filter((r) => r !== "out").length : 0;
+  const hearts = playing ? s!.hearts : SPARE;
+  const nextRun = Math.min(state?.runs.length ?? 0, RUNS_A_DAY - 1);
+  const shownRun = view === "play" || view === "runover" ? runNo : nextRun;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -95,15 +128,15 @@ export function GolazoGame() {
         <div className="flex flex-1 items-center justify-between gap-3 border-4 border-edge bg-[#0b0822] px-3 py-1.5">
           <div>
             <p className="pixel text-[7px] uppercase text-dim"><T>{"Score"}</T></p>
-            <p className="scoreboard text-3xl leading-none text-gold">{String(view === "play" && s ? s.score : 0).padStart(3, "0")}</p>
+            <p className="scoreboard text-3xl leading-none text-gold">{String(playing ? s!.score : 0).padStart(3, "0")}</p>
           </div>
           <div className="text-center">
             <p className="pixel text-[7px] uppercase text-dim"><T>{"Beaten"}</T></p>
-            <p className="scoreboard text-3xl leading-none text-pitch">{view === "play" ? beaten : 0}/{PER_RUN}</p>
+            <p className="scoreboard text-3xl leading-none text-pitch">{beaten}/{PER_RUN}</p>
           </div>
           <div className="text-center">
             <p className="pixel text-[7px] uppercase text-dim"><T>{"Run"}</T></p>
-            <p className="scoreboard text-3xl leading-none text-cyan">{Math.min(runNo + 1, RUNS_A_DAY)}/{RUNS_A_DAY}</p>
+            <p className="scoreboard text-3xl leading-none text-cyan">{shownRun + 1}/{RUNS_A_DAY}</p>
           </div>
           <div className="text-center" aria-label={`${hearts} ${tr("spare heart")}`}>
             <p className="pixel text-[7px] uppercase text-dim"><T>{"Heart"}</T></p>
@@ -132,14 +165,23 @@ export function GolazoGame() {
 
       {/* Dialog box under the pitch */}
       <div className="mt-3">
-        {!dayNo && <div className="card h-40 animate-pulse" />}
+        {view === "loading" && <div className="card h-40 animate-pulse" />}
 
-        {dayNo > 0 && view === "intro" && (
+        {view === "error" && (
+          <div className="card p-6 text-center">
+            <p className="pixel text-sm uppercase text-danger"><T>{"VAR check failed"}</T></p>
+            <p className="mt-3 text-muted">{err}</p>
+            <button className="btn-primary mt-5" onClick={() => window.location.reload()}><T>{"Try again"}</T></button>
+          </div>
+        )}
+
+        {view === "intro" && state && (
           <div className="card p-5 text-center sm:p-6 anim-rise">
-            <p className="pixel text-[9px] uppercase text-cyan"><T>{"Daily GOLAZO #"}</T>{dayNo}</p>
+            <p className="pixel text-[9px] uppercase text-cyan">{dayLabel(state.dayNo)}</p>
             <h1 className="pixel mt-3 text-lg uppercase leading-relaxed sm:text-xl">
-              <T>{"Run"}</T> {runNo + 1} <T>{"of"}</T> {RUNS_A_DAY}
+              <T>{"Run"}</T> {nextRun + 1} <T>{"of"}</T> {RUNS_A_DAY}
             </h1>
+            {state.runs.length > 0 && <p className="mt-2 text-muted"><T>{"Today so far:"}</T> <span className="scoreboard text-gold">{fmt(state.total)}</span></p>}
             <div className="mx-auto mt-4 grid max-w-md grid-cols-3 gap-2">
               {[[String(PER_RUN), "Defenders"], [`${SECONDS}s`, "Each"], [String(SPARE), "Spare heart"]].map(([n, l]) => (
                 <div key={l} className="border-4 border-edge bg-[#0b0822] py-2">
@@ -152,37 +194,37 @@ export function GolazoGame() {
               <T>{"Every right answer dribbles you past a defender: 100 points, plus up to 100 for speed. A wrong answer costs 50 and your spare heart, but you keep the ball; a second one and you're tackled. Beat all five and shoot:"}</T>{" "}
               <span className="text-gold">+{GOAL}</span>.
             </p>
-            <button className="btn-primary mt-5" onClick={kickOff} autoFocus>
+            <button className="btn-primary mt-5" onClick={kickOff} disabled={busy} autoFocus>
               <span className="blink">▶</span> <T>{"Kick off"}</T>
             </button>
           </div>
         )}
 
-        {view === "play" && s?.phase === "ask" && (
-          <form key={s.stage} className="card p-4 sm:p-5"
-            onSubmit={(e) => { e.preventDefault(); if (answer.trim()) engine.current?.answer(answer); }}>
-            <ShotClock deadline={s.deadline} duration={SECONDS * 1000} />
+        {view === "play" && s && (s.phase === "ask" || s.phase === "checking") && question && (
+          <form key={question.id} className="card p-4 sm:p-5"
+            onSubmit={(e) => { e.preventDefault(); if (answer.trim() && s.phase === "ask") send(answer); }}>
+            <ShotClock deadline={s.phase === "ask" ? s.deadline : Date.now() + 1} duration={SECONDS * 1000} />
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="chip !text-pitch"><T>{"Defender"}</T> {s.stage + 1}/{PER_RUN} · <T>{run[s.stage].topic}</T></span>
+              <span className="chip !text-pitch"><T>{"Defender"}</T> {question.stage + 1}/{PER_RUN} · <T>{question.topic}</T></span>
               <span className="chip"><T>{"Run"}</T> {runNo + 1}/{RUNS_A_DAY}</span>
             </div>
-            {/* dir="auto": the sample questions are English, so they read left to right inside the Arabic page too. */}
-            <h1 dir="auto" className="display mt-3 text-2xl font-bold leading-snug sm:text-3xl"><Typewriter text={run[s.stage].q} /></h1>
+            {/* dir="auto": the questions are in English for now, so they read left to right inside the Arabic page too. */}
+            <h1 dir="auto" className="display mt-3 text-2xl font-bold leading-snug sm:text-3xl"><Typewriter text={question.q} /></h1>
             <label htmlFor="golazo-answer" className="sr-only"><T>{"Your answer"}</T></label>
             <div className="mt-4 flex gap-2">
               <div className="relative flex-1">
                 <span className="pixel pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-pitch"><T>{">"}</T></span>
-                <input id="golazo-answer" ref={input} className="input-pitch !pl-8" value={answer} maxLength={80}
+                <input id="golazo-answer" ref={input} className="input-pitch !pl-8" value={answer} maxLength={80} disabled={s.phase !== "ask"}
                   onChange={(e) => setAnswer(e.target.value)} placeholder={tr("your answer")} autoComplete="off"
                   autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go" />
               </div>
-              <button type="submit" className="btn-primary shrink-0" disabled={!answer.trim()}><T>{"Dribble"}</T></button>
+              <button type="submit" className="btn-primary shrink-0" disabled={!answer.trim() || s.phase !== "ask" || busy}><T>{"Dribble"}</T></button>
             </div>
             <p className="mt-2 text-sm text-dim"><T>{"Accents, nicknames and small typos count. One answer per defender."}</T></p>
           </form>
         )}
 
-        {view === "play" && s && s.phase !== "ask" && s.phase !== "idle" && s.last && (
+        {view === "play" && s && !["ask", "checking", "idle"].includes(s.phase) && s.last && (
           <div className="card p-5 text-center anim-rise" aria-live="polite">
             {s.phase === "shoot" || s.phase === "scored" || (s.phase === "over" && s.goal) ? (
               <>
@@ -203,19 +245,18 @@ export function GolazoGame() {
                 <p className="mt-2 text-muted">
                   <T>{s.last.timedOut ? "Time's up." : "Not quite."}</T> <T>{"It was"}</T> <span className="text-chalk">{s.last.answer}</span>.
                 </p>
-                <p className="scoreboard mt-2 text-5xl leading-none text-danger">−{MISS}</p>
+                <p className="scoreboard mt-2 text-5xl leading-none text-danger">−{Math.abs(s.last.points)}</p>
               </>
             )}
           </div>
         )}
 
-        {view === "runover" && day.runs.length > 0 && (
-          <RunCard record={day.runs[day.runs.length - 1]} snap={s} questions={RUNS[day.runs[day.runs.length - 1].run]}
-            runIndex={day.runs.length - 1} onNext={afterRun} />
-        )}
+        {view === "runover" && summary && <RunCard run={summary} runIndex={runNo} onNext={afterRun} />}
 
-        {view === "day" && dayNo > 0 && <DayCard dayNo={dayNo} day={day} />}
+        {view === "day" && state && <DayCard state={state} />}
       </div>
+
+      <GolazoBoard refresh={boardKey} />
     </div>
   );
 }
@@ -232,39 +273,37 @@ function IconCanvas({ r }: { r: Outcome | "goal" }) {
 }
 
 /** The end of a run: the score, the run drawn as a strip of pitch, and each question with what you answered. */
-function RunCard({ record, snap, questions, runIndex, onNext }: {
-  record: DayRecord["runs"][number]; snap: Snapshot | null; questions: (typeof RUNS)[number]; runIndex: number; onNext: () => void;
-}) {
-  const tackledAt = record.res.indexOf("out");
+function RunCard({ run, runIndex, onNext }: { run: RunSummary; runIndex: number; onNext: () => void }) {
+  const tackledAt = run.res.indexOf("out");
   return (
     <div className="card p-5 sm:p-6 anim-rise">
-      <h2 className={`pixel text-center text-base uppercase leading-relaxed ${record.goal ? "text-gold" : "text-danger"}`} style={{ textShadow: "3px 3px 0 #07051a" }}>
-        {record.goal ? <><T>{"GOLAZO!"}</T> <T>{"Run"}</T> {runIndex + 1} <T>{"done"}</T></> : <><T>{"Tackled at defender"}</T> {tackledAt + 1}</>}
+      <h2 className={`pixel text-center text-base uppercase leading-relaxed ${run.goal ? "text-gold" : "text-danger"}`} style={{ textShadow: "3px 3px 0 #07051a" }}>
+        {run.goal ? <><T>{"GOLAZO!"}</T> <T>{"Run"}</T> {runIndex + 1} <T>{"done"}</T></> : <><T>{"Tackled at defender"}</T> {tackledAt + 1}</>}
       </h2>
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        {[[fmt(record.score), "Run score", "text-gold"], [`${record.res.filter((r) => r !== "out").length}/${PER_RUN}`, "Beaten", "text-pitch"], [`${record.time.toFixed(1)}s`, "Time", "text-cyan"]].map(([n, l, c]) => (
+        {[[fmt(run.score), "Run score", "text-gold"], [`${run.res.filter((r) => r !== "out").length}/${PER_RUN}`, "Beaten", "text-pitch"], [`${run.time.toFixed(1)}s`, "Time", "text-cyan"]].map(([n, l, c]) => (
           <div key={l} className="border-4 border-edge bg-[#0b0822] py-2">
             <p className={`scoreboard text-3xl leading-none ${c}`}>{n}</p>
             <p className="pixel text-[7px] uppercase text-dim"><T>{l}</T></p>
           </div>
         ))}
       </div>
-      <div className="mt-4"><StripCanvas res={record.res} goal={record.goal} /></div>
+      <div className="mt-4"><StripCanvas res={run.res} goal={run.goal} /></div>
       <ul className="mt-4 grid gap-3">
-        {questions.map((q, i) => {
-          const r = record.res[i] ?? null, typed = snap?.typed[i];
+        {run.questions.map((q, i) => {
+          const r = run.res[i] ?? null;
           return (
             <li key={i} className="grid grid-cols-[30px_1fr] items-start gap-2">
               <IconCanvas r={r} />
               <p dir="auto" className="text-[15px] leading-snug text-muted">
-                {q.q} <span className="text-chalk">{r ? q.a : "?"}</span>
-                {r && r !== "beat" && <span className="text-dim"> ({typed ? <><T>{"you:"}</T> {typed}</> : <T>{"time ran out"}</T>})</span>}
-                {r && snap && <span className="pixel ms-2 whitespace-nowrap text-[8px] text-gold">{snap.points[i] > 0 ? "+" : ""}{snap.points[i]} · {snap.times[i]?.toFixed(1)}s</span>}
+                {q.q} <span className="text-chalk">{q.a ?? "?"}</span>
+                {r && r !== "beat" && <span className="text-dim"> ({q.typed ? <><T>{"you:"}</T> {q.typed}</> : <T>{"time ran out"}</T>})</span>}
+                {r && q.points !== null && <span className="pixel ms-2 whitespace-nowrap text-[8px] text-gold">{q.points > 0 ? "+" : ""}{q.points} · {q.secs?.toFixed(1)}s</span>}
               </p>
             </li>
           );
         })}
-        {record.goal && (
+        {run.goal && (
           <li className="grid grid-cols-[30px_1fr] items-center gap-2">
             <IconCanvas r="goal" /><p className="text-[15px] text-muted"><T>{"Goal"}</T> <span className="pixel ms-2 text-[8px] text-gold">+{GOAL}</span></p>
           </li>
@@ -280,20 +319,18 @@ function RunCard({ record, snap, questions, runIndex, onNext }: {
 }
 
 /** Full time: the day's three runs, the total, a result to share, and when the next GOLAZO opens. */
-function DayCard({ dayNo, day }: { dayNo: number; day: DayRecord }) {
-  const total = day.runs.reduce((s, r) => s + r.score, 0);
-  const share = `DAILY GOLAZO #${dayNo}\nTODAY ${fmt(total)}\n` + day.runs.map((r, i) => `RUN ${i + 1}  ${r.goal ? "GOAL   " : "TACKLED"}  ${fmt(r.score)}`).join("\n") + "\nplayrabona.app";
+function DayCard({ state }: { state: DayState }) {
+  const share = `DAILY GOLAZO ${state.dayNo > 0 ? `#${state.dayNo}` : "TEST"}\nTODAY ${fmt(state.total)}\n` + state.runs.map((r, i) => `RUN ${i + 1}  ${r.goal ? "GOAL   " : "TACKLED"}  ${fmt(r.score)}`).join("\n") + "\nplayrabona.app";
   const [copied, setCopied] = useState(false);
-  const [left] = useState(() => Math.max(0, nextDayAt(dayNo) - Date.now()));
   return (
     <div className="card p-5 sm:p-6 anim-rise">
       <h2 className="pixel text-center text-base uppercase text-gold" style={{ textShadow: "3px 3px 0 #07051a" }}><T>{"Full time"}</T></h2>
       <div className="mt-4 border-4 border-edge bg-[#0b0822] p-3 text-center">
-        <p className="pixel text-[8px] uppercase text-cyan"><T>{"Daily GOLAZO #"}</T>{dayNo} · <T>{"Today's score"}</T></p>
-        <p className="scoreboard mt-2 text-6xl leading-none text-gold"><CountUp to={total} /></p>
+        <p className="pixel text-[8px] uppercase text-cyan">{dayLabel(state.dayNo)} · <T>{"Today's score"}</T></p>
+        <p className="scoreboard mt-2 text-6xl leading-none text-gold"><CountUp to={state.total} /></p>
       </div>
       <div className="mt-4 grid gap-3">
-        {day.runs.map((r, i) => (
+        {state.runs.map((r, i) => (
           <div key={i}>
             <div className="mb-1.5 flex items-center gap-2">
               <span className="pixel text-[8px] uppercase text-muted"><T>{"Run"}</T> {i + 1}</span>
@@ -310,7 +347,46 @@ function DayCard({ dayNo, day }: { dayNo: number; day: DayRecord }) {
           <T>{copied ? "Copied" : "Copy result"}</T>
         </button>
       </div>
-      <p className="pixel mt-4 text-center text-[9px] uppercase text-muted"><T>{"Next GOLAZO in"}</T> <LiveCountdown ms={left} className="text-cyan" /></p>
+      <p className="pixel mt-4 text-center text-[9px] uppercase text-muted"><T>{"Next GOLAZO in"}</T> <LiveCountdown ms={state.nextDayIn} className="text-cyan" /></p>
     </div>
+  );
+}
+
+/** The tables: Today (the day's total of up to three runs) and All-time (each player's best day). */
+function GolazoBoard({ refresh }: { refresh: number }) {
+  const [period, setPeriod] = useState<"daily" | "alltime">("daily");
+  const board = useApi<{ rows: GolazoRow[]; you: GolazoRow | null; players: number }>(`/api/golazo?board=${period}`);
+  const reload = board.reload;
+  useEffect(() => { if (refresh) reload(); }, [refresh, reload]);
+  return (
+    <section className="mt-8 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="pixel text-sm uppercase leading-relaxed text-gold"><T>{"Daily GOLAZO high scores"}</T></h2>
+        <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
+          {(["daily", "alltime"] as const).map((p) => (
+            <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}
+              className={`pixel px-3 py-2 text-[9px] uppercase ${period === p ? "bg-gold text-edge" : "text-muted hover:text-chalk"}`}>
+              {p === "daily" ? <T>{"Today"}</T> : <T>{"All-time"}</T>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card overflow-hidden">
+        {board.loading && !board.data && <div className="h-40 animate-pulse" />}
+        {board.data && !board.data.rows.length && <p className="p-6 text-center text-muted"><T>{"No scores yet. Be the first!"}</T></p>}
+        {board.data?.rows.map((r) => (
+          <div key={r.playerId} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 ${r.isYou ? "bg-gold/10" : ""}`}>
+            <span className={`pixel text-[10px] ${r.rank <= 3 ? "text-gold" : "text-dim"}`}>#{r.rank}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <PlayerAvatar avatar={r.avatar} look={r.look} size={26} />
+              <PlayerName name={r.name} look={r.look} className="font-semibold" /><TrophyBadges holds={r.holds} />{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-gold"><T>{"(you)"}</T></span>}
+            </span>
+            <span className="scoreboard whitespace-nowrap text-right text-gold">{fmt(r.score)}<span className="block text-[.65rem] text-dim">{r.goals} <T>{r.goals === 1 ? "goal" : "goals"}</T></span></span>
+          </div>
+        ))}
+      </div>
+      {board.data?.you && board.data.you.rank > 100 && <p className="text-sm text-muted"><T>{"You: #"}</T>{board.data.you.rank} <T>{"with"}</T> {fmt(board.data.you.score)}.</p>}
+      <p className="text-xs text-dim"><T>{"Everyone gets the same 15 questions each day. Answers are checked and timed on our server. Today's table adds up your three runs; All-time shows each player's best day."}</T></p>
+    </section>
   );
 }

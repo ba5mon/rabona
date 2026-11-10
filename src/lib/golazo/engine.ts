@@ -1,16 +1,19 @@
 /**
- * DAILY GOLAZO's run: the clock, the scoring and the moves on the pitch. React (GolazoGame.tsx) shows the
- * questions and cards from the snapshots this sends; the pitch itself is drawn here every frame (scene.ts).
+ * DAILY GOLAZO's run on the pitch: the clock and the moves. The server checks answers and keeps the score
+ * (src/server/golazo.ts); this plays out what it says. React (GolazoGame.tsx) shows the questions and cards from
+ * the snapshots this sends; the pitch itself is drawn here every frame (scene.ts).
  * - Right answer: the defender slides in, you knock the ball past him and hop over his leg.
  * - Wrong answer with the spare heart: his slide catches the ball, it pops up, you stagger and carry on (−50).
  * - Wrong answer without it: he takes you down and the run is over.
  * - All five beaten: you shoot, the keeper dives the wrong way, GOLAZO (+250).
  */
-import { BEAT, GOAL, MISS, SECONDS, SPARE, isRight, speedBonus, type Result, type Run } from "./rules";
+import { GOAL, SECONDS, SPARE, type Result } from "./rules";
 import { DEF, GOAL_Z, SHOT, START, clamp01, createScene, spot, type Body, type Defender, type SceneState } from "./scene";
 import { sfx } from "@/lib/sfx";
 
-export type Phase = "idle" | "ask" | "beat" | "stumble" | "tackle" | "tackled" | "shoot" | "scored" | "over";
+export type Phase = "idle" | "ask" | "checking" | "beat" | "stumble" | "tackle" | "tackled" | "shoot" | "scored" | "over";
+/** The server's verdict on an answer. */
+export interface Verdict { ok: boolean; outcome: Result; answer: string; points: number; secs: number; timedOut: boolean }
 export interface Snapshot {
   phase: Phase; stage: number; deadline: number;
   results: Result[]; points: number[]; times: number[]; typed: string[];
@@ -33,10 +36,11 @@ function slideState(d: Body, side: number, u: number, reach: number, fwd = 0) {
 
 export function createGolazo(canvas: HTMLCanvasElement, on: {
   change: (s: Snapshot) => void; callout: (c: Callout) => void; runOver: (s: Snapshot) => void;
+  /** The clock ran out on the current question: tell the server (an empty answer). */
+  timeout: () => void;
 }) {
   const scene = createScene(canvas);
   const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let run: Run = [];
   let phase: Phase = "idle", stage = 0, deadline = 0, hearts = SPARE, goalBonus = 0;
   let results: Result[] = [], points: number[] = [], times: number[] = [], typed: string[] = [];
   let passed: Defender[] = [], downPose: { player: SceneState["player"]; def: Defender; ball: Body; i: number } | null = null;
@@ -53,38 +57,42 @@ export function createGolazo(canvas: HTMLCanvasElement, on: {
   });
   const emit = () => on.change(snap());
 
-  function ask() {
-    phase = "ask"; anim = null; deadline = Date.now() + SECONDS * 1000;
+  function ask(msLeft = SECONDS * 1000) {
+    phase = "ask"; anim = null; deadline = Date.now() + msLeft;
     emit();
   }
-  function start(r: Run) {
-    run = r; stage = 0; results = []; typed = []; points = []; times = []; goalBonus = 0; hearts = SPARE; passed = []; downPose = null;
-    player = { ...START }; last = null; scene.snapCamera();
-    ask();
+  /** Start a run, or carry on with one already under way (the page was reloaded): the defenders already passed lie on the grass. */
+  function start(r: { stage: number; hearts: number; res: Result[]; points: number[]; secs: number[]; msLeft: number }) {
+    stage = r.stage; results = [...r.res]; points = [...r.points]; times = [...r.secs]; typed = []; goalBonus = 0; hearts = r.hearts; downPose = null;
+    passed = DEF.map((d, i) => { const from = i === 0 ? START : spot(i); return slideState(d, d.x > from.x ? -1 : 1, 1, 2.0).def; });
+    player = { ...(stage === 0 ? START : spot(stage)) }; last = null; scene.snapCamera();
+    ask(r.msLeft);
   }
-  function answer(text: string, timedOut = false) {
-    if (phase !== "ask") return;
-    const item = run[stage], ok = !timedOut && isRight(item, text);
-    const secs = Math.min(SECONDS, Math.max(0, SECONDS - (deadline - Date.now()) / 1000));
-    times[stage] = secs; typed[stage] = timedOut ? "" : text.trim();
+  /** The answer is on its way to the server: the clock stops while it's checked. */
+  function checking() { if (phase === "ask") { phase = "checking"; emit(); } }
+  /** Play out the server's verdict on the current question. */
+  function resolve(v: Verdict) {
+    if (phase !== "ask" && phase !== "checking") return;
+    const ok = v.ok, secs = v.secs;
+    times[stage] = secs;
     const t0 = performance.now(), from = { ...player };
-    if (ok) {
-      points[stage] = BEAT + speedBonus(secs); results[stage] = "beat";
+    if (v.outcome === "beat") {
+      points[stage] = v.points; results[stage] = "beat";
       sfx.kick(0.4); later(() => sfx.kick(0.15), reduce ? 0 : 300);
       on.callout({ text: `+${points[stage]}`, tone: "good" });
       phase = "beat"; anim = { t0, dur: reduce ? 300 : 1500, from };
-    } else if (hearts > 0) {
-      hearts--; points[stage] = -MISS; results[stage] = "miss";
+    } else if (v.outcome === "miss") {
+      hearts = Math.max(0, hearts - 1); points[stage] = v.points; results[stage] = "miss";
       sfx.kick(0.2); later(() => sfx.groan(), reduce ? 0 : 450);
-      on.callout({ text: `−${MISS}`, tone: "bad" });
+      on.callout({ text: `−${Math.abs(v.points)}`, tone: "bad" });
       phase = "stumble"; anim = { t0, dur: reduce ? 300 : 1700, from };
     } else {
-      points[stage] = -MISS; results[stage] = "out";
+      points[stage] = v.points; results[stage] = "out";
       sfx.kick(0.3); later(() => { sfx.whistle(1); sfx.groan(); }, reduce ? 0 : 350);
       on.callout({ text: "Tackled!", tone: "bad" });
       phase = "tackle"; anim = { t0, dur: reduce ? 300 : 1400, from };
     }
-    last = { ok, answer: item.a, points: points[stage], secs, timedOut };
+    last = { ok, answer: v.answer, points: v.points, secs, timedOut: v.timedOut };
     emit();
   }
   function next(now: number) {
@@ -98,14 +106,14 @@ export function createGolazo(canvas: HTMLCanvasElement, on: {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - (prev || now)) / 1000); prev = now;
-    if (phase === "ask" && Date.now() >= deadline) answer("", true);
+    if (phase === "ask" && Date.now() >= deadline) { phase = "checking"; emit(); on.timeout(); }
     const t = now / 1000;
     const st: SceneState = {
       t, dt, player: { x: player.x, z: player.z }, ball: null, ballSpin: 0, cam: "follow", ripple: 0, marker: false, confetti: false, roar: false, dust: [],
       defs: DEF.map((d, i) => (i < stage && passed[i] ? passed[i] : { x: d.x, z: d.z, ready: i === stage })),
       keeper: { x: Math.sin(t * 1.3) * 1.2, ready: true },
     };
-    if (phase === "ask" || phase === "idle") {
+    if (phase === "ask" || phase === "idle" || phase === "checking") {
       const s = stage === 0 ? START : spot(stage);
       player = { x: s.x, z: s.z };
       st.player = { x: s.x, z: s.z, run: 0.22 };
@@ -183,7 +191,7 @@ export function createGolazo(canvas: HTMLCanvasElement, on: {
   raf = requestAnimationFrame(frame);
 
   return {
-    start, answer,
+    start, checking, resolve,
     /** Back to the halfway line with nobody beaten (the screen before a run, or after the day). */
     idle() { phase = "idle"; stage = 0; passed = []; downPose = null; player = { ...START }; scene.snapCamera(); emit(); },
     destroy() { alive = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); scene.destroy(); },

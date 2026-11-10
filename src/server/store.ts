@@ -208,11 +208,21 @@ export interface AwardRec { kind: AwardKind; key: string; playerId: string; name
 /** A player's Keepy-Uppy results for one day (arcade mode). */
 export interface ArcadeRec { best: number; touches: number; at: number; runs: number; flagged?: number }
 
+/** One DAILY GOLAZO run: five questions (ids), what happened at each, and where it stands (src/server/golazo.ts). */
+export interface GolazoRunRec {
+  qids: string[]; stage: number; hearts: number; askedAt: number | null;
+  res: ("beat" | "miss" | "out")[]; points: number[]; secs: number[]; typed: string[];
+  goal: boolean; score: number; done: boolean; startedAt: number;
+}
+/** A player's DAILY GOLAZO day: up to three runs. `test`: played while the game was locked (admins testing). */
+export interface GolazoRec { runs: GolazoRunRec[]; total: number; at: number; test?: boolean }
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
   plays: Record<string, Record<string, PlayRec>>; // date -> playerId -> play
   arcade: Record<string, Record<string, ArcadeRec>>; // date -> playerId -> Keepy-Uppy best (one row per day, like plays)
+  golazo: Record<string, Record<string, GolazoRec>>; // date -> playerId -> DAILY GOLAZO runs (one row per day, like plays)
   accounts: Record<string, string>; // "provider:providerAccountId" -> playerId
   challenges: Record<string, ChallengeRec>; // UTC date -> the seven questions every player gets
   unlimitedAnswers: Record<string, Record<string, number>>; // questionId -> answer key -> count
@@ -320,8 +330,8 @@ const asObj = <T,>(v: unknown): T => (typeof v === "string" ? JSON.parse(v) : v)
 export function touchPlayDays(days: Iterable<string>) { for (const d of days) touchedDays.add(d); }
 
 /** Row keys. Dates are YYYY-MM-DD (no colon), so the first colon after the prefix ends the date. */
-const PLAYER = "p:", PLAY = "play:", ARC = "arc:", SECTION = "k:";
-const SPLIT = new Set(["players", "plays", "arcade"]); // kept as one row per item, not as a section row
+const PLAYER = "p:", PLAY = "play:", ARC = "arc:", GLZ = "glz:", SECTION = "k:";
+const SPLIT = new Set(["players", "plays", "arcade", "golazo"]); // kept as one row per item, not as a section row
 const dayKey = (prefix: string, key: string) => {
   const i = key.indexOf(":", prefix.length);
   return { day: key.slice(prefix.length, i), id: key.slice(i + 1) };
@@ -330,12 +340,13 @@ const dayKey = (prefix: string, key: string) => {
 async function loadRows(): Promise<DB | null> {
   const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_rows`;
   if (!rows.length) return null;
-  const db = { ...emptyDb(), players: {}, plays: {}, arcade: {} } as unknown as Record<string, unknown> & DB;
+  const db = { ...emptyDb(), players: {}, plays: {}, arcade: {}, golazo: {} } as unknown as Record<string, unknown> & DB;
   for (const r of rows) {
     const data = asObj<unknown>(r.data);
     if (r.key.startsWith(PLAYER)) db.players[r.key.slice(PLAYER.length)] = data as PlayerRec;
     else if (r.key.startsWith(PLAY)) { const { day, id } = dayKey(PLAY, r.key); (db.plays[day] ??= {})[id] = data as PlayRec; }
     else if (r.key.startsWith(ARC)) { const { day, id } = dayKey(ARC, r.key); (db.arcade[day] ??= {})[id] = data as ArcadeRec; }
+    else if (r.key.startsWith(GLZ)) { const { day, id } = dayKey(GLZ, r.key); (db.golazo[day] ??= {})[id] = data as GolazoRec; }
     else if (r.key.startsWith(SECTION)) (db as Record<string, unknown>)[r.key.slice(SECTION.length)] = data;
     else continue;
     savedRows.set(r.key, sha(JSON.stringify(data)));
@@ -377,7 +388,7 @@ async function saveRowsNow(db: DB) {
   const replace = SV.replaceAll; // converting again: every row is rewritten and rows not in `db` are removed
   if (replace) savedRows.clear();
   const touched = [...touchedDays];
-  const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {})])] : [...new Set([today, yesterday, ...touched])];
+  const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {}), ...Object.keys(db.golazo ?? {})])] : [...new Set([today, yesterday, ...touched])];
 
   const changed: { key: string; json: string; hash: string }[] = [];
   const present = new Set<string>();
@@ -397,9 +408,10 @@ async function saveRowsNow(db: DB) {
   for (const [id, p] of Object.entries(db.players ?? {})) await consider(PLAYER + id, p);
   const dayPrefixes: string[] = [];
   for (const d of days) {
-    dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`);
+    dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`, `${GLZ}${d}:`);
     for (const [id, p] of Object.entries(db.plays?.[d] ?? {})) await consider(`${PLAY}${d}:${id}`, p);
     for (const [id, a] of Object.entries(db.arcade?.[d] ?? {})) await consider(`${ARC}${d}:${id}`, a);
+    for (const [id, z] of Object.entries(db.golazo?.[d] ?? {})) await consider(`${GLZ}${d}:${id}`, z);
   }
   // Rows saved earlier that are gone now, within the parts checked above (past days that weren't checked are kept).
   const gone: string[] = [];
@@ -462,7 +474,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {},
   awards: { week: {}, month: {}, year: {} }, payouts: {},
 });
 
@@ -542,6 +554,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.unlimitedMisses ??= {};
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};
+  g.__rabonaDb.golazo ??= {};
   g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };
   g.__rabonaDb.payouts ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };

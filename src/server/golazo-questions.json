@@ -1,0 +1,7355 @@
+[
+{
+"id": "wc-1",
+"topic": "WORLD CUP",
+"q": "Which country won the first FIFA World Cup in 1930?",
+"a": "Uruguay",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-2",
+"topic": "WORLD CUP",
+"q": "Which country hosted the 1930 World Cup?",
+"a": "Uruguay",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-3",
+"topic": "WORLD CUP",
+"q": "Who won the 1934 World Cup?",
+"a": "Italy",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-4",
+"topic": "WORLD CUP",
+"q": "Where was the 1934 World Cup held?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-5",
+"topic": "WORLD CUP",
+"q": "Who won the 1938 World Cup?",
+"a": "Italy",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-6",
+"topic": "WORLD CUP",
+"q": "Where was the 1938 World Cup held?",
+"a": "France",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-8",
+"topic": "WORLD CUP",
+"q": "Who won the 1950 World Cup?",
+"a": "Uruguay",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-9",
+"topic": "WORLD CUP",
+"q": "Where was the 1950 World Cup held?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-10",
+"topic": "WORLD CUP",
+"q": "What is the shock result where Uruguay beat host Brazil in the deciding match of the 1950 World Cup known as?",
+"a": "The Maracanazo",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-11",
+"topic": "WORLD CUP",
+"q": "Who won the 1954 World Cup?",
+"a": "West Germany",
+"alt": [
+"germany"
+],
+"person": true
+},
+{
+"id": "wc-12",
+"topic": "WORLD CUP",
+"q": "Where was the 1954 World Cup held?",
+"a": "Switzerland",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-13",
+"topic": "WORLD CUP",
+"q": "What is West Germany's upset win over Hungary in the 1954 final known as?",
+"a": "The Miracle of Bern",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-14",
+"topic": "WORLD CUP",
+"q": "Who won the 1958 World Cup?",
+"a": "Brazil",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-15",
+"topic": "WORLD CUP",
+"q": "Where was the 1958 World Cup held?",
+"a": "Sweden",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-16",
+"topic": "WORLD CUP",
+"q": "Which 17-year-old became a World Cup winner with Brazil in 1958?",
+"a": "Pelé",
+"alt": [
+"pele"
+],
+"person": false
+},
+{
+"id": "wc-17",
+"topic": "WORLD CUP",
+"q": "Who won the 1962 World Cup?",
+"a": "Brazil",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-18",
+"topic": "WORLD CUP",
+"q": "Where was the 1962 World Cup held?",
+"a": "Chile",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-19",
+"topic": "WORLD CUP",
+"q": "Who won the 1966 World Cup?",
+"a": "England",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-20",
+"topic": "WORLD CUP",
+"q": "Where was the 1966 World Cup held?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-21",
+"topic": "WORLD CUP",
+"q": "Who scored a hat-trick in the 1966 World Cup final?",
+"a": "Geoff Hurst",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-22",
+"topic": "WORLD CUP",
+"q": "Who won the 1970 World Cup?",
+"a": "Brazil",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-23",
+"topic": "WORLD CUP",
+"q": "Where was the 1970 World Cup held?",
+"a": "Mexico",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-24",
+"topic": "WORLD CUP",
+"q": "Which World Cup was the first to be broadcast in color worldwide?",
+"a": "1970",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-26",
+"topic": "WORLD CUP",
+"q": "Who won the 1974 World Cup?",
+"a": "West Germany",
+"alt": [
+"germany"
+],
+"person": true
+},
+{
+"id": "wc-27",
+"topic": "WORLD CUP",
+"q": "Where was the 1974 World Cup held?",
+"a": "West Germany",
+"alt": [
+"germany"
+],
+"person": false
+},
+{
+"id": "wc-28",
+"topic": "WORLD CUP",
+"q": "Who captained West Germany to the 1974 World Cup title?",
+"a": "Franz Beckenbauer",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-29",
+"topic": "WORLD CUP",
+"q": "Who won the 1978 World Cup?",
+"a": "Argentina",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-30",
+"topic": "WORLD CUP",
+"q": "Where was the 1978 World Cup held?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-31",
+"topic": "WORLD CUP",
+"q": "Who won the 1982 World Cup?",
+"a": "Italy",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-32",
+"topic": "WORLD CUP",
+"q": "Where was the 1982 World Cup held?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-33",
+"topic": "WORLD CUP",
+"q": "How many teams competed in the 1982 World Cup, the first at this expanded size?",
+"a": "24",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-34",
+"topic": "WORLD CUP",
+"q": "Who won the 1986 World Cup?",
+"a": "Argentina",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-35",
+"topic": "WORLD CUP",
+"q": "Where was the 1986 World Cup held?",
+"a": "Mexico",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-36",
+"topic": "WORLD CUP",
+"q": "Who scored the infamous \"Hand of God\" goal at the 1986 World Cup?",
+"a": "Diego Maradona",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-37",
+"topic": "WORLD CUP",
+"q": "Who won the 1990 World Cup?",
+"a": "West Germany",
+"alt": [
+"germany"
+],
+"person": true
+},
+{
+"id": "wc-38",
+"topic": "WORLD CUP",
+"q": "Where was the 1990 World Cup held?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-39",
+"topic": "WORLD CUP",
+"q": "Who won the 1994 World Cup?",
+"a": "Brazil",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-40",
+"topic": "WORLD CUP",
+"q": "Where was the 1994 World Cup held?",
+"a": "United States",
+"alt": [
+"usa",
+"us",
+"america",
+"united states of america"
+],
+"person": false
+},
+{
+"id": "wc-41",
+"topic": "WORLD CUP",
+"q": "Who missed the decisive penalty for Italy in the 1994 World Cup final shootout?",
+"a": "Roberto Baggio",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-42",
+"topic": "WORLD CUP",
+"q": "Who won the 1998 World Cup?",
+"a": "France",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-43",
+"topic": "WORLD CUP",
+"q": "Where was the 1998 World Cup held?",
+"a": "France",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-44",
+"topic": "WORLD CUP",
+"q": "Which World Cup was the first to feature 32 teams?",
+"a": "1998",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-45",
+"topic": "WORLD CUP",
+"q": "Who won the 2002 World Cup?",
+"a": "Brazil",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-47",
+"topic": "WORLD CUP",
+"q": "Who won the 2006 World Cup?",
+"a": "Italy",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-48",
+"topic": "WORLD CUP",
+"q": "Where was the 2006 World Cup held?",
+"a": "Germany",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-49",
+"topic": "WORLD CUP",
+"q": "Who was sent off for headbutting Marco Materazzi in the 2006 World Cup final?",
+"a": "Zinedine Zidane",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-50",
+"topic": "WORLD CUP",
+"q": "Who won the 2010 World Cup?",
+"a": "Spain",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-51",
+"topic": "WORLD CUP",
+"q": "Where was the 2010 World Cup held?",
+"a": "South Africa",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-52",
+"topic": "WORLD CUP",
+"q": "Which country became the first in Africa to host a World Cup?",
+"a": "South Africa",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-53",
+"topic": "WORLD CUP",
+"q": "Who won the 2014 World Cup?",
+"a": "Germany",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-54",
+"topic": "WORLD CUP",
+"q": "Where was the 2014 World Cup held?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-55",
+"topic": "WORLD CUP",
+"q": "Which host nation lost 7-1 in the 2014 World Cup semi-final?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-56",
+"topic": "WORLD CUP",
+"q": "Who won the 2018 World Cup?",
+"a": "France",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-57",
+"topic": "WORLD CUP",
+"q": "Where was the 2018 World Cup held?",
+"a": "Russia",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-58",
+"topic": "WORLD CUP",
+"q": "Who won the 2022 World Cup?",
+"a": "Argentina",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-59",
+"topic": "WORLD CUP",
+"q": "Where was the 2022 World Cup held?",
+"a": "Qatar",
+"alt": [
+"qatar sports investments",
+"qsi"
+],
+"person": false
+},
+{
+"id": "wc-60",
+"topic": "WORLD CUP",
+"q": "Which country did Argentina beat on penalties in the 2022 World Cup final?",
+"a": "France",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-61",
+"topic": "WORLD CUP",
+"q": "Who is the all-time leading goalscorer in World Cup history?",
+"a": "Miroslav Klose",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-62",
+"topic": "WORLD CUP",
+"q": "Who holds the record for most goals scored in a single World Cup tournament, with 13?",
+"a": "Just Fontaine",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-63",
+"topic": "WORLD CUP",
+"q": "Which player has won the most World Cup titles, with three?",
+"a": "Pelé",
+"alt": [
+"pele"
+],
+"person": true
+},
+{
+"id": "wc-67",
+"topic": "WORLD CUP",
+"q": "Who is the youngest player ever to appear in a World Cup match?",
+"a": "Norman Whiteside",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-68",
+"topic": "WORLD CUP",
+"q": "Who is the youngest player ever to score in a World Cup?",
+"a": "Pelé",
+"alt": [
+"pele"
+],
+"person": true
+},
+{
+"id": "wc-69",
+"topic": "WORLD CUP",
+"q": "Who is the oldest player ever to appear in a World Cup match?",
+"a": "Essam El-Hadary",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-71",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Glove (best goalkeeper) at the 2022 World Cup?",
+"a": "Emiliano Martínez",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-72",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Boot (top scorer) at the 2022 World Cup?",
+"a": "Kylian Mbappé",
+"alt": [
+"mbappe"
+],
+"person": true
+},
+{
+"id": "wc-73",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Ball (best player) at the 2022 World Cup?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-74",
+"topic": "WORLD CUP",
+"q": "Who scored a hat-trick in the 2022 World Cup final?",
+"a": "Kylian Mbappé",
+"alt": [
+"mbappe"
+],
+"person": true
+},
+{
+"id": "wc-76",
+"topic": "WORLD CUP",
+"q": "Which country was allowed to keep the Jules Rimet Trophy permanently after winning its third title?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-77",
+"topic": "WORLD CUP",
+"q": "In which year is the World Cup scheduled to expand to 48 teams?",
+"a": "2026",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-79",
+"topic": "WORLD CUP",
+"q": "Which country will become the first to host the men's World Cup three times after 2026?",
+"a": "Mexico",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-81",
+"topic": "WORLD CUP",
+"q": "In what year was the first FIFA World Cup held?",
+"a": "1930",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-82",
+"topic": "WORLD CUP",
+"q": "How often is the FIFA World Cup held?",
+"a": "Every four years",
+"alt": [
+"4 years",
+"every 4 years",
+"four years"
+],
+"person": false
+},
+{
+"id": "wc-83",
+"topic": "WORLD CUP",
+"q": "Which country became the first to win a World Cup outside its own continent, in 1958?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-84",
+"topic": "WORLD CUP",
+"q": "Who scored the fastest goal in World Cup history, after 10.8 seconds?",
+"a": "Hakan Şükür",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-85",
+"topic": "WORLD CUP",
+"q": "Who won the Best Young Player award at the 2022 World Cup?",
+"a": "Enzo Fernández",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-86",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Boot at the 2018 World Cup?",
+"a": "Harry Kane",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-87",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Ball at the 2018 World Cup?",
+"a": "Luka Modrić",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-88",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Boot at the 2014 World Cup?",
+"a": "James Rodríguez",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-89",
+"topic": "WORLD CUP",
+"q": "Who won the Golden Glove at the 2018 World Cup?",
+"a": "Thibaut Courtois",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-90",
+"topic": "WORLD CUP",
+"q": "Which stadium hosted the deciding 1950 World Cup match?",
+"a": "The Maracanã",
+"alt": [
+"maracana"
+],
+"person": false
+},
+{
+"id": "wc-91",
+"topic": "WORLD CUP",
+"q": "Which stadium hosted the 2014 World Cup final?",
+"a": "The Maracanã",
+"alt": [
+"maracana"
+],
+"person": false
+},
+{
+"id": "wc-92",
+"topic": "WORLD CUP",
+"q": "Which stadium hosted the 2022 World Cup final?",
+"a": "Lusail Stadium",
+"alt": [
+"lusail"
+],
+"person": false
+},
+{
+"id": "wc-93",
+"topic": "WORLD CUP",
+"q": "Which country was barred from 2022 World Cup qualifying over its invasion of Ukraine?",
+"a": "Russia",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-94",
+"topic": "WORLD CUP",
+"q": "Which player was sent home from the 1994 World Cup after failing a drug test?",
+"a": "Diego Maradona",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-95",
+"topic": "WORLD CUP",
+"q": "Who holds the record for most World Cup matches played by an individual, with 26 (as of 2022)?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "wc-97",
+"topic": "WORLD CUP",
+"q": "How many teams competed at the 2022 World Cup?",
+"a": "32",
+"alt": [],
+"person": false
+},
+{
+"id": "wc-98",
+"topic": "WORLD CUP",
+"q": "In how many separate World Cups did Pelé play for Brazil?",
+"a": "Four",
+"alt": [
+"4"
+],
+"person": false
+},
+{
+"id": "wc-99",
+"topic": "WORLD CUP",
+"q": "Who holds the record for most goals scored by a single player in one World Cup match, with five?",
+"a": "Oleg Salenko",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-1",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club has won the most European Cup/Champions League titles?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-3",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the first ever European Cup in 1956?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-4",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Real Madrid beat in the 1956 European Cup final?",
+"a": "Stade de Reims",
+"alt": [
+"reims"
+],
+"person": false
+},
+{
+"id": "ucl-5",
+"topic": "CHAMPIONS LEAGUE",
+"q": "In what season was the European Cup first held?",
+"a": "1955-56",
+"alt": [
+"1955 56",
+"1955:56",
+"1955/56",
+"1955"
+],
+"person": false
+},
+{
+"id": "ucl-6",
+"topic": "CHAMPIONS LEAGUE",
+"q": "In what year was the competition renamed the UEFA Champions League?",
+"a": "1992",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-7",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the first final held under the rebranded \"UEFA Champions League\" name, in 1993?",
+"a": "Marseille",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-9",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club has won the second-most European Cup/Champions League titles, with seven?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "ucl-10",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 1999 with two stoppage-time goals against Bayern Munich?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "ucl-11",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club completed a \"Treble\" of league, domestic cup, and Champions League in 1999?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "ucl-12",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the 2005 Champions League final after trailing 3-0 at half-time to AC Milan?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-13",
+"topic": "CHAMPIONS LEAGUE",
+"q": "What is the 2005 Champions League final, won by Liverpool on penalties, commonly known as?",
+"a": "The Miracle of Istanbul",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-14",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which player scored a famous overhead-kick goal in the 2018 Champions League final?",
+"a": "Gareth Bale",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-15",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Real Madrid beat in the 2018 Champions League final?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-16",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who is the all-time top scorer in Champions League history?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-17",
+"topic": "CHAMPIONS LEAGUE",
+"q": "How many Champions League titles has Cristiano Ronaldo won in his career?",
+"a": "Five",
+"alt": [
+"5"
+],
+"person": false
+},
+{
+"id": "ucl-18",
+"topic": "CHAMPIONS LEAGUE",
+"q": "How many Champions League titles has Lionel Messi won in his career?",
+"a": "Four",
+"alt": [
+"4"
+],
+"person": false
+},
+{
+"id": "ucl-19",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Messi spend the first two decades of his senior career playing for?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-21",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who scored the winning goal for Manchester United in the 1999 Champions League final?",
+"a": "Ole Gunnar Solskjær",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-22",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2001, beating Valencia in the final?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": false
+},
+{
+"id": "ucl-23",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2012, beating Bayern Munich on penalties in Munich?",
+"a": "Chelsea",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-24",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2019 in an all-English final against Tottenham Hotspur?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-25",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the first-ever all-Madrid Champions League final in 2014?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-26",
+"topic": "CHAMPIONS LEAGUE",
+"q": "What is Real Madrid's 2014 Champions League triumph, their tenth title, commonly nicknamed?",
+"a": "La Décima",
+"alt": [
+"decima"
+],
+"person": false
+},
+{
+"id": "ucl-27",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League three times in a row from 2016 to 2018?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-28",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who was Real Madrid's manager for their 2016, 2017, and 2018 Champions League wins?",
+"a": "Zinedine Zidane",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-29",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2023, completing a continental treble?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "ucl-30",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who was Manchester City's manager when they won the 2023 Champions League?",
+"a": "Pep Guardiola",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-31",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which German club won the Champions League in 2020, played behind closed doors in Lisbon?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": true
+},
+{
+"id": "ucl-32",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Bayern Munich beat in the 2020 Champions League final?",
+"a": "Paris Saint-Germain",
+"alt": [
+"psg",
+"paris sg",
+"paris"
+],
+"person": false
+},
+{
+"id": "ucl-33",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2021?",
+"a": "Chelsea",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-34",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Chelsea beat in the 2021 Champions League final?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "ucl-35",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2022?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-36",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Real Madrid beat in the 2022 Champions League final?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-37",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2024?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-38",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Real Madrid beat in the 2024 Champions League final?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": false
+},
+{
+"id": "ucl-39",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Italian club lost the 1993 Champions League final to Marseille?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": true
+},
+{
+"id": "ucl-40",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Dutch club won the Champions League in 1995?",
+"a": "Ajax",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-41",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Ajax beat in the 1995 Champions League final?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "ucl-42",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Portuguese club won back-to-back European Cups in 1961 and 1962?",
+"a": "Benfica",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-43",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won five consecutive European Cups from 1956 to 1960?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "ucl-44",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the European Cup in 1978, defending the title they had won in 1977?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-45",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the European Cup in 1979 and 1980 under manager Brian Clough?",
+"a": "Nottingham Forest",
+"alt": [
+"forest",
+"nottm forest"
+],
+"person": false
+},
+{
+"id": "ucl-46",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Italian club won back-to-back European Cups in 1989 and 1990?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": true
+},
+{
+"id": "ucl-47",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who managed AC Milan to their 1989 and 1990 European Cup titles?",
+"a": "Arrigo Sacchi",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-48",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 1997?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": false
+},
+{
+"id": "ucl-49",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 1996?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-50",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Juventus beat in the 1996 Champions League final?",
+"a": "Ajax",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-51",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club has lost three European Cup/Champions League finals (1974, 2014, and 2016) without ever winning the title?",
+"a": "Atlético Madrid",
+"alt": [
+"atletico",
+"atleti"
+],
+"person": false
+},
+{
+"id": "ucl-52",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Spanish club lost the Champions League final in both 2000 and 2001?",
+"a": "Valencia",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-53",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2004 as a surprise winner from Portugal?",
+"a": "Porto",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-54",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who managed Porto to the 2004 Champions League title?",
+"a": "José Mourinho",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-55",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Italian club won the Champions League in 2010, completing a treble under José Mourinho?",
+"a": "Inter Milan",
+"alt": [
+"inter",
+"internazionale",
+"inter milano"
+],
+"person": true
+},
+{
+"id": "ucl-56",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2003, in an all-Italian final decided on penalties?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "ucl-57",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did AC Milan beat on penalties in the 2003 Champions League final?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-58",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which competition sits directly below the Champions League in UEFA's club competition hierarchy?",
+"a": "The Europa League",
+"alt": [
+"uefa europa league",
+"uefa cup"
+],
+"person": false
+},
+{
+"id": "ucl-59",
+"topic": "CHAMPIONS LEAGUE",
+"q": "What is the Champions League trophy commonly nicknamed, due to its handle shape?",
+"a": "Old Big Ears",
+"alt": [
+"big ears"
+],
+"person": false
+},
+{
+"id": "ucl-60",
+"topic": "CHAMPIONS LEAGUE",
+"q": "In which stadium did Real Madrid beat Eintracht Frankfurt 7-3 to win the 1960 European Cup final, still a record for goals scored in a final?",
+"a": "Hampden Park",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-61",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which stadium hosted the 2023 Champions League final?",
+"a": "Atatürk Olympic Stadium",
+"alt": [
+"ataturk"
+],
+"person": false
+},
+{
+"id": "ucl-62",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which stadium hosted the 2024 Champions League final?",
+"a": "Wembley",
+"alt": [
+"wembley stadium"
+],
+"person": false
+},
+{
+"id": "ucl-63",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which stadium hosted the 2025 Champions League final?",
+"a": "Allianz Arena",
+"alt": [
+"allianz"
+],
+"person": false
+},
+{
+"id": "ucl-65",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which player scored a hat-trick for Real Madrid against Bayern Munich in the second leg of their 2017 Champions League quarter-final?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-66",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who has made the most Champions League appearances of any player?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-67",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which manager has won the most Champions League titles, with five?",
+"a": "Carlo Ancelotti",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-69",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Barcelona defeat 6-1 to complete a comeback from a 4-0 first-leg deficit in the 2017 Champions League (the \"Remontada\")?",
+"a": "Paris Saint-Germain",
+"alt": [
+"psg",
+"paris sg",
+"paris"
+],
+"person": false
+},
+{
+"id": "ucl-70",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who scored a last-minute winning goal for Barcelona against PSG in the 2017 \"Remontada\" match?",
+"a": "Sergi Roberto",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-71",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club overturned a three-goal Champions League semi-final deficit against Barcelona in 2019?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-73",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Scottish club won the European Cup in 1967, the first British club to do so?",
+"a": "Celtic",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-74",
+"topic": "CHAMPIONS LEAGUE",
+"q": "What is Celtic's 1967 European Cup-winning squad nicknamed?",
+"a": "The Lisbon Lions",
+"alt": [
+"lisbon lions"
+],
+"person": false
+},
+{
+"id": "ucl-75",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 2015, completing a treble under Luis Enrique?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-76",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Barcelona beat in the 2015 Champions League final?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-77",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Barcelona beat in the 2009 Champions League final?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "ucl-79",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Barcelona beat in the 2011 Champions League final?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "ucl-80",
+"topic": "CHAMPIONS LEAGUE",
+"q": "How many Champions League titles did Pep Guardiola win as Barcelona manager?",
+"a": "Two",
+"alt": [
+"2"
+],
+"person": false
+},
+{
+"id": "ucl-81",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the Champions League in 1994, thrashing Barcelona 4-0 in the final?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "ucl-82",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club beat Manchester United for most of normal time in the 1999 final before losing it in stoppage time?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": false
+},
+{
+"id": "ucl-83",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won the inaugural UEFA Super Cup in 1972?",
+"a": "Ajax",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-84",
+"topic": "CHAMPIONS LEAGUE",
+"q": "What competition is played between the Champions League winner and the Europa League winner each season?",
+"a": "The UEFA Super Cup",
+"alt": [
+"super cup"
+],
+"person": false
+},
+{
+"id": "ucl-88",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which player scored a stoppage-time equalizer for Real Madrid against Manchester City in the 2022 semi-final second leg?",
+"a": "Rodrygo",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-89",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which stadium, nicknamed the \"Theatre of Dreams,\" hosted the 2003 Champions League final?",
+"a": "Old Trafford",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-91",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Liverpool beat in the 1984 European Cup final on penalties?",
+"a": "Roma",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-92",
+"topic": "CHAMPIONS LEAGUE",
+"q": "In which city was the 1985 European Cup final held, marred by the Heysel Stadium disaster?",
+"a": "Brussels",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-94",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which English club became the first to win the European Cup after the five-year ban on English clubs following Heysel was lifted?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": true
+},
+{
+"id": "ucl-95",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club did Red Star Belgrade beat on penalties to win the 1991 European Cup final?",
+"a": "Marseille",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-96",
+"topic": "CHAMPIONS LEAGUE",
+"q": "In which Italian city was the 1991 European Cup final between Red Star Belgrade and Marseille held?",
+"a": "Bari",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-97",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Romanian club won the 1986 European Cup final on penalties against Barcelona, their only European Cup title?",
+"a": "Steaua Bucharest",
+"alt": [
+"steaua",
+"fcsb",
+"steaua bucuresti"
+],
+"person": false
+},
+{
+"id": "ucl-98",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which Dutch club won the European Cup in 1970, the first Dutch side to do so?",
+"a": "Feyenoord",
+"alt": [],
+"person": true
+},
+{
+"id": "ucl-99",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Which club won three consecutive European Cups from 1971 to 1973?",
+"a": "Ajax",
+"alt": [],
+"person": false
+},
+{
+"id": "ucl-100",
+"topic": "CHAMPIONS LEAGUE",
+"q": "Who was Ajax's star playmaker during their 1971-1973 European Cup three-peat?",
+"a": "Johan Cruyff",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-1",
+"topic": "BALLON D'OR",
+"q": "Which magazine created the Ballon d'Or award in 1956?",
+"a": "France Football",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-2",
+"topic": "BALLON D'OR",
+"q": "Who won the first Ballon d'Or in 1956?",
+"a": "Stanley Matthews",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-3",
+"topic": "BALLON D'OR",
+"q": "Which player has won the most Ballon d'Or awards?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-4",
+"topic": "BALLON D'OR",
+"q": "How many Ballon d'Or awards has Lionel Messi won (as of 2023)?",
+"a": "Eight",
+"alt": [
+"8"
+],
+"person": false
+},
+{
+"id": "bdo-5",
+"topic": "BALLON D'OR",
+"q": "How many Ballon d'Or awards has Cristiano Ronaldo won?",
+"a": "Five",
+"alt": [
+"5"
+],
+"person": false
+},
+{
+"id": "bdo-6",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2023?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-7",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2024?",
+"a": "Rodri",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-8",
+"topic": "BALLON D'OR",
+"q": "Which player won three consecutive Ballon d'Or awards, from 1983 to 1985?",
+"a": "Michel Platini",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-10",
+"topic": "BALLON D'OR",
+"q": "Which country was George Weah representing when he won the 1995 Ballon d'Or?",
+"a": "Liberia",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-11",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2018?",
+"a": "Luka Modrić",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-12",
+"topic": "BALLON D'OR",
+"q": "Which country does Luka Modrić represent?",
+"a": "Croatia",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-13",
+"topic": "BALLON D'OR",
+"q": "In which year was Ballon d'Or eligibility expanded beyond European players to the whole world?",
+"a": "1995",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-15",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 1999?",
+"a": "Rivaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-16",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2005?",
+"a": "Ronaldinho",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-17",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2006?",
+"a": "Fabio Cannavaro",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-18",
+"topic": "BALLON D'OR",
+"q": "Which position did Fabio Cannavaro play, unusual for a Ballon d'Or winner?",
+"a": "Centre-back",
+"alt": [
+"center back",
+"centre back",
+"defender",
+"cb"
+],
+"person": false
+},
+{
+"id": "bdo-19",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2008?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-20",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2009, Messi's first win?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-22",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2010?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-23",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2013?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-24",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2014?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-25",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2016?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-26",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2017?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-27",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2019?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-28",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2021?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-29",
+"topic": "BALLON D'OR",
+"q": "In which year was the Ballon d'Or not awarded, due to the COVID-19 pandemic?",
+"a": "2020",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-30",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2022?",
+"a": "Karim Benzema",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-31",
+"topic": "BALLON D'OR",
+"q": "Which club was Karim Benzema playing for when he won the 2022 Ballon d'Or?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "bdo-33",
+"topic": "BALLON D'OR",
+"q": "Who won the first Ballon d'Or Féminin in 2018?",
+"a": "Ada Hegerberg",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-34",
+"topic": "BALLON D'OR",
+"q": "Which award, introduced in 2019 by France Football, is given to the best goalkeeper of the year?",
+"a": "The Yashin Trophy",
+"alt": [
+"yashin"
+],
+"person": false
+},
+{
+"id": "bdo-35",
+"topic": "BALLON D'OR",
+"q": "After whom is the Yashin Trophy named?",
+"a": "Lev Yashin",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-36",
+"topic": "BALLON D'OR",
+"q": "Which award is given annually to the best under-21 player by France Football?",
+"a": "The Kopa Trophy",
+"alt": [
+"kopa"
+],
+"person": false
+},
+{
+"id": "bdo-37",
+"topic": "BALLON D'OR",
+"q": "After whom is the Kopa Trophy named?",
+"a": "Raymond Kopa",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-38",
+"topic": "BALLON D'OR",
+"q": "Who won the first Kopa Trophy in 2018?",
+"a": "Kylian Mbappé",
+"alt": [
+"mbappe"
+],
+"person": true
+},
+{
+"id": "bdo-40",
+"topic": "BALLON D'OR",
+"q": "Who won the first Best FIFA Men's Player award in 2016?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-41",
+"topic": "BALLON D'OR",
+"q": "Who won The Best FIFA Men's Player award in 2023?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-43",
+"topic": "BALLON D'OR",
+"q": "Which German midfielder won the first-ever FIFA World Player of the Year award in 1991?",
+"a": "Lothar Matthäus",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-44",
+"topic": "BALLON D'OR",
+"q": "Which award recognizes the top goalscorer across Europe's leagues each season, weighted by league strength?",
+"a": "The European Golden Shoe",
+"alt": [
+"golden shoe",
+"european golden boot"
+],
+"person": false
+},
+{
+"id": "bdo-45",
+"topic": "BALLON D'OR",
+"q": "Which player holds the record for most European Golden Shoe awards?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-46",
+"topic": "BALLON D'OR",
+"q": "How many European Golden Shoe awards has Lionel Messi won?",
+"a": "Six",
+"alt": [
+"6"
+],
+"person": false
+},
+{
+"id": "bdo-47",
+"topic": "BALLON D'OR",
+"q": "Who won the first-ever European Golden Shoe, in 1968?",
+"a": "Eusébio",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-48",
+"topic": "BALLON D'OR",
+"q": "Which player is Manchester United's all-time record goalscorer?",
+"a": "Wayne Rooney",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-49",
+"topic": "BALLON D'OR",
+"q": "Which player is Arsenal's all-time record goalscorer?",
+"a": "Thierry Henry",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-53",
+"topic": "BALLON D'OR",
+"q": "Which German magazine presents the Bundesliga's Footballer of the Year award?",
+"a": "Kicker",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-54",
+"topic": "BALLON D'OR",
+"q": "Which Spanish sports newspaper awards the Pichichi Trophy to La Liga's top scorer each season?",
+"a": "Marca",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-55",
+"topic": "BALLON D'OR",
+"q": "Which player holds the record for most Pichichi Trophies won?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-56",
+"topic": "BALLON D'OR",
+"q": "How many Pichichi Trophies has Lionel Messi won?",
+"a": "Eight",
+"alt": [
+"8"
+],
+"person": false
+},
+{
+"id": "bdo-57",
+"topic": "BALLON D'OR",
+"q": "Which award is given to the best player at each FIFA World Cup?",
+"a": "The Golden Ball",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-58",
+"topic": "BALLON D'OR",
+"q": "Which award goes to the top scorer at each FIFA World Cup?",
+"a": "The Golden Boot",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-60",
+"topic": "BALLON D'OR",
+"q": "Which Soviet winger won the Ballon d'Or in 1975 while playing for Dynamo Kyiv?",
+"a": "Oleg Blokhin",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-61",
+"topic": "BALLON D'OR",
+"q": "Which Soviet midfielder won the Ballon d'Or in 1986, also at Dynamo Kyiv?",
+"a": "Igor Belanov",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-62",
+"topic": "BALLON D'OR",
+"q": "Which English player won the Ballon d'Or in 1979?",
+"a": "Kevin Keegan",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-63",
+"topic": "BALLON D'OR",
+"q": "Which German defender won the Ballon d'Or in 1996?",
+"a": "Matthias Sammer",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-64",
+"topic": "BALLON D'OR",
+"q": "Which player won the Ballon d'Or in 1991 while at Marseille?",
+"a": "Jean-Pierre Papin",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-65",
+"topic": "BALLON D'OR",
+"q": "By what nickname, meaning \"The Phenomenon,\" is Brazilian Ballon d'Or winner Ronaldo Nazário known?",
+"a": "O Fenômeno",
+"alt": [
+"o fenomeno",
+"fenomeno",
+"the phenomenon"
+],
+"person": false
+},
+{
+"id": "bdo-66",
+"topic": "BALLON D'OR",
+"q": "Which former Ballon d'Or winner later became president of Liberia?",
+"a": "George Weah",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-67",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2012?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-68",
+"topic": "BALLON D'OR",
+"q": "Who won the Ballon d'Or in 2011?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-69",
+"topic": "BALLON D'OR",
+"q": "Which Argentine legend never won the Ballon d'Or, due to the award's European-only eligibility rule at the time?",
+"a": "Diego Maradona",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-70",
+"topic": "BALLON D'OR",
+"q": "Which three-time World Cup-winning Brazilian legend never won the Ballon d'Or, for the same reason?",
+"a": "Pelé",
+"alt": [
+"pele"
+],
+"person": false
+},
+{
+"id": "bdo-71",
+"topic": "BALLON D'OR",
+"q": "Which Portuguese legend won the Ballon d'Or in 1965?",
+"a": "Eusébio",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-72",
+"topic": "BALLON D'OR",
+"q": "Which English legend won the Ballon d'Or in 1966, the year England won the World Cup?",
+"a": "Bobby Charlton",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-73",
+"topic": "BALLON D'OR",
+"q": "Which German legend won the Ballon d'Or twice, in 1972 and 1976?",
+"a": "Franz Beckenbauer",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-74",
+"topic": "BALLON D'OR",
+"q": "Which Dutch legend won the Ballon d'Or three times, in 1971, 1973, and 1974?",
+"a": "Johan Cruyff",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-75",
+"topic": "BALLON D'OR",
+"q": "Which German striker won the Ballon d'Or in 1970?",
+"a": "Gerd Müller",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-76",
+"topic": "BALLON D'OR",
+"q": "Which Italian legend won the Ballon d'Or in 1969?",
+"a": "Gianni Rivera",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-78",
+"topic": "BALLON D'OR",
+"q": "Who won the first FWA Footballer of the Year award in 1948?",
+"a": "Stanley Matthews",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-80",
+"topic": "BALLON D'OR",
+"q": "Which trophy, awarded by FIFA, recognizes the best goal scored over the previous year?",
+"a": "The FIFA Puskás Award",
+"alt": [
+"puskas award",
+"puskas"
+],
+"person": false
+},
+{
+"id": "bdo-81",
+"topic": "BALLON D'OR",
+"q": "After which legendary Hungarian striker is the FIFA Puskás Award named?",
+"a": "Ferenc Puskás",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-82",
+"topic": "BALLON D'OR",
+"q": "Who won the first FIFA Puskás Award in 2009?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-84",
+"topic": "BALLON D'OR",
+"q": "Which manager won The Best FIFA Men's Coach award for the 2023-24 season?",
+"a": "Carlo Ancelotti",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-85",
+"topic": "BALLON D'OR",
+"q": "Which Brazilian star won the Golden Ball (best player) at the 1994 World Cup but never won the Ballon d'Or?",
+"a": "Romário",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-86",
+"topic": "BALLON D'OR",
+"q": "Which Welsh forward never won the Ballon d'Or despite winning the Champions League five times?",
+"a": "Gareth Bale",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-90",
+"topic": "BALLON D'OR",
+"q": "Which Brazilian attacking midfielder won the Ballon d'Or in 2007?",
+"a": "Kaká",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-91",
+"topic": "BALLON D'OR",
+"q": "Which club was Kaká playing for when he won the 2007 Ballon d'Or?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "bdo-92",
+"topic": "BALLON D'OR",
+"q": "Which Dutch striker won the Ballon d'Or three times, in 1988, 1989, and 1992?",
+"a": "Marco van Basten",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-94",
+"topic": "BALLON D'OR",
+"q": "Which Danish forward won the Ballon d'Or in 1977?",
+"a": "Allan Simonsen",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-95",
+"topic": "BALLON D'OR",
+"q": "Which Italian legend won the Ballon d'Or in 1993?",
+"a": "Roberto Baggio",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-96",
+"topic": "BALLON D'OR",
+"q": "Which club was Roberto Baggio playing for when he won the 1993 Ballon d'Or?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-97",
+"topic": "BALLON D'OR",
+"q": "Which Bulgarian striker won the Ballon d'Or in 1994?",
+"a": "Hristo Stoichkov",
+"alt": [],
+"person": true
+},
+{
+"id": "bdo-98",
+"topic": "BALLON D'OR",
+"q": "Which club was Hristo Stoichkov playing for when he won the 1994 Ballon d'Or?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "bdo-99",
+"topic": "BALLON D'OR",
+"q": "Which club was Matthias Sammer playing for when he won the 1996 Ballon d'Or?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": false
+},
+{
+"id": "bdo-100",
+"topic": "BALLON D'OR",
+"q": "Which club was George Weah playing for when he won the 1995 Ballon d'Or?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "club-1",
+"topic": "CLUBS",
+"q": "Which club went unbeaten through an entire 38-game Premier League season in 2003-04, earning the nickname \"The Invincibles\"?",
+"a": "Arsenal",
+"alt": [],
+"person": false
+},
+{
+"id": "club-2",
+"topic": "CLUBS",
+"q": "In which year was Manchester United founded, originally as Newton Heath LYR?",
+"a": "1878",
+"alt": [],
+"person": false
+},
+{
+"id": "club-3",
+"topic": "CLUBS",
+"q": "In which year was Real Madrid founded?",
+"a": "1902",
+"alt": [],
+"person": false
+},
+{
+"id": "club-4",
+"topic": "CLUBS",
+"q": "In which year was FC Barcelona founded?",
+"a": "1899",
+"alt": [],
+"person": false
+},
+{
+"id": "club-5",
+"topic": "CLUBS",
+"q": "Who founded FC Barcelona in 1899?",
+"a": "Joan Gamper",
+"alt": [],
+"person": true
+},
+{
+"id": "club-6",
+"topic": "CLUBS",
+"q": "What is the fierce rivalry between Real Madrid and Barcelona commonly called?",
+"a": "El Clásico",
+"alt": [],
+"person": false
+},
+{
+"id": "club-8",
+"topic": "CLUBS",
+"q": "What is the Liverpool-Everton derby commonly known as?",
+"a": "The Merseyside Derby",
+"alt": [],
+"person": false
+},
+{
+"id": "club-9",
+"topic": "CLUBS",
+"q": "What is the derby between Arsenal and Tottenham Hotspur called?",
+"a": "The North London Derby",
+"alt": [],
+"person": false
+},
+{
+"id": "club-10",
+"topic": "CLUBS",
+"q": "What is the Milan derby between AC Milan and Inter Milan called?",
+"a": "The Derby della Madonnina",
+"alt": [],
+"person": false
+},
+{
+"id": "club-11",
+"topic": "CLUBS",
+"q": "What is the Rome derby between Roma and Lazio called?",
+"a": "The Derby della Capitale",
+"alt": [],
+"person": false
+},
+{
+"id": "club-12",
+"topic": "CLUBS",
+"q": "What is the Buenos Aires derby between Boca Juniors and River Plate called?",
+"a": "El Superclásico",
+"alt": [
+"superclasico"
+],
+"person": false
+},
+{
+"id": "club-13",
+"topic": "CLUBS",
+"q": "What is the Glasgow derby between Celtic and Rangers commonly known as?",
+"a": "The Old Firm",
+"alt": [
+"old firm derby"
+],
+"person": false
+},
+{
+"id": "club-14",
+"topic": "CLUBS",
+"q": "Which stadium is Real Madrid's home ground?",
+"a": "The Santiago Bernabéu",
+"alt": [
+"bernabeu",
+"santiago bernabeu"
+],
+"person": false
+},
+{
+"id": "club-15",
+"topic": "CLUBS",
+"q": "Which stadium is Barcelona's home ground?",
+"a": "Camp Nou",
+"alt": [],
+"person": false
+},
+{
+"id": "club-16",
+"topic": "CLUBS",
+"q": "Which stadium is Manchester United's home ground?",
+"a": "Old Trafford",
+"alt": [],
+"person": false
+},
+{
+"id": "club-17",
+"topic": "CLUBS",
+"q": "Which stadium is Liverpool's home ground?",
+"a": "Anfield",
+"alt": [],
+"person": false
+},
+{
+"id": "club-18",
+"topic": "CLUBS",
+"q": "Which stadium is Arsenal's home ground?",
+"a": "Emirates Stadium",
+"alt": [
+"emirates"
+],
+"person": false
+},
+{
+"id": "club-19",
+"topic": "CLUBS",
+"q": "Which stadium is Bayern Munich's home ground?",
+"a": "Allianz Arena",
+"alt": [
+"allianz"
+],
+"person": false
+},
+{
+"id": "club-20",
+"topic": "CLUBS",
+"q": "Which stadium, famous for the \"Yellow Wall\" terrace, is Borussia Dortmund's home ground?",
+"a": "Signal Iduna Park",
+"alt": [
+"westfalenstadion"
+],
+"person": false
+},
+{
+"id": "club-21",
+"topic": "CLUBS",
+"q": "Which stadium, opened in 2017, is Atlético Madrid's home ground?",
+"a": "The Metropolitano",
+"alt": [
+"wanda metropolitano",
+"civitas metropolitano",
+"riyadh air metropolitano"
+],
+"person": false
+},
+{
+"id": "club-22",
+"topic": "CLUBS",
+"q": "In which city is Camp Nou located?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "club-23",
+"topic": "CLUBS",
+"q": "Which stadium hosts the England men's national team's home matches?",
+"a": "Wembley",
+"alt": [
+"wembley stadium"
+],
+"person": false
+},
+{
+"id": "club-24",
+"topic": "CLUBS",
+"q": "What is the nickname of Manchester United's Old Trafford stadium?",
+"a": "The Theatre of Dreams",
+"alt": [],
+"person": false
+},
+{
+"id": "club-25",
+"topic": "CLUBS",
+"q": "What is the nickname of the famous stand at Liverpool's Anfield known for its singing?",
+"a": "The Kop",
+"alt": [],
+"person": false
+},
+{
+"id": "club-26",
+"topic": "CLUBS",
+"q": "Who is the longest-serving manager in Manchester United's history, in charge for over 26 years?",
+"a": "Alex Ferguson",
+"alt": [
+"sir alex",
+"sir alex ferguson",
+"fergie"
+],
+"person": true
+},
+{
+"id": "club-27",
+"topic": "CLUBS",
+"q": "Which club did Arsène Wenger manage for over two decades, from 1996 to 2018?",
+"a": "Arsenal",
+"alt": [],
+"person": false
+},
+{
+"id": "club-28",
+"topic": "CLUBS",
+"q": "Which manager has won league titles with Barcelona, Bayern Munich, and Manchester City?",
+"a": "Pep Guardiola",
+"alt": [],
+"person": true
+},
+{
+"id": "club-29",
+"topic": "CLUBS",
+"q": "Which club paid a then-world-record transfer fee for Neymar in 2017?",
+"a": "Paris Saint-Germain",
+"alt": [
+"psg",
+"paris sg",
+"paris"
+],
+"person": false
+},
+{
+"id": "club-30",
+"topic": "CLUBS",
+"q": "From which club did Paris Saint-Germain sign Neymar in 2017?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "club-32",
+"topic": "CLUBS",
+"q": "From which club did Paris Saint-Germain sign Kylian Mbappé in 2017?",
+"a": "Monaco",
+"alt": [],
+"person": false
+},
+{
+"id": "club-33",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Red Devils\"?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "club-34",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Gunners\"?",
+"a": "Arsenal",
+"alt": [],
+"person": false
+},
+{
+"id": "club-35",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Citizens\"?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "club-36",
+"topic": "CLUBS",
+"q": "Which west London club is nicknamed \"The Blues\"?",
+"a": "Chelsea",
+"alt": [],
+"person": false
+},
+{
+"id": "club-37",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Los Blancos\" (\"The Whites\")?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "club-38",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Blaugrana,\" reflecting its blue and claret colors?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "club-39",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Die Roten\" (\"The Reds\") in Bavaria?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": false
+},
+{
+"id": "club-40",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"I Bianconeri\" (\"The Black and Whites\")?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "club-41",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Il Diavolo\" (\"The Devil\")?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": false
+},
+{
+"id": "club-42",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Nerazzurri\" (\"Black and Blues\")?",
+"a": "Inter Milan",
+"alt": [
+"inter",
+"internazionale",
+"inter milano"
+],
+"person": false
+},
+{
+"id": "club-43",
+"topic": "CLUBS",
+"q": "Which Dutch club is nicknamed \"De Godenzonen\" (\"Sons of the Gods\")?",
+"a": "Ajax",
+"alt": [],
+"person": true
+},
+{
+"id": "club-44",
+"topic": "CLUBS",
+"q": "Which Portuguese club is nicknamed \"As Águias\" (\"The Eagles\")?",
+"a": "Benfica",
+"alt": [],
+"person": true
+},
+{
+"id": "club-45",
+"topic": "CLUBS",
+"q": "Which Scottish club is nicknamed \"The Bhoys\"?",
+"a": "Celtic",
+"alt": [],
+"person": true
+},
+{
+"id": "club-46",
+"topic": "CLUBS",
+"q": "Which German club is nicknamed \"Die Schwarzgelben\" (\"The Black and Yellows\")?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": true
+},
+{
+"id": "club-47",
+"topic": "CLUBS",
+"q": "At which stadium, located in Birmingham, does Aston Villa play its home matches?",
+"a": "Villa Park",
+"alt": [],
+"person": false
+},
+{
+"id": "club-48",
+"topic": "CLUBS",
+"q": "Which Italian club's stadium was renamed Stadio Diego Armando Maradona in 2020?",
+"a": "Napoli",
+"alt": [],
+"person": true
+},
+{
+"id": "club-49",
+"topic": "CLUBS",
+"q": "Which Argentine legend led Napoli to their only two Serie A titles, in 1987 and 1990?",
+"a": "Diego Maradona",
+"alt": [],
+"person": true
+},
+{
+"id": "club-50",
+"topic": "CLUBS",
+"q": "Which English club plays its home matches at the City Ground?",
+"a": "Nottingham Forest",
+"alt": [
+"forest",
+"nottm forest"
+],
+"person": true
+},
+{
+"id": "club-51",
+"topic": "CLUBS",
+"q": "Which English club plays its home matches at Stamford Bridge?",
+"a": "Chelsea",
+"alt": [],
+"person": true
+},
+{
+"id": "club-52",
+"topic": "CLUBS",
+"q": "Which English club plays its home matches at the Etihad Stadium?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": true
+},
+{
+"id": "club-53",
+"topic": "CLUBS",
+"q": "Which English club plays its home matches at the London Stadium?",
+"a": "West Ham United",
+"alt": [
+"west ham"
+],
+"person": true
+},
+{
+"id": "club-54",
+"topic": "CLUBS",
+"q": "Which stadium did West Ham United play at before moving to the London Stadium in 2016?",
+"a": "Upton Park",
+"alt": [
+"boleyn ground"
+],
+"person": false
+},
+{
+"id": "club-55",
+"topic": "CLUBS",
+"q": "Which English club plays its home matches at Elland Road?",
+"a": "Leeds United",
+"alt": [
+"leeds"
+],
+"person": true
+},
+{
+"id": "club-56",
+"topic": "CLUBS",
+"q": "Which English club left its traditional home, Goodison Park, for a new waterfront stadium in 2025?",
+"a": "Everton",
+"alt": [],
+"person": true
+},
+{
+"id": "club-57",
+"topic": "CLUBS",
+"q": "Which Italian club went unbeaten for a record 58 consecutive Serie A matches between 1991 and 1993?",
+"a": "AC Milan",
+"alt": [
+"milan"
+],
+"person": true
+},
+{
+"id": "club-59",
+"topic": "CLUBS",
+"q": "Which English club has won the most FA Cup titles, with 14 as of the 2019-20 season?",
+"a": "Arsenal",
+"alt": [],
+"person": true
+},
+{
+"id": "club-60",
+"topic": "CLUBS",
+"q": "Which Spanish club has won the most Copa del Rey titles?",
+"a": "Barcelona",
+"alt": [],
+"person": true
+},
+{
+"id": "club-61",
+"topic": "CLUBS",
+"q": "Which German club has won the most DFB-Pokal (German Cup) titles?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": true
+},
+{
+"id": "club-62",
+"topic": "CLUBS",
+"q": "Which Italian club has won the most Coppa Italia titles?",
+"a": "Juventus",
+"alt": [],
+"person": true
+},
+{
+"id": "club-63",
+"topic": "CLUBS",
+"q": "Which club completed English football's first-ever league and FA Cup \"double,\" in the 1888-89 season?",
+"a": "Preston North End",
+"alt": [
+"preston"
+],
+"person": true
+},
+{
+"id": "club-64",
+"topic": "CLUBS",
+"q": "Which club completed English football's first league and FA Cup \"double\" of the 20th century, in 1960-61?",
+"a": "Tottenham Hotspur",
+"alt": [
+"tottenham",
+"spurs"
+],
+"person": true
+},
+{
+"id": "club-65",
+"topic": "CLUBS",
+"q": "For which Brazilian club did Pelé spend almost his entire club career?",
+"a": "Santos",
+"alt": [],
+"person": false
+},
+{
+"id": "club-66",
+"topic": "CLUBS",
+"q": "Which Argentine club gave a teenage Diego Maradona his first senior club appearances?",
+"a": "Argentinos Juniors",
+"alt": [
+"argentinos"
+],
+"person": true
+},
+{
+"id": "club-67",
+"topic": "CLUBS",
+"q": "Which Argentine giant did Diego Maradona play for before moving to Europe in 1982?",
+"a": "Boca Juniors",
+"alt": [
+"boca"
+],
+"person": true
+},
+{
+"id": "club-68",
+"topic": "CLUBS",
+"q": "Which Italian club signed Diego Maradona for a world-record transfer fee in 1984?",
+"a": "Napoli",
+"alt": [],
+"person": true
+},
+{
+"id": "club-69",
+"topic": "CLUBS",
+"q": "Which Portuguese club gave Cristiano Ronaldo his first professional contract?",
+"a": "Sporting CP",
+"alt": [
+"sporting",
+"sporting lisbon"
+],
+"person": true
+},
+{
+"id": "club-70",
+"topic": "CLUBS",
+"q": "In which year did Manchester United sign Cristiano Ronaldo from Sporting CP?",
+"a": "2003",
+"alt": [],
+"person": false
+},
+{
+"id": "club-71",
+"topic": "CLUBS",
+"q": "Which Argentine club did Lionel Messi support and play youth football for before moving to Barcelona's academy?",
+"a": "Newell's Old Boys",
+"alt": [
+"newells",
+"newell's"
+],
+"person": true
+},
+{
+"id": "club-72",
+"topic": "CLUBS",
+"q": "What is the name of Barcelona's famous youth academy that produced Messi, Xavi, and Iniesta?",
+"a": "La Masia",
+"alt": [],
+"person": false
+},
+{
+"id": "club-73",
+"topic": "CLUBS",
+"q": "Which club did Lionel Messi join in 2021 after leaving Barcelona?",
+"a": "Paris Saint-Germain",
+"alt": [
+"psg",
+"paris sg",
+"paris"
+],
+"person": false
+},
+{
+"id": "club-74",
+"topic": "CLUBS",
+"q": "Which American club did Lionel Messi join in 2023?",
+"a": "Inter Miami",
+"alt": [
+"inter miami cf"
+],
+"person": false
+},
+{
+"id": "club-75",
+"topic": "CLUBS",
+"q": "Which Saudi Arabian club did Cristiano Ronaldo join in January 2023?",
+"a": "Al-Nassr",
+"alt": [
+"al nassr",
+"alnassr"
+],
+"person": false
+},
+{
+"id": "club-76",
+"topic": "CLUBS",
+"q": "Which English club did David Beckham play for before his 2003 move to Real Madrid?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": true
+},
+{
+"id": "club-77",
+"topic": "CLUBS",
+"q": "Which American club did David Beckham join in 2007?",
+"a": "LA Galaxy",
+"alt": [],
+"person": false
+},
+{
+"id": "club-78",
+"topic": "CLUBS",
+"q": "Which investment group, based in Abu Dhabi, has owned Manchester City since 2008?",
+"a": "Abu Dhabi United Group",
+"alt": [
+"adug",
+"city football group"
+],
+"person": false
+},
+{
+"id": "club-79",
+"topic": "CLUBS",
+"q": "Which country's sovereign wealth fund has owned Paris Saint-Germain since 2011?",
+"a": "Qatar",
+"alt": [
+"qatar sports investments",
+"qsi"
+],
+"person": false
+},
+{
+"id": "club-80",
+"topic": "CLUBS",
+"q": "Which American businessman is the majority owner of Arsenal?",
+"a": "Stan Kroenke",
+"alt": [],
+"person": true
+},
+{
+"id": "club-81",
+"topic": "CLUBS",
+"q": "Which British billionaire's company, INEOS, took a minority stake and footballing control of Manchester United in 2024?",
+"a": "Jim Ratcliffe",
+"alt": [
+"sir jim ratcliffe"
+],
+"person": true
+},
+{
+"id": "club-82",
+"topic": "CLUBS",
+"q": "Which historic English club was expelled from the Football League in 2019 due to financial insolvency?",
+"a": "Bury",
+"alt": [],
+"person": true
+},
+{
+"id": "club-83",
+"topic": "CLUBS",
+"q": "Which Italian giant was stripped of its 2004-05 and 2005-06 Serie A titles and relegated following the \"Calciopoli\" match-fixing scandal?",
+"a": "Juventus",
+"alt": [],
+"person": true
+},
+{
+"id": "club-84",
+"topic": "CLUBS",
+"q": "In which year was the Premier League founded, breaking away from the old Football League First Division?",
+"a": "1992",
+"alt": [],
+"person": false
+},
+{
+"id": "club-85",
+"topic": "CLUBS",
+"q": "What was English football's top division known as before the Premier League era began?",
+"a": "The First Division",
+"alt": [],
+"person": false
+},
+{
+"id": "club-86",
+"topic": "CLUBS",
+"q": "Which club won the inaugural Premier League title in the 1992-93 season?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "club-87",
+"topic": "CLUBS",
+"q": "Which club won the first Scottish Premiership title after the league's 2013 rebrand?",
+"a": "Celtic",
+"alt": [],
+"person": true
+},
+{
+"id": "club-88",
+"topic": "CLUBS",
+"q": "Which English club, founded in 1857, is recognized as the oldest football club in the world?",
+"a": "Sheffield FC",
+"alt": [
+"sheffield"
+],
+"person": true
+},
+{
+"id": "club-89",
+"topic": "CLUBS",
+"q": "Which club is the oldest still playing in the English Football League, founded in 1862?",
+"a": "Notts County",
+"alt": [],
+"person": false
+},
+{
+"id": "club-91",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Toffees\"?",
+"a": "Everton",
+"alt": [],
+"person": false
+},
+{
+"id": "club-92",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Hammers\"?",
+"a": "West Ham United",
+"alt": [
+"west ham"
+],
+"person": false
+},
+{
+"id": "club-93",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Magpies,\" playing in black and white stripes and based in Newcastle?",
+"a": "Newcastle United",
+"alt": [
+"newcastle"
+],
+"person": false
+},
+{
+"id": "club-94",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Baggies\"?",
+"a": "West Bromwich Albion",
+"alt": [
+"west brom",
+"wba"
+],
+"person": false
+},
+{
+"id": "club-95",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"Spurs\"?",
+"a": "Tottenham Hotspur",
+"alt": [
+"tottenham",
+"spurs"
+],
+"person": false
+},
+{
+"id": "club-96",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Foxes\"?",
+"a": "Leicester City",
+"alt": [
+"leicester"
+],
+"person": false
+},
+{
+"id": "club-97",
+"topic": "CLUBS",
+"q": "Which club's 2015-16 Premier League title win, at odds of 5000-1, is considered one of sport's greatest underdog stories?",
+"a": "Leicester City",
+"alt": [
+"leicester"
+],
+"person": false
+},
+{
+"id": "club-98",
+"topic": "CLUBS",
+"q": "Which manager led Leicester City to their shock 2015-16 Premier League title?",
+"a": "Claudio Ranieri",
+"alt": [],
+"person": true
+},
+{
+"id": "club-99",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Saints\"?",
+"a": "Southampton",
+"alt": [],
+"person": false
+},
+{
+"id": "club-100",
+"topic": "CLUBS",
+"q": "Which club is nicknamed \"The Eagles,\" playing in red and blue at Selhurst Park?",
+"a": "Crystal Palace",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-1",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first UEFA European Championship in 1960?",
+"a": "Soviet Union",
+"alt": [
+"ussr",
+"cccp"
+],
+"person": false
+},
+{
+"id": "nat-2",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2020, played in 2021?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-3",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2024?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-4",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2016?",
+"a": "Portugal",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-5",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2012?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-6",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2008?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-7",
+"topic": "NATIONAL TEAMS",
+"q": "Which country has won the most European Championships, with four titles after 2024?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-8",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 1996?",
+"a": "Germany",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-9",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 1992 as a surprise replacement for Yugoslavia?",
+"a": "Denmark",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-10",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 2004 in a major upset?",
+"a": "Greece",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-11",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first Copa América in 1916?",
+"a": "Uruguay",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-12",
+"topic": "NATIONAL TEAMS",
+"q": "Which country has won the most Copa América titles, with 16 after their 2024 win?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-13",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Copa América 2024?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-14",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Copa América 2021?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-15",
+"topic": "NATIONAL TEAMS",
+"q": "Which country hosted Copa América 2024?",
+"a": "United States",
+"alt": [
+"usa",
+"us",
+"america",
+"united states of america"
+],
+"person": false
+},
+{
+"id": "nat-16",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first Africa Cup of Nations in 1957?",
+"a": "Egypt",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-17",
+"topic": "NATIONAL TEAMS",
+"q": "Which country has won the most Africa Cup of Nations titles, with seven as of 2023?",
+"a": "Egypt",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-18",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the 2023 Africa Cup of Nations, played in early 2024?",
+"a": "Ivory Coast",
+"alt": [
+"cote d'ivoire",
+"cote divoire"
+],
+"person": false
+},
+{
+"id": "nat-19",
+"topic": "NATIONAL TEAMS",
+"q": "Which country hosted the 2023 Africa Cup of Nations?",
+"a": "Ivory Coast",
+"alt": [
+"cote d'ivoire",
+"cote divoire"
+],
+"person": false
+},
+{
+"id": "nat-20",
+"topic": "NATIONAL TEAMS",
+"q": "Which continent's football governing body is CONMEBOL?",
+"a": "South America",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-21",
+"topic": "NATIONAL TEAMS",
+"q": "Which continent's football governing body is UEFA?",
+"a": "Europe",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-22",
+"topic": "NATIONAL TEAMS",
+"q": "Which continent's football governing body is CAF?",
+"a": "Africa",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-24",
+"topic": "NATIONAL TEAMS",
+"q": "Which confederation governs football in Asia?",
+"a": "The AFC",
+"alt": [
+"asian football confederation"
+],
+"person": false
+},
+{
+"id": "nat-25",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first AFC Asian Cup in 1956?",
+"a": "South Korea",
+"alt": [
+"korea",
+"korea republic"
+],
+"person": false
+},
+{
+"id": "nat-26",
+"topic": "NATIONAL TEAMS",
+"q": "Which country has won the most AFC Asian Cup titles, with four?",
+"a": "Japan",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-27",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the 2023 AFC Asian Cup, played in early 2024?",
+"a": "Qatar",
+"alt": [
+"qatar sports investments",
+"qsi"
+],
+"person": false
+},
+{
+"id": "nat-28",
+"topic": "NATIONAL TEAMS",
+"q": "What was the name of the FIFA tournament contesting continental champions, last held in 2017?",
+"a": "The Confederations Cup",
+"alt": [
+"fifa confederations cup"
+],
+"person": false
+},
+{
+"id": "nat-29",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the final FIFA Confederations Cup, in 2017?",
+"a": "Germany",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-30",
+"topic": "NATIONAL TEAMS",
+"q": "Which competition, launched in 2018, replaced international friendlies with a structured league system in Europe?",
+"a": "The UEFA Nations League",
+"alt": [
+"nations league"
+],
+"person": false
+},
+{
+"id": "nat-31",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first UEFA Nations League, in 2019?",
+"a": "Portugal",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-32",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the UEFA Nations League in 2023?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-33",
+"topic": "NATIONAL TEAMS",
+"q": "Which country are the reigning Copa America champions after their 2024 title?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-34",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Desert Foxes\"?",
+"a": "Algeria",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-35",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Super Eagles\"?",
+"a": "Nigeria",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-36",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Indomitable Lions\"?",
+"a": "Cameroon",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-37",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Elephants\"?",
+"a": "Ivory Coast",
+"alt": [
+"cote d'ivoire",
+"cote divoire"
+],
+"person": false
+},
+{
+"id": "nat-38",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Atlas Lions\"?",
+"a": "Morocco",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-39",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Taeguk Warriors\"?",
+"a": "South Korea",
+"alt": [
+"korea",
+"korea republic"
+],
+"person": false
+},
+{
+"id": "nat-40",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Samurai Blue\"?",
+"a": "Japan",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-41",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"La Albiceleste\" (\"The White and Sky Blue\")?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-42",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"A Seleção\"?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-43",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"Die Mannschaft\" (\"The Team\")?",
+"a": "Germany",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-44",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"Les Bleus\" (\"The Blues\")?",
+"a": "France",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-45",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"The Three Lions\"?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-46",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"La Roja\" (\"The Red One\")?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-47",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"Gli Azzurri\" (\"The Blues\")?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-48",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's national team is nicknamed \"Oranje\"?",
+"a": "Netherlands",
+"alt": [
+"holland",
+"the netherlands"
+],
+"person": false
+},
+{
+"id": "nat-49",
+"topic": "NATIONAL TEAMS",
+"q": "Which country reached the 2022 World Cup semi-final led by Luka Modrić, its second straight final-four appearance?",
+"a": "Croatia",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-50",
+"topic": "NATIONAL TEAMS",
+"q": "Which country became the first African nation to reach a men's World Cup semi-final, in 2022?",
+"a": "Morocco",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-51",
+"topic": "NATIONAL TEAMS",
+"q": "Which country ended Morocco's run in the 2022 World Cup semi-final?",
+"a": "France",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-52",
+"topic": "NATIONAL TEAMS",
+"q": "Which European heavyweight did Morocco eliminate in the 2022 World Cup quarter-final?",
+"a": "Portugal",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-53",
+"topic": "NATIONAL TEAMS",
+"q": "Which player holds the record for most international caps for a men's national team?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-54",
+"topic": "NATIONAL TEAMS",
+"q": "Which player holds the record for most international goals scored for a men's national team?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-55",
+"topic": "NATIONAL TEAMS",
+"q": "Which Iranian striker previously held the men's international goalscoring record before Cristiano Ronaldo surpassed it?",
+"a": "Ali Daei",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-56",
+"topic": "NATIONAL TEAMS",
+"q": "Which country does Ali Daei represent?",
+"a": "Iran",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-57",
+"topic": "NATIONAL TEAMS",
+"q": "Which country had appeared in every FIFA men's World Cup tournament through 2022, the only team to have done so?",
+"a": "Brazil",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-59",
+"topic": "NATIONAL TEAMS",
+"q": "Which traditional European power failed to qualify for the 2014 World Cup after a playoff defeat to Portugal?",
+"a": "Sweden",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-60",
+"topic": "NATIONAL TEAMS",
+"q": "Which player scored all four of Portugal's goals in their two-legged playoff win over Sweden to reach the 2014 World Cup?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-63",
+"topic": "NATIONAL TEAMS",
+"q": "Which other country co-hosted the 2002 World Cup alongside South Korea?",
+"a": "Japan",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-64",
+"topic": "NATIONAL TEAMS",
+"q": "Which small nation, with a population under half a million, qualified for Euro 2016, its first major tournament?",
+"a": "Iceland",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-65",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did Iceland famously eliminate in the Euro 2016 round of 16?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-66",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won Euro 1988, fielding one of the greatest international teams ever assembled?",
+"a": "Netherlands",
+"alt": [
+"holland",
+"the netherlands"
+],
+"person": false
+},
+{
+"id": "nat-67",
+"topic": "NATIONAL TEAMS",
+"q": "Which legendary Dutch player scored a famous volley in the Euro 1988 final?",
+"a": "Marco van Basten",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-68",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did the Netherlands beat in the Euro 1988 final?",
+"a": "Soviet Union",
+"alt": [
+"ussr",
+"cccp"
+],
+"person": false
+},
+{
+"id": "nat-69",
+"topic": "NATIONAL TEAMS",
+"q": "Which trophy is awarded to the winner of the UEFA European Championship?",
+"a": "The Henri Delaunay Trophy",
+"alt": [
+"henri delaunay"
+],
+"person": false
+},
+{
+"id": "nat-71",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first FIFA Women's World Cup, in 1991?",
+"a": "United States",
+"alt": [
+"usa",
+"us",
+"america",
+"united states of america"
+],
+"person": false
+},
+{
+"id": "nat-72",
+"topic": "NATIONAL TEAMS",
+"q": "Which country has won the most FIFA Women's World Cup titles, with four?",
+"a": "United States",
+"alt": [
+"usa",
+"us",
+"america",
+"united states of america"
+],
+"person": false
+},
+{
+"id": "nat-73",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the 2023 FIFA Women's World Cup?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-75",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the first UEFA Women's Championship, in 1984?",
+"a": "Sweden",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-76",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the UEFA Women's Euro 2022, hosted on home soil?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-77",
+"topic": "NATIONAL TEAMS",
+"q": "Which country lost the 1954 World Cup final despite being heavy favorites, in the \"Miracle of Bern\"?",
+"a": "Hungary",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-78",
+"topic": "NATIONAL TEAMS",
+"q": "What was Hungary's legendary national team of the early 1950s nicknamed?",
+"a": "The Mighty Magyars",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-79",
+"topic": "NATIONAL TEAMS",
+"q": "Which legendary Hungarian forward of the 1950s scored 84 goals in 85 international matches?",
+"a": "Ferenc Puskás",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-80",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did Ferenc Puskás represent at international level after leaving Hungary following the 1956 uprising?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-81",
+"topic": "NATIONAL TEAMS",
+"q": "Which Spanish club did Ferenc Puskás join after leaving Hungary?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": true
+},
+{
+"id": "nat-82",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did Italy beat 4-3 after extra time in the legendary 1970 World Cup semi-final dubbed the \"Game of the Century\"?",
+"a": "West Germany",
+"alt": [
+"germany"
+],
+"person": false
+},
+{
+"id": "nat-83",
+"topic": "NATIONAL TEAMS",
+"q": "What is the dramatic 1970 World Cup semi-final between Italy and West Germany commonly nicknamed?",
+"a": "The Game of the Century",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-84",
+"topic": "NATIONAL TEAMS",
+"q": "Which country is the reigning Euro 2024 champion?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-85",
+"topic": "NATIONAL TEAMS",
+"q": "Which stadium hosted the Euro 2024 final?",
+"a": "The Olympiastadion",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-86",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did Spain beat in the Euro 2024 final?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-87",
+"topic": "NATIONAL TEAMS",
+"q": "Which player scored the winning goal for Spain in the Euro 2024 final?",
+"a": "Mikel Oyarzabal",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-88",
+"topic": "NATIONAL TEAMS",
+"q": "Which 16-year-old Spanish winger was named Young Player of the Tournament at Euro 2024?",
+"a": "Lamine Yamal",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-89",
+"topic": "NATIONAL TEAMS",
+"q": "Which country won the Africa Cup of Nations on home soil in early 2024 (the 2023 edition)?",
+"a": "Ivory Coast",
+"alt": [
+"cote d'ivoire",
+"cote divoire"
+],
+"person": false
+},
+{
+"id": "nat-90",
+"topic": "NATIONAL TEAMS",
+"q": "Which country did Ivory Coast beat in the 2023 Africa Cup of Nations final?",
+"a": "Nigeria",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-91",
+"topic": "NATIONAL TEAMS",
+"q": "What is Mexico's men's national team commonly nicknamed?",
+"a": "El Tri",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-92",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's men's national team is nicknamed \"Los Cafeteros\" (\"The Coffee Growers\")?",
+"a": "Colombia",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-93",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's men's national team is nicknamed \"La Vinotinto\" (\"The Wine-Red\")?",
+"a": "Venezuela",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-94",
+"topic": "NATIONAL TEAMS",
+"q": "Which country's men's national team is nicknamed \"La Celeste\" (\"The Sky Blue\")?",
+"a": "Uruguay",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-95",
+"topic": "NATIONAL TEAMS",
+"q": "Which Spanish midfielder was named Player of the Tournament at Euro 2024?",
+"a": "Rodri",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-96",
+"topic": "NATIONAL TEAMS",
+"q": "Which Uruguayan striker was banned for biting an opponent at the 2014 World Cup?",
+"a": "Luis Suárez",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-97",
+"topic": "NATIONAL TEAMS",
+"q": "Which Italian defender was bitten by Luis Suárez at the 2014 World Cup?",
+"a": "Giorgio Chiellini",
+"alt": [],
+"person": true
+},
+{
+"id": "nat-98",
+"topic": "NATIONAL TEAMS",
+"q": "Which country was eliminated from the 2014 World Cup group stage after losing to Uruguay in the match where Suárez bit Chiellini?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "nat-99",
+"topic": "NATIONAL TEAMS",
+"q": "Who scored the only goal as Uruguay beat Italy 1-0 in that 2014 World Cup group match?",
+"a": "Diego Godín",
+"alt": [],
+"person": true
+},
+{
+"id": "law-1",
+"topic": "LAWS OF THE GAME",
+"q": "How many players are on a football team on the pitch at one time, including the goalkeeper?",
+"a": "11",
+"alt": [],
+"person": false
+},
+{
+"id": "law-2",
+"topic": "LAWS OF THE GAME",
+"q": "What is the standard length of a football match, excluding stoppage time?",
+"a": "90 minutes",
+"alt": [
+"90",
+"90 mins",
+"90 metres"
+],
+"person": false
+},
+{
+"id": "law-3",
+"topic": "LAWS OF THE GAME",
+"q": "How many halves is a standard football match divided into?",
+"a": "Two",
+"alt": [
+"2"
+],
+"person": false
+},
+{
+"id": "law-4",
+"topic": "LAWS OF THE GAME",
+"q": "How long is each half of a standard football match?",
+"a": "45 minutes",
+"alt": [
+"45",
+"45 mins",
+"45 metres"
+],
+"person": false
+},
+{
+"id": "law-5",
+"topic": "LAWS OF THE GAME",
+"q": "Who is responsible for adding on stoppage time at the end of each half?",
+"a": "The referee",
+"alt": [],
+"person": true
+},
+{
+"id": "law-6",
+"topic": "LAWS OF THE GAME",
+"q": "How many substitutions are permitted per team in a standard competitive match under current rules?",
+"a": "Five",
+"alt": [
+"5"
+],
+"person": false
+},
+{
+"id": "law-7",
+"topic": "LAWS OF THE GAME",
+"q": "What is awarded when a defending player commits a foul inside their own penalty area?",
+"a": "A penalty kick",
+"alt": [
+"penalty kick"
+],
+"person": false
+},
+{
+"id": "law-8",
+"topic": "LAWS OF THE GAME",
+"q": "From what distance is a penalty kick taken?",
+"a": "11 meters",
+"alt": [
+"12 yards",
+"11",
+"11m",
+"11 metres",
+"12"
+],
+"person": false
+},
+{
+"id": "law-9",
+"topic": "LAWS OF THE GAME",
+"q": "What color card does a referee show for a cautionable offense?",
+"a": "Yellow",
+"alt": [
+"yellow card"
+],
+"person": false
+},
+{
+"id": "law-10",
+"topic": "LAWS OF THE GAME",
+"q": "What color card does a referee show to send a player off the field?",
+"a": "Red",
+"alt": [
+"red card"
+],
+"person": false
+},
+{
+"id": "law-12",
+"topic": "LAWS OF THE GAME",
+"q": "What is it called when the ball goes out of play over the touchline and is restarted by the opposing team with their hands?",
+"a": "A throw-in",
+"alt": [
+"throw-in"
+],
+"person": false
+},
+{
+"id": "law-13",
+"topic": "LAWS OF THE GAME",
+"q": "How many feet must remain on the ground when a player takes a throw-in?",
+"a": "Both",
+"alt": [],
+"person": false
+},
+{
+"id": "law-14",
+"topic": "LAWS OF THE GAME",
+"q": "What is awarded when the ball crosses the goal line, last touched by an attacking player, without a goal being scored?",
+"a": "A goal kick",
+"alt": [
+"goal kick"
+],
+"person": false
+},
+{
+"id": "law-15",
+"topic": "LAWS OF THE GAME",
+"q": "What is awarded when the ball crosses the goal line, last touched by a defending player, without a goal being scored?",
+"a": "A corner kick",
+"alt": [
+"corner kick"
+],
+"person": false
+},
+{
+"id": "law-17",
+"topic": "LAWS OF THE GAME",
+"q": "What rule prevents an attacking player from gaining an advantage from being in an advanced position when the ball is played to them?",
+"a": "Offside",
+"alt": [],
+"person": false
+},
+{
+"id": "law-18",
+"topic": "LAWS OF THE GAME",
+"q": "How many match officials are typically on the field during a professional match?",
+"a": "Three",
+"alt": [
+"3"
+],
+"person": false
+},
+{
+"id": "law-19",
+"topic": "LAWS OF THE GAME",
+"q": "What system, used widely from 2018-19 onward, uses video replays to assist referees with key decisions?",
+"a": "VAR",
+"alt": [
+"video assistant referee"
+],
+"person": false
+},
+{
+"id": "law-22",
+"topic": "LAWS OF THE GAME",
+"q": "Who governs and publishes the official Laws of the Game for football worldwide?",
+"a": "IFAB",
+"alt": [
+"international football association board"
+],
+"person": true
+},
+{
+"id": "law-23",
+"topic": "LAWS OF THE GAME",
+"q": "In which year was the International Football Association Board founded?",
+"a": "1886",
+"alt": [],
+"person": false
+},
+{
+"id": "law-25",
+"topic": "LAWS OF THE GAME",
+"q": "What is the minimum number of players a team must have on the pitch to continue a match?",
+"a": "Seven",
+"alt": [
+"7"
+],
+"person": false
+},
+{
+"id": "law-26",
+"topic": "LAWS OF THE GAME",
+"q": "How long is halftime in a professional match?",
+"a": "15 minutes",
+"alt": [
+"15",
+"15 mins",
+"15 metres"
+],
+"person": false
+},
+{
+"id": "law-31",
+"topic": "LAWS OF THE GAME",
+"q": "What type of free kick is awarded for a handball offense?",
+"a": "A direct free kick",
+"alt": [
+"direct free kick"
+],
+"person": false
+},
+{
+"id": "law-32",
+"topic": "LAWS OF THE GAME",
+"q": "What type of free kick is awarded for an offside offense?",
+"a": "An indirect free kick",
+"alt": [
+"indirect free kick"
+],
+"person": false
+},
+{
+"id": "law-33",
+"topic": "LAWS OF THE GAME",
+"q": "How far must defending players stand from the ball during a direct or indirect free kick?",
+"a": "9.15 meters",
+"alt": [
+"10 yards",
+"9.15",
+"9.15m",
+"9.15 metres",
+"10"
+],
+"person": false
+},
+{
+"id": "law-37",
+"topic": "LAWS OF THE GAME",
+"q": "What is the term for an attacking player gaining an advantage from being nearer the opponent's goal line than both the ball and the second-last defender when the ball is played?",
+"a": "Offside",
+"alt": [],
+"person": false
+},
+{
+"id": "law-40",
+"topic": "LAWS OF THE GAME",
+"q": "What is the marked area immediately in front of the goal, six yards out, where goal kicks are taken, called?",
+"a": "The goal area",
+"alt": [
+"six-yard box"
+],
+"person": false
+},
+{
+"id": "law-41",
+"topic": "LAWS OF THE GAME",
+"q": "What is the larger marked area, 18 yards from the goal line, where a foul results in a penalty, called?",
+"a": "The penalty area",
+"alt": [],
+"person": false
+},
+{
+"id": "law-42",
+"topic": "LAWS OF THE GAME",
+"q": "How far from the goal line is the penalty spot?",
+"a": "11 meters",
+"alt": [
+"12 yards",
+"11",
+"11m",
+"11 metres",
+"12"
+],
+"person": false
+},
+{
+"id": "law-43",
+"topic": "LAWS OF THE GAME",
+"q": "What is the semicircle outside the penalty area called, marking where other players must stand during a penalty kick?",
+"a": "The penalty arc",
+"alt": [
+"the D"
+],
+"person": false
+},
+{
+"id": "law-44",
+"topic": "LAWS OF THE GAME",
+"q": "What happens if a match is level after 90 minutes in a knockout competition that requires a winner?",
+"a": "Extra time",
+"alt": [],
+"person": false
+},
+{
+"id": "law-45",
+"topic": "LAWS OF THE GAME",
+"q": "How long is extra time, when played?",
+"a": "30 minutes",
+"alt": [
+"30",
+"30 mins",
+"30 metres"
+],
+"person": false
+},
+{
+"id": "law-46",
+"topic": "LAWS OF THE GAME",
+"q": "What decides the winner if a knockout match remains level after extra time?",
+"a": "A penalty shootout",
+"alt": [
+"penalty shootout"
+],
+"person": false
+},
+{
+"id": "law-47",
+"topic": "LAWS OF THE GAME",
+"q": "How many penalty kicks does each team initially take in a standard penalty shootout?",
+"a": "Five",
+"alt": [
+"5"
+],
+"person": false
+},
+{
+"id": "law-48",
+"topic": "LAWS OF THE GAME",
+"q": "What happens if a penalty shootout remains tied after both teams have taken five penalties?",
+"a": "Sudden death",
+"alt": [],
+"person": false
+},
+{
+"id": "law-52",
+"topic": "LAWS OF THE GAME",
+"q": "What is the official term for the pitch-side monitor a referee uses to personally review a decision during a VAR review?",
+"a": "The Referee Review Area",
+"alt": [
+"RRA"
+],
+"person": false
+},
+{
+"id": "law-53",
+"topic": "LAWS OF THE GAME",
+"q": "What is the term for a defensive tactic where players deliberately move forward to catch opponents in an offside position?",
+"a": "The offside trap",
+"alt": [],
+"person": false
+},
+{
+"id": "law-56",
+"topic": "LAWS OF THE GAME",
+"q": "What is the maximum number of players a team can name in a FIFA World Cup squad since 2022?",
+"a": "26",
+"alt": [],
+"person": false
+},
+{
+"id": "law-57",
+"topic": "LAWS OF THE GAME",
+"q": "What was the standard FIFA World Cup squad size limit before it was expanded to 26 in 2022?",
+"a": "23",
+"alt": [],
+"person": false
+},
+{
+"id": "law-58",
+"topic": "LAWS OF THE GAME",
+"q": "What technology, used since 2014 in some major tournaments, instantly confirms whether the ball has fully crossed the goal line?",
+"a": "Goal-line technology",
+"alt": [],
+"person": false
+},
+{
+"id": "law-59",
+"topic": "LAWS OF THE GAME",
+"q": "In which World Cup was goal-line technology first used?",
+"a": "2014",
+"alt": [],
+"person": false
+},
+{
+"id": "law-60",
+"topic": "LAWS OF THE GAME",
+"q": "What term describes a foul that denies an opponent an obvious goal-scoring opportunity, often resulting in a red card?",
+"a": "DOGSO",
+"alt": [
+"denial of an obvious goal scoring opportunity",
+"denying an obvious goal scoring opportunity"
+],
+"person": false
+},
+{
+"id": "law-61",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number in the official Laws of the Game covers the offside rule?",
+"a": "Law 11",
+"alt": [
+"11"
+],
+"person": false
+},
+{
+"id": "law-62",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers fouls and misconduct?",
+"a": "Law 12",
+"alt": [
+"12"
+],
+"person": false
+},
+{
+"id": "law-63",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the laws regarding the ball itself?",
+"a": "Law 2",
+"alt": [
+"2"
+],
+"person": false
+},
+{
+"id": "law-64",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the number of players?",
+"a": "Law 3",
+"alt": [
+"3"
+],
+"person": false
+},
+{
+"id": "law-65",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers players' equipment?",
+"a": "Law 4",
+"alt": [
+"4"
+],
+"person": false
+},
+{
+"id": "law-66",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the referee?",
+"a": "Law 5",
+"alt": [
+"5"
+],
+"person": false
+},
+{
+"id": "law-67",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers assistant referees?",
+"a": "Law 6",
+"alt": [
+"6"
+],
+"person": false
+},
+{
+"id": "law-68",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the duration of the match?",
+"a": "Law 7",
+"alt": [
+"7"
+],
+"person": false
+},
+{
+"id": "law-69",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the start and restart of play?",
+"a": "Law 8",
+"alt": [
+"8"
+],
+"person": false
+},
+{
+"id": "law-70",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the ball in and out of play?",
+"a": "Law 9",
+"alt": [
+"9"
+],
+"person": false
+},
+{
+"id": "law-71",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the method of scoring?",
+"a": "Law 10",
+"alt": [
+"10"
+],
+"person": false
+},
+{
+"id": "law-72",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers free kicks?",
+"a": "Law 13",
+"alt": [
+"13"
+],
+"person": false
+},
+{
+"id": "law-73",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the penalty kick?",
+"a": "Law 14",
+"alt": [
+"14"
+],
+"person": false
+},
+{
+"id": "law-74",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the throw-in?",
+"a": "Law 15",
+"alt": [
+"15"
+],
+"person": false
+},
+{
+"id": "law-75",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the goal kick?",
+"a": "Law 16",
+"alt": [
+"16"
+],
+"person": false
+},
+{
+"id": "law-76",
+"topic": "LAWS OF THE GAME",
+"q": "Which law number covers the corner kick?",
+"a": "Law 17",
+"alt": [
+"17"
+],
+"person": false
+},
+{
+"id": "law-77",
+"topic": "LAWS OF THE GAME",
+"q": "How many total Laws of the Game are there, as maintained by IFAB?",
+"a": "17",
+"alt": [],
+"person": false
+},
+{
+"id": "law-78",
+"topic": "LAWS OF THE GAME",
+"q": "Which law covers the field of play and its dimensions?",
+"a": "Law 1",
+"alt": [
+"1"
+],
+"person": false
+},
+{
+"id": "law-79",
+"topic": "LAWS OF THE GAME",
+"q": "What is the term for a foul committed to stop a promising attack, often resulting in a yellow card even outside the penalty area?",
+"a": "A tactical foul",
+"alt": [
+"tactical foul"
+],
+"person": false
+},
+{
+"id": "law-85",
+"topic": "LAWS OF THE GAME",
+"q": "What is it called when a referee allows play to continue despite a foul because stopping would benefit the team that committed it?",
+"a": "Advantage",
+"alt": [],
+"person": false
+},
+{
+"id": "law-87",
+"topic": "LAWS OF THE GAME",
+"q": "What piece of protective equipment must all outfield players wear under the Laws of the Game?",
+"a": "Shin guards",
+"alt": [],
+"person": false
+},
+{
+"id": "law-89",
+"topic": "LAWS OF THE GAME",
+"q": "What is the technical term for the restart used after a goal is scored?",
+"a": "A kick-off",
+"alt": [
+"kick-off"
+],
+"person": false
+},
+{
+"id": "law-91",
+"topic": "LAWS OF THE GAME",
+"q": "What is the minimum distance opponents must stand from the ball at a corner kick?",
+"a": "9.15 meters",
+"alt": [
+"10 yards",
+"9.15",
+"9.15m",
+"9.15 metres",
+"10"
+],
+"person": false
+},
+{
+"id": "law-92",
+"topic": "LAWS OF THE GAME",
+"q": "Who has the final authority on all facts connected with play during a match, even when VAR is in use?",
+"a": "The referee",
+"alt": [],
+"person": true
+},
+{
+"id": "law-93",
+"topic": "LAWS OF THE GAME",
+"q": "How far must a defensive wall retreat from the ball at a free kick?",
+"a": "9.15 meters",
+"alt": [
+"10 yards",
+"9.15",
+"9.15m",
+"9.15 metres",
+"10"
+],
+"person": false
+},
+{
+"id": "law-98",
+"topic": "LAWS OF THE GAME",
+"q": "What is it called when a team concedes a free kick for impeding an opponent's progress without making contact?",
+"a": "Impeding",
+"alt": [
+"obstruction"
+],
+"person": false
+},
+{
+"id": "law-100",
+"topic": "LAWS OF THE GAME",
+"q": "What is the standard term for the line marking the midpoint of the pitch, where kick-offs take place?",
+"a": "The halfway line",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-1",
+"topic": "FAMOUS MOMENTS",
+"q": "Which commentator's famous call, \"They think it's all over... it is now!\" accompanied England's fourth goal in the 1966 World Cup final?",
+"a": "Kenneth Wolstenholme",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-2",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club's fans are famous worldwide for singing \"You'll Never Walk Alone\" before kickoff?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-3",
+"topic": "FAMOUS MOMENTS",
+"q": "From which 1945 stage musical is \"You'll Never Walk Alone\" originally taken?",
+"a": "Carousel",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-4",
+"topic": "FAMOUS MOMENTS",
+"q": "Which band's 1963 cover of \"You'll Never Walk Alone\" became closely associated with Liverpool FC?",
+"a": "Gerry and the Pacemakers",
+"alt": [
+"gerry & the pacemakers"
+],
+"person": false
+},
+{
+"id": "mom-5",
+"topic": "FAMOUS MOMENTS",
+"q": "Which legendary Liverpool manager built the foundations of the club's success in the 1960s and is known for several famous quotes about football's importance?",
+"a": "Bill Shankly",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-6",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Argentine forward scored a stunning solo goal, dribbling from near the halfway line past several opponents, for Barcelona against Getafe in a 2007 Copa del Rey match?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-7",
+"topic": "FAMOUS MOMENTS",
+"q": "Which competition, first held in 1960, is South America's club equivalent of the Champions League?",
+"a": "The Copa Libertadores",
+"alt": [
+"libertadores"
+],
+"person": false
+},
+{
+"id": "mom-8",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Argentine club has won the most Copa Libertadores titles, with seven?",
+"a": "Independiente",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-9",
+"topic": "FAMOUS MOMENTS",
+"q": "Which competition sits directly below the Europa League in UEFA's three-tier club competition system launched in 2021?",
+"a": "The Conference League",
+"alt": [
+"europa conference league",
+"uefa europa conference league",
+"conference"
+],
+"person": false
+},
+{
+"id": "mom-10",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club won the first UEFA Europa Conference League, in 2022?",
+"a": "Roma",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-11",
+"topic": "FAMOUS MOMENTS",
+"q": "Who managed Roma to their 2022 Europa Conference League title?",
+"a": "José Mourinho",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-13",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club has won the most UEFA Cup/Europa League titles, with seven as of 2023?",
+"a": "Sevilla",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-14",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club won the Europa League in 2023?",
+"a": "Sevilla",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-15",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club won the Europa League in 2024?",
+"a": "Atalanta",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-16",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club won the Europa League in 2025, their first major trophy in 17 years?",
+"a": "Tottenham Hotspur",
+"alt": [
+"tottenham",
+"spurs"
+],
+"person": false
+},
+{
+"id": "mom-18",
+"topic": "FAMOUS MOMENTS",
+"q": "What is the term for a major cup upset, when a lower-division team beats a top-flight opponent?",
+"a": "A giant-killing",
+"alt": [
+"giant-killing"
+],
+"person": false
+},
+{
+"id": "mom-19",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Hollywood actor, alongside Rob McElhenney, became co-owner of Wrexham AFC in 2021?",
+"a": "Ryan Reynolds",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-20",
+"topic": "FAMOUS MOMENTS",
+"q": "Which television documentary series chronicles Wrexham's rise under its Hollywood ownership?",
+"a": "Welcome to Wrexham",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-21",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Dutch forward scored a famous turn-and-finish goal for Arsenal against Newcastle in 2002, flicking the ball around a defender?",
+"a": "Dennis Bergkamp",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-22",
+"topic": "FAMOUS MOMENTS",
+"q": "Which English midfielder scored an iconic goal from inside his own half for Manchester United against Wimbledon in 1996?",
+"a": "David Beckham",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-23",
+"topic": "FAMOUS MOMENTS",
+"q": "Which goalkeeper did David Beckham famously lob from the halfway line in that 1996 goal?",
+"a": "Neil Sullivan",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-24",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Argentine striker's dramatic last-minute goal against QPR in 2012 won Manchester City their first Premier League title?",
+"a": "Sergio Agüero",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-25",
+"topic": "FAMOUS MOMENTS",
+"q": "Which commentator's iconic call became famous during that dramatic 2012 title-deciding goal?",
+"a": "Martin Tyler",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-26",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Brazilian midfielder scored a famous free-kick lob over goalkeeper David Seaman in the 2002 World Cup quarter-final?",
+"a": "Ronaldinho",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-27",
+"topic": "FAMOUS MOMENTS",
+"q": "Which England goalkeeper was lobbed by that famous Ronaldinho free kick in 2002?",
+"a": "David Seaman",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-29",
+"topic": "FAMOUS MOMENTS",
+"q": "Which player scored a spectacular bicycle-kick goal for Real Madrid against Juventus in the 2018 Champions League quarter-final, earning a standing ovation from the home fans?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-30",
+"topic": "FAMOUS MOMENTS",
+"q": "In which Italian city did Ronaldo score that famous 2018 bicycle-kick goal?",
+"a": "Turin",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-31",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club did Cristiano Ronaldo join just months after scoring that iconic goal against them?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-32",
+"topic": "FAMOUS MOMENTS",
+"q": "In which year was the famous World Cup quarter-final between Argentina and England that featured both the \"Hand of God\" and the \"Goal of the Century\"?",
+"a": "1986",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-33",
+"topic": "FAMOUS MOMENTS",
+"q": "Who scored the \"Goal of the Century,\" dribbling from the halfway line past five England players in that same 1986 match?",
+"a": "Diego Maradona",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-34",
+"topic": "FAMOUS MOMENTS",
+"q": "Which country did Argentina beat 2-1, with both Maradona goals, in that famous 1986 World Cup quarter-final?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-35",
+"topic": "FAMOUS MOMENTS",
+"q": "Which 1958 air disaster killed several Manchester United players, known as the \"Busby Babes,\" after a European Cup match in Belgrade?",
+"a": "The Munich air disaster",
+"alt": [
+"munich"
+],
+"person": false
+},
+{
+"id": "mom-36",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Manchester United manager built the \"Busby Babes\" generation decimated by the 1958 Munich air disaster?",
+"a": "Matt Busby",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-37",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Italian club lost its entire first-team squad in a 1949 air disaster near Turin, known as the Superga disaster?",
+"a": "Torino",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-40",
+"topic": "FAMOUS MOMENTS",
+"q": "Which stadium hosted that record attendance for the 1950 World Cup final?",
+"a": "The Maracanã",
+"alt": [
+"maracana"
+],
+"person": false
+},
+{
+"id": "mom-41",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club's shirt sponsor was famously \"JVC\" throughout much of the 1980s and 1990s?",
+"a": "Arsenal",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-42",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club's shirt sponsor was famously \"Sharp\" throughout the 1980s and 1990s?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "mom-44",
+"topic": "FAMOUS MOMENTS",
+"q": "Which airline's name appears on Arsenal's home ground, Emirates Stadium, as its naming-rights sponsor?",
+"a": "Emirates",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-45",
+"topic": "FAMOUS MOMENTS",
+"q": "Which bank has sponsored Liverpool's shirt since 2010?",
+"a": "Standard Chartered",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-46",
+"topic": "FAMOUS MOMENTS",
+"q": "Which e-commerce company became Barcelona's shirt sponsor in 2017?",
+"a": "Rakuten",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-47",
+"topic": "FAMOUS MOMENTS",
+"q": "Before accepting a paid shirt sponsor in 2006, which charity's logo did Barcelona wear on their shirts without payment, in an unusual reverse-sponsorship arrangement?",
+"a": "UNICEF",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-48",
+"topic": "FAMOUS MOMENTS",
+"q": "Which football-themed film starred Sylvester Stallone and Pelé, depicting a prisoner-of-war football match, released in 1981?",
+"a": "Escape to Victory",
+"alt": [
+"victory"
+],
+"person": false
+},
+{
+"id": "mom-49",
+"topic": "FAMOUS MOMENTS",
+"q": "Which 2002 film starred Keira Knightley and Parminder Nagra, about a young woman's passion for football despite family pressure?",
+"a": "Bend It Like Beckham",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-50",
+"topic": "FAMOUS MOMENTS",
+"q": "Which legendary free-kick specialist is the namesake of the film title \"Bend It Like Beckham\"?",
+"a": "David Beckham",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-51",
+"topic": "FAMOUS MOMENTS",
+"q": "Which football documentary series chronicled Sunderland AFC's struggles, released on Netflix in 2018?",
+"a": "Sunderland 'Til I Die",
+"alt": [
+"sunderland til i die"
+],
+"person": false
+},
+{
+"id": "mom-52",
+"topic": "FAMOUS MOMENTS",
+"q": "Which football video game franchise, long published by EA under license from FIFA, was rebranded as EA Sports FC in 2023?",
+"a": "FIFA",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-53",
+"topic": "FAMOUS MOMENTS",
+"q": "Which video game franchise, published by Konami, is a longtime rival to the FIFA/EA Sports FC series?",
+"a": "eFootball",
+"alt": [
+"Pro Evolution Soccer"
+],
+"person": false
+},
+{
+"id": "mom-54",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number is traditionally associated with a team's main striker?",
+"a": "9",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-55",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number is traditionally associated with a team's creative playmaker or star attacker?",
+"a": "10",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-56",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number is traditionally worn by the goalkeeper?",
+"a": "1",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-57",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number did Pelé famously wear for Brazil and Santos?",
+"a": "10",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-58",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number did Diego Maradona famously wear for Argentina and Napoli?",
+"a": "10",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-59",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number did Lionel Messi wear for most of his Barcelona career?",
+"a": "10",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-60",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number does Cristiano Ronaldo typically wear for club and country?",
+"a": "7",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-61",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number did George Best famously wear for Manchester United?",
+"a": "7",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-62",
+"topic": "FAMOUS MOMENTS",
+"q": "Which shirt number did David Beckham famously wear for Manchester United and England?",
+"a": "7",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-63",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Northern Irish winger, famous for his skill and flamboyant lifestyle, played for Manchester United in the 1960s?",
+"a": "George Best",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-64",
+"topic": "FAMOUS MOMENTS",
+"q": "Which trophy, first contested in 1872, is the oldest national football competition in the world?",
+"a": "The FA Cup",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-65",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club won the first-ever FA Cup, in 1872?",
+"a": "Wanderers",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-67",
+"topic": "FAMOUS MOMENTS",
+"q": "In which year was the Football Association (the FA), the first football governing body in the world, founded?",
+"a": "1863",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-68",
+"topic": "FAMOUS MOMENTS",
+"q": "In which country were the first standardized football rules drawn up, leading to the formation of the FA in 1863?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-69",
+"topic": "FAMOUS MOMENTS",
+"q": "Which sport's rules diverged from the FA's 1863 codification by allowing the ball to be handled?",
+"a": "Rugby",
+"alt": [
+"rugby football"
+],
+"person": false
+},
+{
+"id": "mom-71",
+"topic": "FAMOUS MOMENTS",
+"q": "What was the final score of the first-ever international football match, in 1872?",
+"a": "0-0",
+"alt": [
+"0 0",
+"0:0"
+],
+"person": false
+},
+{
+"id": "mom-72",
+"topic": "FAMOUS MOMENTS",
+"q": "In which Scottish city was the first-ever international football match played, in 1872?",
+"a": "Glasgow",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-73",
+"topic": "FAMOUS MOMENTS",
+"q": "Which English football competition, first held in 1960-61, is a knockout tournament now known as the EFL Cup?",
+"a": "The League Cup",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-74",
+"topic": "FAMOUS MOMENTS",
+"q": "Which club has won the most English League Cup (EFL Cup) titles?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-75",
+"topic": "FAMOUS MOMENTS",
+"q": "How many League Cup titles has Liverpool won, the most of any club, as of 2024?",
+"a": "Ten",
+"alt": [
+"10"
+],
+"person": false
+},
+{
+"id": "mom-76",
+"topic": "FAMOUS MOMENTS",
+"q": "Which West Ham and England defender captained England to their only World Cup title, in 1966?",
+"a": "Bobby Moore",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-77",
+"topic": "FAMOUS MOMENTS",
+"q": "Which trophy did Bobby Moore famously lift at Wembley in 1966?",
+"a": "The Jules Rimet Trophy",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-79",
+"topic": "FAMOUS MOMENTS",
+"q": "Which statue, depicting three Manchester United legends together, stands outside Old Trafford?",
+"a": "The United Trinity",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-81",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Scottish striker, part of the \"United Trinity,\" won the Ballon d'Or in 1964?",
+"a": "Denis Law",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-82",
+"topic": "FAMOUS MOMENTS",
+"q": "Which stadium hosts the annual FA Community Shield match at the start of the English football season?",
+"a": "Wembley",
+"alt": [
+"wembley stadium"
+],
+"person": false
+},
+{
+"id": "mom-83",
+"topic": "FAMOUS MOMENTS",
+"q": "Which football anthem, co-written by comedians Frank Skinner and David Baddiel with the Lightning Seeds, became England's unofficial tournament song from 1996 onward?",
+"a": "Three Lions",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-84",
+"topic": "FAMOUS MOMENTS",
+"q": "Which tournament, hosted by England in 1996, inspired the song \"Three Lions\" and its lyric \"Football's coming home\"?",
+"a": "Euro 96",
+"alt": [
+"euro 1996"
+],
+"person": false
+},
+{
+"id": "mom-85",
+"topic": "FAMOUS MOMENTS",
+"q": "Which band performed \"Three Lions\" alongside comedians Baddiel and Skinner?",
+"a": "The Lightning Seeds",
+"alt": [
+"lightning seeds"
+],
+"person": false
+},
+{
+"id": "mom-86",
+"topic": "FAMOUS MOMENTS",
+"q": "Which player captained England at Euro 1996 on home soil?",
+"a": "Tony Adams",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-87",
+"topic": "FAMOUS MOMENTS",
+"q": "Who managed England at Euro 1996, reaching the semi-finals on home soil?",
+"a": "Terry Venables",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-88",
+"topic": "FAMOUS MOMENTS",
+"q": "Which country beat England on penalties in the Euro 1996 semi-final?",
+"a": "Germany",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-89",
+"topic": "FAMOUS MOMENTS",
+"q": "Which England player missed a crucial penalty in the Euro 1996 semi-final shootout against Germany?",
+"a": "Gareth Southgate",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-90",
+"topic": "FAMOUS MOMENTS",
+"q": "Which England manager, ironically, was the same player who missed that crucial penalty against Germany in 1996?",
+"a": "Gareth Southgate",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-91",
+"topic": "FAMOUS MOMENTS",
+"q": "Which major tournament final did Gareth Southgate lead England to in 2021, as manager?",
+"a": "Euro 2020",
+"alt": [
+"euro 2020 final"
+],
+"person": false
+},
+{
+"id": "mom-92",
+"topic": "FAMOUS MOMENTS",
+"q": "Which country beat England in the Euro 2020 final, on penalties?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "mom-95",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Argentine club's home stadium is the Estadio Monumental, the country's largest stadium?",
+"a": "River Plate",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-96",
+"topic": "FAMOUS MOMENTS",
+"q": "Which Brazilian club's iconic black-and-white striped shirts are worn at the Vila Belmiro stadium, Pelé's home ground for most of his career?",
+"a": "Santos",
+"alt": [],
+"person": true
+},
+{
+"id": "mom-97",
+"topic": "FAMOUS MOMENTS",
+"q": "Which German stadium, with the largest capacity in the Bundesliga, is Borussia Dortmund's home ground?",
+"a": "Signal Iduna Park",
+"alt": [
+"westfalenstadion"
+],
+"person": true
+},
+{
+"id": "mom-99",
+"topic": "FAMOUS MOMENTS",
+"q": "Which distinctive feature, visible for miles across London, tops the new Wembley Stadium?",
+"a": "The Wembley Arch",
+"alt": [
+"arch"
+],
+"person": false
+},
+{
+"id": "mom-100",
+"topic": "FAMOUS MOMENTS",
+"q": "In which year did the new Wembley Stadium officially open?",
+"a": "2007",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-1",
+"topic": "MANAGERS",
+"q": "Which Spanish manager led Liverpool to their 2005 Champions League triumph, the \"Miracle of Istanbul\"?",
+"a": "Rafael Benítez",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-2",
+"topic": "MANAGERS",
+"q": "Which German manager led Liverpool from 2015 to 2024, winning the Champions League in 2019 and the Premier League in 2020?",
+"a": "Jürgen Klopp",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-3",
+"topic": "MANAGERS",
+"q": "In which year did Jürgen Klopp step down as Liverpool manager?",
+"a": "2024",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-4",
+"topic": "MANAGERS",
+"q": "Which Dutch manager replaced Jürgen Klopp as Liverpool manager in 2024?",
+"a": "Arne Slot",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-5",
+"topic": "MANAGERS",
+"q": "Which Dutch club did Arne Slot manage before joining Liverpool in 2024?",
+"a": "Feyenoord",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-6",
+"topic": "MANAGERS",
+"q": "Which German club did Jürgen Klopp manage before Liverpool, reaching the 2013 Champions League final?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": true
+},
+{
+"id": "mgr-7",
+"topic": "MANAGERS",
+"q": "Which manager led England to the 1990 World Cup semi-finals and also took charge at Euro 1988?",
+"a": "Bobby Robson",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-8",
+"topic": "MANAGERS",
+"q": "At which club did Bobby Robson first work with a young José Mourinho as his translator, beginning an influential partnership?",
+"a": "Sporting CP",
+"alt": [
+"sporting",
+"sporting lisbon"
+],
+"person": false
+},
+{
+"id": "mgr-9",
+"topic": "MANAGERS",
+"q": "Which nickname did José Mourinho give himself upon arriving at Chelsea in 2004, reflecting his early managerial success?",
+"a": "The Special One",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-10",
+"topic": "MANAGERS",
+"q": "Which league title did José Mourinho win in both of his first two seasons at Chelsea, 2005 and 2006?",
+"a": "The Premier League",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-12",
+"topic": "MANAGERS",
+"q": "Which legendary Argentine manager led his country to the 2022 World Cup title?",
+"a": "Lionel Scaloni",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-13",
+"topic": "MANAGERS",
+"q": "Which French manager led France to both the 2018 World Cup title and the 2018 final as a former World Cup-winning captain?",
+"a": "Didier Deschamps",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-14",
+"topic": "MANAGERS",
+"q": "Which Italian manager led his country to victory at Euro 2020, played in 2021?",
+"a": "Roberto Mancini",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-15",
+"topic": "MANAGERS",
+"q": "Which German manager led his country to the 2014 World Cup title?",
+"a": "Joachim Löw",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-16",
+"topic": "MANAGERS",
+"q": "Which Spanish manager led his country to the 2010 World Cup title?",
+"a": "Vicente del Bosque",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-17",
+"topic": "MANAGERS",
+"q": "Which Brazilian manager led his country to their fifth World Cup title, in 2002?",
+"a": "Luiz Felipe Scolari",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-18",
+"topic": "MANAGERS",
+"q": "Which Brazilian-based coach led Brazil to the 1994 World Cup title?",
+"a": "Carlos Alberto Parreira",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-19",
+"topic": "MANAGERS",
+"q": "Which Italian manager led his country to the 2006 World Cup title?",
+"a": "Marcello Lippi",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-20",
+"topic": "MANAGERS",
+"q": "Who coached Brazil to their first World Cup title, in 1958?",
+"a": "Vicente Feola",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-21",
+"topic": "MANAGERS",
+"q": "Who coached Brazil to their second World Cup title, in 1962?",
+"a": "Aymoré Moreira",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-22",
+"topic": "MANAGERS",
+"q": "Which Brazilian coach led the team to their third World Cup title, in 1970, widely regarded as one of the greatest teams ever?",
+"a": "Mário Zagallo",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-23",
+"topic": "MANAGERS",
+"q": "Which Brazilian is one of the few people to have won the World Cup both as a player (1958 and 1962) and as head coach (1970)?",
+"a": "Mário Zagallo",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-24",
+"topic": "MANAGERS",
+"q": "Which Italian manager coached Milan and Real Madrid, among other major clubs, before managing the England national team from 2008 to 2012?",
+"a": "Fabio Capello",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-25",
+"topic": "MANAGERS",
+"q": "Which national team did Fabio Capello manage from 2008 to 2012?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-26",
+"topic": "MANAGERS",
+"q": "Which Spanish manager, famous for \"tiki-taka\" possession football, managed Barcelona from 2008 to 2012, winning multiple Champions League and La Liga titles?",
+"a": "Pep Guardiola",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-27",
+"topic": "MANAGERS",
+"q": "Which playing position did Pep Guardiola occupy during his career as a Barcelona player?",
+"a": "Defensive midfielder",
+"alt": [
+"defensive midfield",
+"holding midfielder",
+"midfielder",
+"dm"
+],
+"person": false
+},
+{
+"id": "mgr-28",
+"topic": "MANAGERS",
+"q": "Which club did Pep Guardiola manage immediately before joining Manchester City in 2016?",
+"a": "Bayern Munich",
+"alt": [
+"bayern",
+"fc bayern",
+"bayern munchen",
+"bayern muenchen"
+],
+"person": false
+},
+{
+"id": "mgr-29",
+"topic": "MANAGERS",
+"q": "Which legendary Scottish manager led Aberdeen to the 1983 European Cup Winners' Cup before moving to Manchester United?",
+"a": "Alex Ferguson",
+"alt": [
+"sir alex",
+"sir alex ferguson",
+"fergie"
+],
+"person": true
+},
+{
+"id": "mgr-31",
+"topic": "MANAGERS",
+"q": "How many Premier League titles did Alex Ferguson win as Manchester United manager?",
+"a": "13",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-32",
+"topic": "MANAGERS",
+"q": "How many Champions League titles did Alex Ferguson win as Manchester United manager?",
+"a": "Two",
+"alt": [
+"2"
+],
+"person": false
+},
+{
+"id": "mgr-33",
+"topic": "MANAGERS",
+"q": "Which manager replaced Alex Ferguson at Manchester United in 2013, lasting less than a full season?",
+"a": "David Moyes",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-34",
+"topic": "MANAGERS",
+"q": "Which Dutch manager managed Manchester United from 2014 to 2016?",
+"a": "Louis van Gaal",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-35",
+"topic": "MANAGERS",
+"q": "Which manager led Manchester United to the 2017 Europa League and League Cup double?",
+"a": "José Mourinho",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-36",
+"topic": "MANAGERS",
+"q": "Which Norwegian former player, who scored the winning goal in the 1999 Champions League final, later managed Manchester United from 2018 to 2021?",
+"a": "Ole Gunnar Solskjær",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-37",
+"topic": "MANAGERS",
+"q": "Which Dutch manager led the Netherlands to the 2010 World Cup final, losing to Spain?",
+"a": "Bert van Marwijk",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-38",
+"topic": "MANAGERS",
+"q": "Which Argentine manager led Argentina to the 2014 World Cup final, losing to Germany?",
+"a": "Alejandro Sabella",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-39",
+"topic": "MANAGERS",
+"q": "Which Croatian manager led Croatia to the 2018 World Cup final, their best-ever finish?",
+"a": "Zlatko Dalić",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-40",
+"topic": "MANAGERS",
+"q": "Which country lost the 2018 World Cup final to France, managed by Zlatko Dalić?",
+"a": "Croatia",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-42",
+"topic": "MANAGERS",
+"q": "What is the name of the defensive tactical system, closely associated with Italian football in the 1960s and built around a deep-lying sweeper?",
+"a": "Catenaccio",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-43",
+"topic": "MANAGERS",
+"q": "Which outspoken English manager, known for his success at both Derby County and Nottingham Forest, never managed the England national team despite public demand?",
+"a": "Brian Clough",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-44",
+"topic": "MANAGERS",
+"q": "Which club did Brian Clough lead to their first-ever English league title, in 1972?",
+"a": "Derby County",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-45",
+"topic": "MANAGERS",
+"q": "Which trophy did Brian Clough's Nottingham Forest win in the season immediately before their first European Cup triumph?",
+"a": "The First Division",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-46",
+"topic": "MANAGERS",
+"q": "Which Welsh manager led Wales to the Euro 2016 semi-finals, the country's best major tournament finish in decades?",
+"a": "Chris Coleman",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-47",
+"topic": "MANAGERS",
+"q": "Which legendary Welsh player played under Chris Coleman during that 2016 Euro run, later becoming Wales's talisman?",
+"a": "Gareth Bale",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-49",
+"topic": "MANAGERS",
+"q": "Which national team did Jorge Sampaoli manage at the 2018 World Cup, after his success with Chile?",
+"a": "Argentina",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-51",
+"topic": "MANAGERS",
+"q": "Which legendary Dutch player and manager pioneered \"Total Football\" as a playing philosophy, first as a player and later as a manager at Barcelona and Ajax?",
+"a": "Johan Cruyff",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-52",
+"topic": "MANAGERS",
+"q": "Which tactical philosophy, associated with the Netherlands' national team in the 1970s, emphasized fluid positional interchange among outfield players?",
+"a": "Total Football",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-53",
+"topic": "MANAGERS",
+"q": "Which Dutch manager built Barcelona's famous \"Dream Team,\" winning the club's first European Cup, in 1992?",
+"a": "Johan Cruyff",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-54",
+"topic": "MANAGERS",
+"q": "Which Argentine manager won the World Cup as Argentina's coach in 1978?",
+"a": "César Luis Menotti",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-55",
+"topic": "MANAGERS",
+"q": "Which Argentine manager led Argentina to their second World Cup title, as coach, in 1986?",
+"a": "Carlos Bilardo",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-56",
+"topic": "MANAGERS",
+"q": "Which German manager led West Germany to victory at the 1990 World Cup, having also captained the team to the title as a player in 1974?",
+"a": "Franz Beckenbauer",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-58",
+"topic": "MANAGERS",
+"q": "Which Italian manager led Italy to consecutive World Cup titles in 1934 and 1938, the only manager to achieve this?",
+"a": "Vittorio Pozzo",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-59",
+"topic": "MANAGERS",
+"q": "Which country did Vittorio Pozzo manage to back-to-back World Cup titles in the 1930s?",
+"a": "Italy",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-61",
+"topic": "MANAGERS",
+"q": "Which club did Carlo Ancelotti manage before taking charge of Real Madrid for his second spell, in 2021?",
+"a": "Everton",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-62",
+"topic": "MANAGERS",
+"q": "Which Italian manager won league titles in Italy, England, France, Germany, and Spain, a rare \"Big Five leagues\" achievement?",
+"a": "Carlo Ancelotti",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-63",
+"topic": "MANAGERS",
+"q": "Which Portuguese manager coached the Portugal national team to the Euro 2016 title?",
+"a": "Fernando Santos",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-64",
+"topic": "MANAGERS",
+"q": "Which country did Fernando Santos lead to their first major international trophy, at Euro 2016?",
+"a": "Portugal",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-65",
+"topic": "MANAGERS",
+"q": "Which Spanish manager led Spain to victory at Euro 2008, their first major title in 44 years?",
+"a": "Luis Aragonés",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-66",
+"topic": "MANAGERS",
+"q": "Which legendary Spanish manager succeeded Luis Aragonés and led Spain to both the 2010 World Cup and Euro 2012?",
+"a": "Vicente del Bosque",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-67",
+"topic": "MANAGERS",
+"q": "Which country completed an unprecedented run of winning Euro 2008, the 2010 World Cup, and Euro 2012 in succession?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-68",
+"topic": "MANAGERS",
+"q": "Which Argentine-born manager, known for intense tactical pressing, has managed Atlético Madrid since late 2011, leading them to La Liga titles in 2014 and 2021?",
+"a": "Diego Simeone",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-70",
+"topic": "MANAGERS",
+"q": "Which club did Antonio Conte manage in England from 2021 to 2023, departing after a turbulent spell?",
+"a": "Tottenham Hotspur",
+"alt": [
+"tottenham",
+"spurs"
+],
+"person": false
+},
+{
+"id": "mgr-72",
+"topic": "MANAGERS",
+"q": "Which club did Thomas Tuchel lead to the 2021 Champions League title, shortly after taking over mid-season?",
+"a": "Chelsea",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-73",
+"topic": "MANAGERS",
+"q": "Which German manager was appointed England men's national team head coach in 2024, succeeding Gareth Southgate?",
+"a": "Thomas Tuchel",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-74",
+"topic": "MANAGERS",
+"q": "Which country appointed Thomas Tuchel as its national team manager in 2024, its first foreign-born head coach in over a decade?",
+"a": "England",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-75",
+"topic": "MANAGERS",
+"q": "Which manager led Napoli to their first Serie A title in over 30 years, in 2023?",
+"a": "Luciano Spalletti",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-76",
+"topic": "MANAGERS",
+"q": "Which German club completed an unbeaten Bundesliga season in 2023-24 under manager Xabi Alonso?",
+"a": "Bayer Leverkusen",
+"alt": [
+"leverkusen"
+],
+"person": true
+},
+{
+"id": "mgr-77",
+"topic": "MANAGERS",
+"q": "Which former Spain and Liverpool midfielder managed Bayer Leverkusen to that unbeaten Bundesliga title?",
+"a": "Xabi Alonso",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-78",
+"topic": "MANAGERS",
+"q": "Which Spanish club did Xabi Alonso join as head coach in 2025, succeeding Carlo Ancelotti?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": true
+},
+{
+"id": "mgr-79",
+"topic": "MANAGERS",
+"q": "Which manager led Manchester City to an unprecedented domestic and European treble in the 2022-23 season?",
+"a": "Pep Guardiola",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-80",
+"topic": "MANAGERS",
+"q": "How many Premier League titles had Pep Guardiola won as Manchester City manager through the 2023-24 season?",
+"a": "Six",
+"alt": [
+"6"
+],
+"person": false
+},
+{
+"id": "mgr-81",
+"topic": "MANAGERS",
+"q": "Which legendary Liverpool manager won three European Cups in a managerial career spanning 1974 to 1983?",
+"a": "Bob Paisley",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-82",
+"topic": "MANAGERS",
+"q": "How many European Cups did Bob Paisley win as Liverpool manager?",
+"a": "Three",
+"alt": [
+"3"
+],
+"person": false
+},
+{
+"id": "mgr-83",
+"topic": "MANAGERS",
+"q": "Which manager succeeded Bob Paisley at Liverpool in 1983, continuing the club's domestic dominance?",
+"a": "Joe Fagan",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-84",
+"topic": "MANAGERS",
+"q": "Which Liverpool manager won the European Cup in his very first season in charge, in 1984?",
+"a": "Joe Fagan",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-85",
+"topic": "MANAGERS",
+"q": "Which Spanish manager, a former Real Madrid player, managed the club to the 1960 European Cup title, part of their run of five consecutive wins?",
+"a": "Miguel Muñoz",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-86",
+"topic": "MANAGERS",
+"q": "How many years did Miguel Muñoz manage Real Madrid, one of the longest tenures at the club?",
+"a": "14",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-87",
+"topic": "MANAGERS",
+"q": "Which manager led Ajax to their \"Total Football\" European Cup win in 1971?",
+"a": "Rinus Michels",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-88",
+"topic": "MANAGERS",
+"q": "Which Dutch tactical philosophy is most closely associated with manager Rinus Michels?",
+"a": "Total Football",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-90",
+"topic": "MANAGERS",
+"q": "Which manager most closely popularized the term \"Total Football\" through his work with Ajax and the Dutch national team in the 1970s?",
+"a": "Rinus Michels",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-91",
+"topic": "MANAGERS",
+"q": "Which legendary Liverpool manager built the foundations of the club's success in the 1960s before handing over to Bob Paisley in 1974?",
+"a": "Bill Shankly",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-92",
+"topic": "MANAGERS",
+"q": "In which year did Bill Shankly retire as Liverpool manager?",
+"a": "1974",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-93",
+"topic": "MANAGERS",
+"q": "Which Portuguese manager, nicknamed \"The Happy One\" at one stage of his career, won the Europa Conference League with Roma in 2022?",
+"a": "José Mourinho",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-94",
+"topic": "MANAGERS",
+"q": "Which Italian manager won three consecutive Serie A titles with Juventus from 2012 to 2014, before leaving to coach Italy at Euro 2016?",
+"a": "Antonio Conte",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-95",
+"topic": "MANAGERS",
+"q": "Which Italian manager took over from Antonio Conte at Juventus in 2014, continuing their Serie A title run?",
+"a": "Massimiliano Allegri",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-96",
+"topic": "MANAGERS",
+"q": "Which club did Massimiliano Allegri manage to the 2017 and 2015 Champions League finals, losing both?",
+"a": "Juventus",
+"alt": [],
+"person": false
+},
+{
+"id": "mgr-97",
+"topic": "MANAGERS",
+"q": "Which Italian manager led AC Milan to the Serie A title in 2022, their first league title in 11 years?",
+"a": "Stefano Pioli",
+"alt": [],
+"person": true
+},
+{
+"id": "mgr-100",
+"topic": "MANAGERS",
+"q": "Which legendary manager led Celtic to their 1967 European Cup triumph as the \"Lisbon Lions\"?",
+"a": "Jock Stein",
+"alt": [],
+"person": true
+},
+{
+"id": "std-6",
+"topic": "STADIUMS",
+"q": "Which Qatari stadium, built in the shape of a traditional Bedouin tent, hosted matches at the 2022 World Cup?",
+"a": "Al Bayt Stadium",
+"alt": [],
+"person": false
+},
+{
+"id": "std-7",
+"topic": "STADIUMS",
+"q": "What is the nickname of Barcelona's home stadium, meaning \"New Field\" or simply referring to its location?",
+"a": "Camp Nou",
+"alt": [],
+"person": false
+},
+{
+"id": "std-8",
+"topic": "STADIUMS",
+"q": "In which year did Camp Nou open as Barcelona's new home stadium?",
+"a": "1957",
+"alt": [],
+"person": false
+},
+{
+"id": "std-10",
+"topic": "STADIUMS",
+"q": "In which year was the original Wembley Stadium, with its iconic twin towers, demolished?",
+"a": "2003",
+"alt": [],
+"person": false
+},
+{
+"id": "std-12",
+"topic": "STADIUMS",
+"q": "Which club has won the most UEFA Women's Champions League titles?",
+"a": "Lyon",
+"alt": [],
+"person": false
+},
+{
+"id": "std-13",
+"topic": "STADIUMS",
+"q": "Which club won the UEFA Women's Champions League in 2024?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "std-15",
+"topic": "STADIUMS",
+"q": "Which English competition, founded in 2010-11, is the top flight of women's domestic football in England?",
+"a": "The Women's Super League",
+"alt": [
+"WSL"
+],
+"person": true
+},
+{
+"id": "std-16",
+"topic": "STADIUMS",
+"q": "Which club has won the most Women's Super League titles?",
+"a": "Chelsea",
+"alt": [],
+"person": false
+},
+{
+"id": "std-17",
+"topic": "STADIUMS",
+"q": "Which stadium is the traditional national home of the Scotland national football team?",
+"a": "Hampden Park",
+"alt": [],
+"person": false
+},
+{
+"id": "std-18",
+"topic": "STADIUMS",
+"q": "Which Welsh stadium, also home to Welsh rugby, regularly hosts the Wales national football team for major matches?",
+"a": "The Principality Stadium",
+"alt": [],
+"person": true
+},
+{
+"id": "std-21",
+"topic": "STADIUMS",
+"q": "Which club won the expanded FIFA Intercontinental Cup in its new format in December 2024?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "std-22",
+"topic": "STADIUMS",
+"q": "Which English stadium, home to Tottenham Hotspur since 2019, is known for its retractable pitch allowing NFL games to be played there?",
+"a": "Tottenham Hotspur Stadium",
+"alt": [],
+"person": true
+},
+{
+"id": "std-23",
+"topic": "STADIUMS",
+"q": "Which American sport is regularly played at the Tottenham Hotspur Stadium thanks to its unique retractable-pitch design?",
+"a": "American football",
+"alt": [],
+"person": false
+},
+{
+"id": "std-24",
+"topic": "STADIUMS",
+"q": "Which stadium, redeveloped and reopened in 2019, replaced White Hart Lane as Tottenham Hotspur's home ground?",
+"a": "Tottenham Hotspur Stadium",
+"alt": [],
+"person": false
+},
+{
+"id": "std-25",
+"topic": "STADIUMS",
+"q": "Which London stadium, built for the 2012 Olympics, became West Ham United's home ground in 2016?",
+"a": "The London Stadium",
+"alt": [],
+"person": false
+},
+{
+"id": "std-26",
+"topic": "STADIUMS",
+"q": "Which English club plays home matches at St James' Park, located in the city center?",
+"a": "Newcastle United",
+"alt": [
+"newcastle"
+],
+"person": true
+},
+{
+"id": "std-27",
+"topic": "STADIUMS",
+"q": "Which English club plays home matches at Molineux Stadium?",
+"a": "Wolverhampton Wanderers",
+"alt": [
+"wolves",
+"wolverhampton"
+],
+"person": true
+},
+{
+"id": "std-28",
+"topic": "STADIUMS",
+"q": "Which English club plays home matches at the King Power Stadium?",
+"a": "Leicester City",
+"alt": [
+"leicester"
+],
+"person": true
+},
+{
+"id": "std-29",
+"topic": "STADIUMS",
+"q": "Which English club plays home matches at Bramall Lane, one of the world's oldest major football grounds?",
+"a": "Sheffield United",
+"alt": [
+"sheffield utd"
+],
+"person": true
+},
+{
+"id": "std-30",
+"topic": "STADIUMS",
+"q": "Which English club plays home matches at Selhurst Park?",
+"a": "Crystal Palace",
+"alt": [],
+"person": true
+},
+{
+"id": "std-31",
+"topic": "STADIUMS",
+"q": "Which Scottish club plays home matches at Ibrox Stadium?",
+"a": "Rangers",
+"alt": [],
+"person": true
+},
+{
+"id": "std-33",
+"topic": "STADIUMS",
+"q": "Which Italian stadium is shared by both AC Milan and Inter Milan?",
+"a": "San Siro",
+"alt": [
+"giuseppe meazza",
+"stadio giuseppe meazza"
+],
+"person": true
+},
+{
+"id": "std-34",
+"topic": "STADIUMS",
+"q": "Which Italian stadium is Juventus's home ground, opened in 2011?",
+"a": "Allianz Stadium",
+"alt": [],
+"person": true
+},
+{
+"id": "std-35",
+"topic": "STADIUMS",
+"q": "Which Spanish stadium is Atlético Madrid's current home ground, opened in 2017?",
+"a": "The Metropolitano",
+"alt": [
+"wanda metropolitano",
+"civitas metropolitano",
+"riyadh air metropolitano"
+],
+"person": true
+},
+{
+"id": "std-37",
+"topic": "STADIUMS",
+"q": "Which German stadium is Borussia Dortmund's home ground, one of Europe's largest club stadiums by capacity?",
+"a": "Signal Iduna Park",
+"alt": [
+"westfalenstadion"
+],
+"person": true
+},
+{
+"id": "std-38",
+"topic": "STADIUMS",
+"q": "Which French stadium, hosting both PSG's home matches and major events, is located in Paris?",
+"a": "Parc des Princes",
+"alt": [],
+"person": true
+},
+{
+"id": "std-39",
+"topic": "STADIUMS",
+"q": "Which French national stadium, used for international matches and finals, is located outside Paris in Saint-Denis?",
+"a": "Stade de France",
+"alt": [],
+"person": true
+},
+{
+"id": "std-40",
+"topic": "STADIUMS",
+"q": "Which stadium hosted the 1998 World Cup final, where France beat Brazil?",
+"a": "Stade de France",
+"alt": [],
+"person": false
+},
+{
+"id": "std-41",
+"topic": "STADIUMS",
+"q": "Which Portuguese club plays home matches at the Estádio da Luz?",
+"a": "Benfica",
+"alt": [],
+"person": true
+},
+{
+"id": "std-42",
+"topic": "STADIUMS",
+"q": "Which Portuguese club plays home matches at the Estádio José Alvalade?",
+"a": "Sporting CP",
+"alt": [
+"sporting",
+"sporting lisbon"
+],
+"person": true
+},
+{
+"id": "std-43",
+"topic": "STADIUMS",
+"q": "Which Dutch stadium is Ajax's home ground, opened in 1996?",
+"a": "Johan Cruyff Arena",
+"alt": [],
+"person": true
+},
+{
+"id": "std-44",
+"topic": "STADIUMS",
+"q": "After whom was Ajax's stadium, originally called the Amsterdam ArenA, renamed in 2018?",
+"a": "Johan Cruyff",
+"alt": [],
+"person": false
+},
+{
+"id": "std-46",
+"topic": "STADIUMS",
+"q": "Which Argentine club plays home matches at the Estadio Monumental, the country's largest stadium?",
+"a": "River Plate",
+"alt": [],
+"person": true
+},
+{
+"id": "std-47",
+"topic": "STADIUMS",
+"q": "Which Brazilian stadium, rebuilt for the 2014 World Cup, is Brazil's most famous national stadium?",
+"a": "The Maracanã",
+"alt": [
+"maracana"
+],
+"person": true
+},
+{
+"id": "std-48",
+"topic": "STADIUMS",
+"q": "Which Mexican stadium, the first to host two separate World Cup finals (1970 and 1986), is located in Mexico City?",
+"a": "Estadio Azteca",
+"alt": [
+"azteca"
+],
+"person": false
+},
+{
+"id": "std-49",
+"topic": "STADIUMS",
+"q": "Which Mexican club's crest and home are both associated with the Estadio Azteca?",
+"a": "Club América",
+"alt": [
+"america"
+],
+"person": false
+},
+{
+"id": "std-52",
+"topic": "STADIUMS",
+"q": "Which Egyptian club has won the most CAF Champions League titles?",
+"a": "Al Ahly",
+"alt": [],
+"person": false
+},
+{
+"id": "std-54",
+"topic": "STADIUMS",
+"q": "Which trophy is contested between the winners of the CAF Champions League and the CAF Confederation Cup each season, mirroring Europe's Super Cup?",
+"a": "The CAF Super Cup",
+"alt": [],
+"person": false
+},
+{
+"id": "std-56",
+"topic": "STADIUMS",
+"q": "Which Scottish trophy is the equivalent of the FA Cup, Scotland's primary domestic cup competition?",
+"a": "The Scottish Cup",
+"alt": [],
+"person": true
+},
+{
+"id": "std-57",
+"topic": "STADIUMS",
+"q": "Which Spanish trophy is the primary domestic cup competition, contested since 1903?",
+"a": "The Copa del Rey",
+"alt": [],
+"person": true
+},
+{
+"id": "std-58",
+"topic": "STADIUMS",
+"q": "Which Italian trophy is the primary domestic cup competition?",
+"a": "The Coppa Italia",
+"alt": [],
+"person": true
+},
+{
+"id": "std-59",
+"topic": "STADIUMS",
+"q": "Which German trophy is the primary domestic cup competition?",
+"a": "The DFB-Pokal",
+"alt": [],
+"person": true
+},
+{
+"id": "std-60",
+"topic": "STADIUMS",
+"q": "Which French trophy is the primary domestic cup competition?",
+"a": "The Coupe de France",
+"alt": [],
+"person": true
+},
+{
+"id": "std-61",
+"topic": "STADIUMS",
+"q": "Which club has won the most Coupe de France titles?",
+"a": "Paris Saint-Germain",
+"alt": [
+"psg",
+"paris sg",
+"paris"
+],
+"person": false
+},
+{
+"id": "std-64",
+"topic": "STADIUMS",
+"q": "Which body governs football across the world, founded in Paris in 1904?",
+"a": "FIFA",
+"alt": [],
+"person": false
+},
+{
+"id": "std-65",
+"topic": "STADIUMS",
+"q": "In which city is FIFA headquartered?",
+"a": "Zurich",
+"alt": [],
+"person": false
+},
+{
+"id": "std-66",
+"topic": "STADIUMS",
+"q": "In which city is UEFA headquartered?",
+"a": "Nyon",
+"alt": [],
+"person": false
+},
+{
+"id": "std-69",
+"topic": "STADIUMS",
+"q": "Which international multi-sport event features a football tournament generally restricted to under-23 players (with some exceptions)?",
+"a": "The Olympic Games",
+"alt": [],
+"person": false
+},
+{
+"id": "std-70",
+"topic": "STADIUMS",
+"q": "Which country won the men's Olympic football gold medal at the 2024 Paris Games?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "std-71",
+"topic": "STADIUMS",
+"q": "Which country won the women's Olympic football gold medal at the 2024 Paris Games?",
+"a": "United States",
+"alt": [
+"usa",
+"us",
+"america",
+"united states of america"
+],
+"person": false
+},
+{
+"id": "std-72",
+"topic": "STADIUMS",
+"q": "Which country won its first-ever Copa América title in 2015, ending a long trophy drought?",
+"a": "Chile",
+"alt": [],
+"person": false
+},
+{
+"id": "std-73",
+"topic": "STADIUMS",
+"q": "Which country won the second-ever Copa América, in 1917, backing up their 1916 win?",
+"a": "Uruguay",
+"alt": [],
+"person": false
+},
+{
+"id": "std-75",
+"topic": "STADIUMS",
+"q": "Which CONCACAF competition serves as the region's primary national-team championship, equivalent to the Copa América?",
+"a": "The Gold Cup",
+"alt": [
+"concacaf gold cup"
+],
+"person": false
+},
+{
+"id": "std-76",
+"topic": "STADIUMS",
+"q": "Which country has won the most CONCACAF Gold Cup titles?",
+"a": "Mexico",
+"alt": [],
+"person": false
+},
+{
+"id": "std-77",
+"topic": "STADIUMS",
+"q": "Which country won the 2023 CONCACAF Gold Cup?",
+"a": "Mexico",
+"alt": [],
+"person": false
+},
+{
+"id": "std-78",
+"topic": "STADIUMS",
+"q": "Which confederation does Australia's national football team compete within, having switched from Oceania in 2006?",
+"a": "The AFC",
+"alt": [
+"asian football confederation"
+],
+"person": false
+},
+{
+"id": "std-79",
+"topic": "STADIUMS",
+"q": "Which Oceania nation has won the most OFC Nations Cup titles?",
+"a": "New Zealand",
+"alt": [],
+"person": false
+},
+{
+"id": "std-80",
+"topic": "STADIUMS",
+"q": "Which stadium, the largest in Africa, is located in Johannesburg, South Africa, and hosted the 2010 World Cup final?",
+"a": "FNB Stadium",
+"alt": [
+"Soccer City"
+],
+"person": false
+},
+{
+"id": "std-82",
+"topic": "STADIUMS",
+"q": "Which Italian sculptor designed the current FIFA World Cup Trophy?",
+"a": "Silvio Gazzaniga",
+"alt": [],
+"person": true
+},
+{
+"id": "std-83",
+"topic": "STADIUMS",
+"q": "Which material is the current FIFA World Cup Trophy primarily made from?",
+"a": "Gold",
+"alt": [
+"18 carat gold",
+"18-karat gold",
+"18k gold"
+],
+"person": false
+},
+{
+"id": "std-84",
+"topic": "STADIUMS",
+"q": "Which green stone forms the two bands at the base of the current FIFA World Cup Trophy?",
+"a": "Malachite",
+"alt": [],
+"person": false
+},
+{
+"id": "std-88",
+"topic": "STADIUMS",
+"q": "Which stadium is the current home of the Argentina national football team for major World Cup qualifiers?",
+"a": "El Monumental",
+"alt": [],
+"person": false
+},
+{
+"id": "std-90",
+"topic": "STADIUMS",
+"q": "Which secondary South American club competition, akin to the Europa League, was established in 2002?",
+"a": "The Copa Sudamericana",
+"alt": [
+"sudamericana"
+],
+"person": false
+},
+{
+"id": "std-91",
+"topic": "STADIUMS",
+"q": "Which trophy, contested between the Copa Libertadores and Copa Sudamericana champions, is South America's equivalent of the UEFA Super Cup?",
+"a": "The Recopa Sudamericana",
+"alt": [
+"recopa"
+],
+"person": false
+},
+{
+"id": "std-92",
+"topic": "STADIUMS",
+"q": "Which stadium is Manchester City's home ground, originally built for the 2002 Commonwealth Games?",
+"a": "The Etihad Stadium",
+"alt": [],
+"person": false
+},
+{
+"id": "std-93",
+"topic": "STADIUMS",
+"q": "Which multi-sport event was the Etihad Stadium originally constructed to host, before Manchester City moved in?",
+"a": "The 2002 Commonwealth Games",
+"alt": [],
+"person": false
+},
+{
+"id": "std-94",
+"topic": "STADIUMS",
+"q": "Which English stadium, home to Everton since 2025, replaced their historic Goodison Park ground?",
+"a": "Hill Dickinson Stadium",
+"alt": [
+"bramley-moore dock stadium",
+"bramley moore dock"
+],
+"person": true
+},
+{
+"id": "std-95",
+"topic": "STADIUMS",
+"q": "Which dock in Liverpool is the site of Everton's new stadium, which opened in 2025?",
+"a": "Bramley-Moore Dock",
+"alt": [],
+"person": false
+},
+{
+"id": "std-96",
+"topic": "STADIUMS",
+"q": "Which competition, launched in 2021 by UEFA, sits as the third tier of European club football below the Champions League and Europa League?",
+"a": "The Conference League",
+"alt": [
+"europa conference league",
+"uefa europa conference league",
+"conference"
+],
+"person": false
+},
+{
+"id": "std-98",
+"topic": "STADIUMS",
+"q": "Which English club won the UEFA Europa Conference League in 2023, their first major trophy since 1980?",
+"a": "West Ham United",
+"alt": [
+"west ham"
+],
+"person": true
+},
+{
+"id": "std-99",
+"topic": "STADIUMS",
+"q": "Which Greek club won the UEFA Europa Conference League in 2024?",
+"a": "Olympiacos",
+"alt": [
+"olympiakos"
+],
+"person": false
+},
+{
+"id": "std-100",
+"topic": "STADIUMS",
+"q": "Which Italian club lost the UEFA Europa Conference League final in both 2023 and 2024?",
+"a": "Fiorentina",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-1",
+"topic": "RECORDS",
+"q": "Who holds the record for the most expensive football transfer of all time, moving from Barcelona to Paris Saint-Germain in 2017?",
+"a": "Neymar",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-3",
+"topic": "RECORDS",
+"q": "Which Ecuadorian midfielder became the most expensive transfer in British football history when he joined Chelsea from Brighton in 2023?",
+"a": "Moisés Caicedo",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-4",
+"topic": "RECORDS",
+"q": "Which player became the most expensive teenager in football history when he joined Paris Saint-Germain from Monaco in 2017?",
+"a": "Kylian Mbappé",
+"alt": [
+"mbappe"
+],
+"person": true
+},
+{
+"id": "rec-5",
+"topic": "RECORDS",
+"q": "Which club paid a then-world-record fee for a goalkeeper when signing Alisson Becker in 2018?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-6",
+"topic": "RECORDS",
+"q": "From which club did Liverpool sign Alisson Becker in 2018?",
+"a": "Roma",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-7",
+"topic": "RECORDS",
+"q": "Which club paid a then-world-record fee for a defender when signing Virgil van Dijk in 2018?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-8",
+"topic": "RECORDS",
+"q": "From which club did Liverpool sign Virgil van Dijk in 2018?",
+"a": "Southampton",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-9",
+"topic": "RECORDS",
+"q": "Which player's 2009 transfer from Manchester United to Real Madrid was, at the time, the world's most expensive transfer?",
+"a": "Cristiano Ronaldo",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-11",
+"topic": "RECORDS",
+"q": "Which club signed Erling Haaland from Borussia Dortmund in 2022?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "rec-12",
+"topic": "RECORDS",
+"q": "Which Norwegian club gave Erling Haaland his first senior professional experience?",
+"a": "Bryne",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-16",
+"topic": "RECORDS",
+"q": "Which player scored the fastest hat-trick in Premier League history, in 2 minutes 56 seconds, for Southampton against Aston Villa in 2015?",
+"a": "Sadio Mané",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-17",
+"topic": "RECORDS",
+"q": "Which player is widely credited as the first footballer in history to be recognized with over 1,000 career goals across all competitions?",
+"a": "Pelé",
+"alt": [
+"pele"
+],
+"person": true
+},
+{
+"id": "rec-19",
+"topic": "RECORDS",
+"q": "Which player holds the record for most goals scored in a single English top-flight season, with 60, in 1927-28?",
+"a": "Dixie Dean",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-20",
+"topic": "RECORDS",
+"q": "Which club did Dixie Dean play for when he scored a record 60 league goals in a single season?",
+"a": "Everton",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-23",
+"topic": "RECORDS",
+"q": "Which Dutch midfielder scored twice in Liverpool's remarkable 4-0 second-leg comeback against Barcelona in the 2019 Champions League semi-final?",
+"a": "Georginio Wijnaldum",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-24",
+"topic": "RECORDS",
+"q": "Who scored Liverpool's decisive fourth goal, from a quickly taken corner, in their 2019 semi-final comeback against Barcelona?",
+"a": "Divock Origi",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-25",
+"topic": "RECORDS",
+"q": "Which Liverpool full-back's quick-thinking corner set up Divock Origi's decisive goal in that 2019 semi-final comeback against Barcelona?",
+"a": "Trent Alexander-Arnold",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-26",
+"topic": "RECORDS",
+"q": "Which club did Liverpool defeat 4-0 in the second leg to overturn a 3-0 first-leg deficit in the 2019 Champions League semi-final?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-27",
+"topic": "RECORDS",
+"q": "Which player is the youngest-ever goalscorer in Premier League history, scoring for Everton in 2005 aged 16?",
+"a": "James Vaughan",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-28",
+"topic": "RECORDS",
+"q": "Which player is the oldest-ever goalscorer in Premier League history, scoring for West Ham in 2006 at age 40?",
+"a": "Teddy Sheringham",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-33",
+"topic": "RECORDS",
+"q": "Which player holds the Premier League record for most career assists overall?",
+"a": "Ryan Giggs",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-34",
+"topic": "RECORDS",
+"q": "Which club did Ryan Giggs spend his entire professional career at?",
+"a": "Manchester United",
+"alt": [
+"man utd",
+"man united",
+"manchester utd",
+"mufc"
+],
+"person": false
+},
+{
+"id": "rec-36",
+"topic": "RECORDS",
+"q": "Which goalkeeper holds the Premier League record for most clean sheets?",
+"a": "Petr Čech",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-41",
+"topic": "RECORDS",
+"q": "Which Norwegian striker won the Premier League Player of the Season award for the 2022-23 campaign?",
+"a": "Erling Haaland",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-42",
+"topic": "RECORDS",
+"q": "Which English midfielder won the Premier League Player of the Season award for the 2023-24 campaign?",
+"a": "Phil Foden",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-43",
+"topic": "RECORDS",
+"q": "Which club does Phil Foden play for, having come through their academy system?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "rec-44",
+"topic": "RECORDS",
+"q": "Which player is the Premier League's all-time leading goalscorer, with 260 goals?",
+"a": "Alan Shearer",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-46",
+"topic": "RECORDS",
+"q": "Which Belgian midfielder has been one of the Premier League's most creative players of the 2010s and 2020s, playing for Manchester City?",
+"a": "Kevin De Bruyne",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-47",
+"topic": "RECORDS",
+"q": "Which club did Kevin De Bruyne join in 2015, becoming one of their key midfielders for nearly a decade?",
+"a": "Manchester City",
+"alt": [
+"man city",
+"city",
+"mcfc"
+],
+"person": false
+},
+{
+"id": "rec-48",
+"topic": "RECORDS",
+"q": "Which Italian club did Kevin De Bruyne join in 2025 after leaving Manchester City?",
+"a": "Napoli",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-49",
+"topic": "RECORDS",
+"q": "Which player holds the record for most career goals in La Liga history?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-50",
+"topic": "RECORDS",
+"q": "How many La Liga goals did Lionel Messi score for Barcelona, a record for the competition?",
+"a": "474",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-51",
+"topic": "RECORDS",
+"q": "Which Italian player holds the all-time Serie A goalscoring record, with 274 goals?",
+"a": "Silvio Piola",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-55",
+"topic": "RECORDS",
+"q": "Which club did Robert Lewandowski join in 2022 after leaving Bayern Munich?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-57",
+"topic": "RECORDS",
+"q": "Which Argentine-French striker holds the record for most goals scored in Ligue 1 history, with 299?",
+"a": "Delio Onnis",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-59",
+"topic": "RECORDS",
+"q": "Which Portuguese club's youth academy produced both Cristiano Ronaldo and Luís Figo?",
+"a": "Sporting CP",
+"alt": [
+"sporting",
+"sporting lisbon"
+],
+"person": true
+},
+{
+"id": "rec-61",
+"topic": "RECORDS",
+"q": "Which club did Luís Figo controversially join in 2000, moving directly from fierce rivals Barcelona?",
+"a": "Real Madrid",
+"alt": [
+"real",
+"madrid"
+],
+"person": false
+},
+{
+"id": "rec-62",
+"topic": "RECORDS",
+"q": "Which player is nicknamed \"The Egyptian King\" by Liverpool fans?",
+"a": "Mohamed Salah",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-63",
+"topic": "RECORDS",
+"q": "Which Senegalese forward played alongside Mohamed Salah at Liverpool, forming a prolific attacking partnership?",
+"a": "Sadio Mané",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-64",
+"topic": "RECORDS",
+"q": "Which Brazilian forward, alongside Salah and Mané, completed Liverpool's famous front three in the late 2010s?",
+"a": "Roberto Firmino",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-65",
+"topic": "RECORDS",
+"q": "Which club did Mohamed Salah join in 2017, going on to become one of their all-time greats?",
+"a": "Liverpool",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-66",
+"topic": "RECORDS",
+"q": "From which Italian club did Liverpool sign Mohamed Salah in 2017?",
+"a": "Roma",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-67",
+"topic": "RECORDS",
+"q": "Which player holds the record for most goals scored in a calendar year, across all competitions, with 91 in 2012?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-68",
+"topic": "RECORDS",
+"q": "Which club was Lionel Messi playing for when he set the record for most goals scored in a calendar year, in 2012?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-73",
+"topic": "RECORDS",
+"q": "Which website and data company's player valuations are widely cited by media as a reference for transfer market values?",
+"a": "Transfermarkt",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-74",
+"topic": "RECORDS",
+"q": "Which English presenter hosted BBC football highlights show \"Match of the Day\" for over two decades before stepping back from the role in 2025?",
+"a": "Gary Lineker",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-75",
+"topic": "RECORDS",
+"q": "In which year did Gary Lineker step down as the main presenter of \"Match of the Day\"?",
+"a": "2025",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-76",
+"topic": "RECORDS",
+"q": "In which year was \"Match of the Day\" first broadcast, making it one of the longest-running football television shows in the world?",
+"a": "1964",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-79",
+"topic": "RECORDS",
+"q": "At which World Cup did Gary Lineker finish as top scorer, winning the Golden Boot?",
+"a": "1986",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-80",
+"topic": "RECORDS",
+"q": "How many goals did Gary Lineker score at the 1986 World Cup to win the Golden Boot?",
+"a": "Six",
+"alt": [
+"6"
+],
+"person": false
+},
+{
+"id": "rec-84",
+"topic": "RECORDS",
+"q": "Which player won the Kopa Trophy, awarded to the best under-21 player in the world, in 2023?",
+"a": "Jude Bellingham",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-85",
+"topic": "RECORDS",
+"q": "Which English midfielder joined Real Madrid from Borussia Dortmund in 2023, in one of the most expensive transfers involving an English player?",
+"a": "Jude Bellingham",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-86",
+"topic": "RECORDS",
+"q": "Which club did Jude Bellingham play for before his move to Real Madrid in 2023?",
+"a": "Borussia Dortmund",
+"alt": [
+"dortmund",
+"bvb"
+],
+"person": false
+},
+{
+"id": "rec-87",
+"topic": "RECORDS",
+"q": "Which shirt number does Jude Bellingham wear for Real Madrid?",
+"a": "5",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-88",
+"topic": "RECORDS",
+"q": "Which young Spanish forward became the youngest-ever scorer in La Liga history in 2023, aged 16?",
+"a": "Lamine Yamal",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-89",
+"topic": "RECORDS",
+"q": "Which club has Lamine Yamal represented since coming through their youth academy, La Masia?",
+"a": "Barcelona",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-90",
+"topic": "RECORDS",
+"q": "Which player became the youngest-ever scorer at a UEFA European Championship, doing so at Euro 2024?",
+"a": "Lamine Yamal",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-91",
+"topic": "RECORDS",
+"q": "Which country does Lamine Yamal represent internationally?",
+"a": "Spain",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-93",
+"topic": "RECORDS",
+"q": "Which player won the Golden Boy award, given to the best under-21 player in European football, in 2023?",
+"a": "Jude Bellingham",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-94",
+"topic": "RECORDS",
+"q": "Which Italian newspaper created and presents the Golden Boy award annually?",
+"a": "Tuttosport",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-95",
+"topic": "RECORDS",
+"q": "Which player won the Golden Boy award in 2024?",
+"a": "Lamine Yamal",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-96",
+"topic": "RECORDS",
+"q": "In which year was the Golden Boy award first presented?",
+"a": "2003",
+"alt": [],
+"person": false
+},
+{
+"id": "rec-97",
+"topic": "RECORDS",
+"q": "Which player won the first-ever Golden Boy award, in 2003?",
+"a": "Rafael van der Vaart",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-98",
+"topic": "RECORDS",
+"q": "Which Argentine forward won the Golden Boy award in 2005, early in his Barcelona career?",
+"a": "Lionel Messi",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-99",
+"topic": "RECORDS",
+"q": "Which Dutch club did Rafael van der Vaart play for when he won the inaugural Golden Boy award in 2003?",
+"a": "Ajax",
+"alt": [],
+"person": true
+},
+{
+"id": "rec-100",
+"topic": "RECORDS",
+"q": "Which position did Rafael van der Vaart primarily play during his career?",
+"a": "Attacking midfielder",
+"alt": [
+"attacking midfield",
+"playmaker",
+"midfielder",
+"cam"
+],
+"person": false
+}
+]

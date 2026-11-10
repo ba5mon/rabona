@@ -32,6 +32,7 @@ const MORE = [
   { href: "/arcade", label: "Keepy-Uppy", icon: "ball" },
   { href: "/how-to-play", label: "Rules", icon: "help" },
   { href: "/support", label: "Support RABONA", icon: "heart" },
+  { href: "/redeem", label: "Redeem voucher", icon: "ticket" },
 ];
 
 function AccountChip() {
