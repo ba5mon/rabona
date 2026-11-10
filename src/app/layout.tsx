@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, Press_Start_2P, VT323 } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { Ads } from "@/components/Ads";
 import { Shell } from "@/components/Shell";
 import { canonicalOrigin } from "@/lib/move";
 import { I18nProvider } from "@/components/I18n";
-import { LANG_COOKIE, isLang, isRtl } from "@/lib/i18n";
+import { LANG_COOKIE, LINK_HEADER, isLang, isRtl, type Lang } from "@/lib/i18n";
 import { dictFor } from "@/i18n";
 import "./globals.css";
 
@@ -57,19 +57,36 @@ const accents = localFont({
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // "ca-pub-…": turns on Google ads (components/Ads.tsx)
 const DESCRIPTION = "Seven football questions a day. Everyone gets the same ones. Only the rarest correct answers win.";
 
-// Link previews (WhatsApp, iMessage, X...). The card itself is opengraph-image.png next to this file; the
-// coming-soon page has its own teaser card. metadataBase makes the image URL absolute on the real domain.
-export const metadata: Metadata = {
-  metadataBase: new URL(canonicalOrigin() ?? "https://playrabona.app"),
-  title: "RABONA · The rare-answer football quiz",
-  description: DESCRIPTION,
-  openGraph: { type: "website", siteName: "RABONA", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION, url: "/" },
-  twitter: { card: "summary_large_image", title: "RABONA · The rare-answer football quiz", description: DESCRIPTION },
-  // Home-screen app (see manifest.ts): full-screen on iPhone with the dark status bar.
-  appleWebApp: { capable: true, title: "RABONA", statusBarStyle: "black-translucent" },
-  // Lets Google AdSense verify the site (the ad script itself loads per player, see components/Ads.tsx).
-  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
+// Link previews (WhatsApp, iMessage, X...), in the visitor's language: the card is public/og/<lang>.png (made with
+// rabona-marketing's promo-posts/og.html). Preview fetchers send no cookies, so a link like playrabona.app/?lang=ar
+// is how to share an Arabic preview (the middleware sets the language for that request). The coming-soon page has
+// its own teaser card. metadataBase makes the image URL absolute on the real domain.
+const PREVIEW: Record<Lang, { title: string; description: string; locale: string }> = {
+  en: { title: "RABONA · The rare-answer football quiz", description: DESCRIPTION, locale: "en_GB" },
+  es: { title: "RABONA · El quiz de fútbol de las respuestas raras", description: "Siete preguntas de fútbol al día, las mismas para todos. Solo ganan las respuestas correctas más raras.", locale: "es_ES" },
+  fr: { title: "RABONA · Le quiz foot des réponses rares", description: "Sept questions de foot par jour, les mêmes pour tout le monde. Seules les bonnes réponses les plus rares gagnent.", locale: "fr_FR" },
+  pt: { title: "RABONA · O quiz de futebol das respostas raras", description: "Sete perguntas de futebol por dia, as mesmas para todos. Só as respostas certas mais raras vencem.", locale: "pt_BR" },
+  ar: { title: "رابونا · مسابقة الكورة اللي يفوز فيها الجواب النادر", description: "سبعة أسئلة كورة كل يوم، نفسها للكل. بس الإجابات الصحيحة الأندر تفوز.", locale: "ar_AR" },
 };
+export async function generateMetadata(): Promise<Metadata> {
+  const c = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang: Lang = isLang(c) ? c : "en";
+  const p = PREVIEW[lang], image = { url: `/og/${lang}.png`, width: 1200, height: 630, alt: p.title };
+  // A language link (?lang=) leaves og:url out, so apps take the shared link itself, ?lang= included, as the page's
+  // address and keep its preview in that language (Next always shortens "/?lang=ar" to the bare domain).
+  const link = (await headers()).get(LINK_HEADER);
+  return {
+    metadataBase: new URL(canonicalOrigin() ?? "https://playrabona.app"),
+    title: p.title,
+    description: p.description,
+    openGraph: { type: "website", siteName: "RABONA", title: p.title, description: p.description, ...(link ? {} : { url: "/" }), locale: p.locale, images: [image] },
+    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [image.url] },
+    // Home-screen app (see manifest.ts): full-screen on iPhone with the dark status bar.
+    appleWebApp: { capable: true, title: "RABONA", statusBarStyle: "black-translucent" },
+    // Lets Google AdSense verify the site (the ad script itself loads per player, see components/Ads.tsx).
+    ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
+  };
+}
 
 // viewportFit "cover" lets the header paint behind the iPhone status bar (see the safe-area padding in Shell).
 export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width", initialScale: 1, viewportFit: "cover" };

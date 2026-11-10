@@ -12,6 +12,8 @@ export const LANGS: { code: Lang; name: string; rtl?: boolean }[] = [
   { code: "ar", name: "العربية", rtl: true },
 ];
 export const LANG_COOKIE = "rb_lang";
+/** Set by the middleware on a language link (?lang=ar): the link's own address, for its preview (og:url). */
+export const LINK_HEADER = "x-rabona-lang-link";
 export const isLang = (s: unknown): s is Lang => typeof s === "string" && LANGS.some((l) => l.code === s);
 export const isRtl = (l: Lang) => !!LANGS.find((x) => x.code === l)?.rtl;
 

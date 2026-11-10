@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { gate } from "@/lib/gate";
 import { canonicalOrigin, moveToken } from "@/lib/move";
-import { LANG_COOKIE, fromAcceptLanguage, isLang } from "@/lib/i18n";
+import { LANG_COOKIE, LINK_HEADER, fromAcceptLanguage, isLang } from "@/lib/i18n";
 
 export const PLAYER_COOKIE = "rb_pid";
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -26,14 +26,24 @@ async function toCanonical(req: NextRequest): Promise<NextResponse | null> {
   return res;
 }
 
+/** The request's cookie header with these values set (replacing any already there). */
+function withCookies(header: string | null, set: Record<string, string>) {
+  const kept = (header ?? "").split(";").map((c) => c.trim()).filter((c) => c && !(c.split("=")[0] in set));
+  return [...kept, ...Object.entries(set).map(([k, v]) => `${k}=${v}`)].join("; ");
+}
+
 /** Anonymous identity: every visitor gets a random, httpOnly player id. No account required. */
 export async function middleware(req: NextRequest) {
   const moved = await toCanonical(req);
   if (moved) return moved;
   const closed = gate(req);
   if (closed) return closed;
-  // First visit: the site speaks the browser's language if it's one of ours (changed any time from the menu).
-  const lang = isLang(req.cookies.get(LANG_COOKIE)?.value) ? null : fromAcceptLanguage(req.headers.get("accept-language"));
+  // A language link (playrabona.app/?lang=ar, any page): that language from now on, and the link preview in it too
+  // (WhatsApp, Instagram and co. fetch previews without cookies, so this request has to answer in that language).
+  const asked = req.nextUrl.searchParams.get("lang");
+  const linked = isLang(asked) ? asked : null;
+  // Otherwise, on a first visit, the browser's language if it's one of ours (changed any time from the menu).
+  const lang = linked ?? (isLang(req.cookies.get(LANG_COOKIE)?.value) ? null : fromAcceptLanguage(req.headers.get("accept-language")));
   const withLang = (res: NextResponse) => {
     if (lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
     return res;
@@ -43,13 +53,15 @@ export async function middleware(req: NextRequest) {
     if (!lang) return NextResponse.next();
     // the layout reads the cookie on this very request, so hand it the chosen language too
     const h = new Headers(req.headers);
-    h.set("cookie", `${req.headers.get("cookie") ?? ""}; ${LANG_COOKIE}=${lang}`);
+    h.set("cookie", withCookies(req.headers.get("cookie"), { [LANG_COOKIE]: lang }));
+    if (linked) h.set(LINK_HEADER, `${req.nextUrl.pathname}?lang=${linked}`);
     return withLang(NextResponse.next({ request: { headers: h } }));
   }
   const id = crypto.randomUUID();
   const headers = new Headers(req.headers);
   const existing = req.headers.get("cookie");
-  headers.set("cookie", `${existing ? `${existing}; ` : ""}${PLAYER_COOKIE}=${id}${lang ? `; ${LANG_COOKIE}=${lang}` : ""}`);
+  headers.set("cookie", withCookies(existing, { [PLAYER_COOKIE]: id, ...(lang ? { [LANG_COOKIE]: lang } : {}) }));
+  if (linked) headers.set(LINK_HEADER, `${req.nextUrl.pathname}?lang=${linked}`);
   const res = NextResponse.next({ request: { headers } });
   res.cookies.set(PLAYER_COOKIE, id, {
     httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 * 5,
