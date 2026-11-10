@@ -1,11 +1,19 @@
 "use client";
-import { createContext, useCallback, useContext } from "react";
+import { createContext, useCallback, useContext, useEffect } from "react";
 import { LANG_COOKIE, LOCALE, translate, type Dict, type Lang } from "@/lib/i18n";
 
 const Ctx = createContext<{ lang: Lang; dict: Dict | null }>({ lang: "en", dict: null });
 
 /** Given the language and its dictionary by the root layout (read from the cookie on the server). */
 export function I18nProvider({ lang, dict, children }: { lang: Lang; dict: Dict | null; children: React.ReactNode }) {
+  // A language link (?lang=ar) has done its job once the page is open (the language is remembered in a cookie), so
+  // take it out of the address: a reload, or switching language from the menu, shouldn't apply it again.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("lang")) return;
+    url.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
   return <Ctx.Provider value={{ lang, dict }}>{children}</Ctx.Provider>;
 }
 
@@ -23,5 +31,8 @@ export function useLang() {
 /** Switch language: saved in a cookie for a year, then the page reloads in it. */
 export function setLanguage(lang: Lang) {
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-  window.location.reload();
+  // Reload without a language link's ?lang=, which would otherwise switch the site straight back (see middleware).
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("lang")) { url.searchParams.delete("lang"); window.location.replace(url.toString()); }
+  else window.location.reload();
 }
