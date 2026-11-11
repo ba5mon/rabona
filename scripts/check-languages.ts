@@ -21,7 +21,7 @@ async function main() {
     const dn = new Intl.DisplayNames([lang], { type: "region" });
     for (const [en, c] of Object.entries(codes)) { const t = dn.of(c)!; n++; check(say(nations, t) === en, `${lang} "${t}" should be ${en}, got ${say(nations, t)}`); }
   }
-  const named: [string, string][] = [["Inglaterra", "England"], ["Angleterre", "England"], ["إنجلترا", "England"], ["Escocia", "Scotland"], ["Écosse", "Scotland"], ["Gales", "Wales"], ["Irlanda del Norte", "Northern Ireland"], ["URSS", "Soviet Union"], ["Yougoslavie", "Yugoslavia"], ["EEUU", "United States"], ["أمريكا", "United States"], ["Holanda", "Netherlands"], ["Alemania", "Germany"], ["السويد", "Sweden"], ["السعودية", "Saudi Arabia"], ["إيران", "Iran"], ["الإمارات", "United Arab Emirates"], ["الصين", "China"]];
+  const named: [string, string][] = [["Inglaterra", "England"], ["Angleterre", "England"], ["إنجلترا", "England"], ["Escocia", "Scotland"], ["Écosse", "Scotland"], ["Gales", "Wales"], ["Irlanda del Norte", "Northern Ireland"], ["URSS", "Soviet Union"], ["Yougoslavie", "Yugoslavia"], ["EEUU", "United States"], ["أمريكا", "United States"], ["Holanda", "Netherlands"], ["Alemania", "Germany"], ["السويد", "Sweden"], ["السعودية", "Saudi Arabia"], ["إيران", "Iran"], ["الإمارات", "United Arab Emirates"], ["الامارات", "United Arab Emirates"], ["امارات", "United Arab Emirates"], ["الامارات العربية المتحدة", "United Arab Emirates"], ["الامارات العربيه المتحده", "United Arab Emirates"], ["الصين", "China"]];
   for (const [t, en] of named) { n++; check(say(nations, t) === en, `"${t}" should be ${en}, got ${say(nations, t)}`); }
 
   // Arabic players and clubs, and what must stay wrong
