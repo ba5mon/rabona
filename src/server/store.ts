@@ -25,6 +25,8 @@ export interface PlayerRec {
   subscription?: Subscription;
   /** Founder's Pass: lifetime Unlimited bought with one payment (Paddle transaction), or a local test one. */
   lifetime?: { transactionId: string | null; purchasedAt: number; test: boolean };
+  /** The partner whose link brought this player (src/lib/partners.ts), and when. Set once, on the first visit with it. */
+  ref?: { id: string; at: number };
   /** Unlimited granted by a voucher code (no billing): active until `until`. Separate from the Paddle subscription. */
   voucher?: { code: string; until: number; redeemedAt: number };
   unlimited?: UnlimitedState;
@@ -146,6 +148,7 @@ export interface PaddleSubscriptionRec {
   subscriptionId: string;
   customerId: string;
   playerId: string | null; // from custom_data.playerId set at checkout
+  ref?: string | null; // from custom_data.ref: the partner whose link brought the buyer (src/lib/partners.ts)
   status: string; // active, trialing, past_due, paused, canceled
   priceId: string;
   productId: string;
@@ -217,12 +220,24 @@ export interface GolazoRunRec {
 /** A player's DAILY GOLAZO day: up to three runs. `test`: played while the game was locked (admins testing). */
 export interface GolazoRec { runs: GolazoRunRec[]; total: number; at: number; test?: boolean }
 
+/** A Paddle payment made by a player a partner brought in (src/server/partners.ts). Amounts in the currency's smallest unit. */
+export interface PartnerSaleRec {
+  ref: string; playerId: string | null; transactionId: string; subscriptionId: string | null; at: number;
+  currency: string; total: number; earnings: number | null; refunded?: boolean;
+  /** Which plan was paid for (the share is worked out on its PAYOUT_BASE, src/lib/partners.ts). */
+  plan?: "monthly" | "yearly" | "lifetime" | null;
+}
+
 interface DB {
   version: 1;
   players: Record<string, PlayerRec>;
   plays: Record<string, Record<string, PlayRec>>; // date -> playerId -> play
   arcade: Record<string, Record<string, ArcadeRec>>; // date -> playerId -> Keepy-Uppy best (one row per day, like plays)
   golazo: Record<string, Record<string, GolazoRec>>; // date -> playerId -> DAILY GOLAZO runs (one row per day, like plays)
+  /** Payments credited to partners, by Paddle transaction id (recorded once each). */
+  partnerSales: Record<string, PartnerSaleRec>;
+  /** Visits through each partner's link: partner id → UTC date → count (browsers only; link previews don't count). */
+  partnerClicks: Record<string, Record<string, number>>;
   accounts: Record<string, string>; // "provider:providerAccountId" -> playerId
   challenges: Record<string, ChallengeRec>; // UTC date -> the seven questions every player gets
   unlimitedAnswers: Record<string, Record<string, number>>; // questionId -> answer key -> count
@@ -474,7 +489,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {}, partnerSales: {}, partnerClicks: {},
   awards: { week: {}, month: {}, year: {} }, payouts: {},
 });
 
@@ -555,6 +570,8 @@ async function load(): Promise<DB> {
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};
   g.__rabonaDb.golazo ??= {};
+  g.__rabonaDb.partnerSales ??= {};
+  g.__rabonaDb.partnerClicks ??= {};
   g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };
   g.__rabonaDb.payouts ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };

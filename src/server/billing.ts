@@ -14,6 +14,8 @@ import { FOUNDER, type CheckoutPlan } from "@/lib/shared";
 import { GameError } from "./service";
 import { hasUnlimited, isActive } from "./access";
 import { mutate, read, type PaddleSubscriptionRec, type Subscription } from "./store";
+import { checkoutPartner, recordPartnerSale, refundPartnerSale } from "./partners";
+import { partnerId } from "@/lib/partners";
 
 export { isActive };
 
@@ -69,10 +71,12 @@ type SubLike = SubscriptionNotification | PaddleSubscription;
 function mirrorOf(sub: SubLike, prev: PaddleSubscriptionRec | undefined): PaddleSubscriptionRec {
   const item = sub.items[0];
   const playerId = (sub.customData as { playerId?: unknown } | null)?.playerId;
+  const ref = partnerId((sub.customData as { ref?: unknown } | null)?.ref);
   return {
     subscriptionId: sub.id,
     customerId: sub.customerId,
     playerId: typeof playerId === "string" ? playerId : prev?.playerId ?? null,
+    ref: ref ?? prev?.ref ?? null,
     status: sub.status,
     priceId: item?.price?.id ?? prev?.priceId ?? "",
     productId: item?.price?.productId ?? prev?.productId ?? "",
@@ -151,7 +155,16 @@ async function markPayment(subscriptionId: string, failed: boolean) {
 
 export type CheckoutStart =
   | { url: string }
-  | { paddle: { priceId: string; email: string | null; customData: { playerId: string } } };
+  | { paddle: { priceId: string; email: string | null; customData: { playerId: string; ref?: string }; discountCode?: string } };
+
+/** What Paddle's checkout opens with: the buyer, and a partner's link (custom data + its discount code) if they came through one. */
+async function paddleCheckout(playerId: string, priceId: string, email: string | null): Promise<Extract<CheckoutStart, { paddle: unknown }>> {
+  const partner = await checkoutPartner(playerId);
+  return { paddle: {
+    priceId, email, customData: partner ? { playerId, ref: partner.ref } : { playerId },
+    ...(partner?.discountCode ? { discountCode: partner.discountCode } : {}),
+  } };
+}
 
 /** Founder's Passes still for sale. */
 export async function foundersLeft(): Promise<number> {
@@ -218,6 +231,14 @@ async function endRefundedSubscription(adj: AdjustmentNotification) {
 
 const isLifetimeTxn = (txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }) =>
   !!PRICE_ID_LIFETIME && (txn.items ?? []).some((i) => (i.price?.id ?? i.priceId) === PRICE_ID_LIFETIME);
+/** Which plan a payment was for, from its price (for a partner's share). */
+function planOfTxn(txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }): "monthly" | "yearly" | "lifetime" | null {
+  const ids = (txn.items ?? []).map((i) => i.price?.id ?? i.priceId);
+  if (PRICE_ID_LIFETIME && ids.includes(PRICE_ID_LIFETIME)) return "lifetime";
+  if (PRICE_ID_YEARLY && ids.includes(PRICE_ID_YEARLY)) return "yearly";
+  if (PRICE_ID && ids.includes(PRICE_ID)) return "monthly";
+  return null;
+}
 
 export async function createCheckout(playerId: string, origin: string, plan: CheckoutPlan): Promise<CheckoutStart> {
   const player = await read((db) => db.players[playerId]);
@@ -231,7 +252,7 @@ export async function createCheckout(playerId: string, origin: string, plan: Che
       return { url: `${origin}/unlimited?checkout=success` };
     }
     if (!PADDLE_ENABLED) throw new GameError(503, "Payments aren't configured yet.");
-    return { paddle: { priceId: PRICE_ID_LIFETIME, email: player.account.email, customData: { playerId } } };
+    return paddleCheckout(playerId, PRICE_ID_LIFETIME, player.account.email);
   }
   if (player.lifetime) return { url: `${origin}/unlimited` }; // lifetime already: no subscription needed
   // One subscription per player: an active one (monthly or yearly) never opens a second checkout.
@@ -251,7 +272,7 @@ export async function createCheckout(playerId: string, origin: string, plan: Che
   if (plan === "yearly" && !YEARLY_ENABLED) throw new GameError(503, "The yearly plan isn't available yet.");
   // Paddle.js opens the checkout in the browser with these values. Quantity is always 1; set each price's
   // quantity limits to 1–1 in Paddle so the checkout doesn't offer a quantity selector.
-  return { paddle: { priceId: plan === "yearly" ? PRICE_ID_YEARLY : PRICE_ID, email: player.account.email, customData: { playerId } } };
+  return paddleCheckout(playerId, plan === "yearly" ? PRICE_ID_YEARLY : PRICE_ID, player.account.email);
 }
 
 const sleep = (n: number) => new Promise((r) => setTimeout(r, n));
@@ -374,6 +395,8 @@ export async function handleWebhook(rawBody: string, signature: string | null) {
       if (event.eventType === EventName.TransactionCompleted && !txn.subscriptionId && typeof buyer === "string" && isLifetimeTxn(txn as never)) {
         await grantLifetime(buyer, txn.id, false);
       }
+      // A payment by someone a partner brought in (first payments and renewals): credited to the partner.
+      if (event.eventType === EventName.TransactionCompleted) await recordPartnerSale(txn, planOfTxn(txn as never));
       break;
     }
     case EventName.AdjustmentCreated:
@@ -383,6 +406,7 @@ export async function handleWebhook(rawBody: string, signature: string | null) {
       // and arrive again as adjustment.updated once Paddle approves them.
       const adj = event.data as AdjustmentNotification;
       if (adj.action === "refund" && adj.status === "approved") {
+        if (adj.type === "full") await refundPartnerSale(adj.transactionId);
         await revokeLifetime(adj.transactionId);
         await endRefundedSubscription(adj);
       }

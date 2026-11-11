@@ -6,12 +6,16 @@ const Ctx = createContext<{ lang: Lang; dict: Dict | null }>({ lang: "en", dict:
 
 /** Given the language and its dictionary by the root layout (read from the cookie on the server). */
 export function I18nProvider({ lang, dict, children }: { lang: Lang; dict: Dict | null; children: React.ReactNode }) {
-  // A language link (?lang=ar) has done its job once the page is open (the language is remembered in a cookie), so
+  // A language link (?lang=ar) or partner link (?ref=) has done its job once the page is open (the language is remembered in a cookie), so
   // take it out of the address: a reload, or switching language from the menu, shouldn't apply it again.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (!url.searchParams.has("lang")) return;
+    if (!url.searchParams.has("lang") && !url.searchParams.has("ref")) return;
+    const ref = url.searchParams.get("ref");
+    // a partner link's visit counts here, in the browser (link previews and most bots never run this)
+    if (ref) fetch("/api/partner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref }) }).catch(() => {});
     url.searchParams.delete("lang");
+    url.searchParams.delete("ref"); // a partner link (?ref=) is remembered in a cookie too
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }, []);
   return <Ctx.Provider value={{ lang, dict }}>{children}</Ctx.Provider>;

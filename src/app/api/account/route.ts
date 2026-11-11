@@ -5,6 +5,7 @@ import { voucherActive } from "@/server/access";
 import { handle, playerId } from "@/server/http";
 import { needsName } from "@/server/service";
 import { read } from "@/server/store";
+import { refFromCookie, tagPlayer } from "@/server/partners";
 
 export const dynamic = "force-dynamic";
 export const GET = () =>
@@ -15,6 +16,8 @@ export const GET = () =>
     // Guests too: the player behind the session or the rb_pid cookie.
     const id = session?.playerId ?? (await playerId().catch(() => null));
     const me = id ? await read((db) => db.players[id]) : undefined;
+    // Came through a partner's link (?ref=): remember the partner on this player (the first one only).
+    await tagPlayer(id, await refFromCookie()).catch(() => {});
     return {
       signedIn: !!p?.account,
       player: id ? { name: me?.name ?? "", needsName: needsName(me) } : null,
