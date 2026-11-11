@@ -1,4 +1,5 @@
 // Run: npm run check:kb — validates the question bank, aliases, matcher and daily rotation.
+import "./shim-next";
 import { COMPILED, matchAnswer, selfCheck } from "../src/server/kb/matcher";
 import { rotationFor as questionsFor, addDays, dateKey } from "../src/server/daily";
 import { scoreFixed } from "../src/server/scoring";

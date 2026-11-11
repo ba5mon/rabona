@@ -8,7 +8,8 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Next.js 15 App Router, React 19, Tailwind v4, Auth.js v5 (Google sign-in, plus a dev Credentials login).
 - Hosted on Render (Starter, Frankfurt). **Pushing to `main` deploys to production.**
 - Neon Postgres (eu-central-1), Paddle Billing, Cloudflare DNS for playrabona.app, web push (VAPID), optional Sentry.
-- Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run check:kb`, `npm run check:daily`.
+- Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run check:kb`, `npm run check:daily`,
+  `npm run check:lang`, `npm run check:remark`.
   Storage: `scripts/check-store.ts` (checks against a Neon branch copy via `CHECK_DB_URL`) and
   `scripts/rows-to-parts.ts` (rollback helper); both are described in `DEPLOY.md`.
 - `npm run build` reads `.env.local`, whose `DATABASE_URL` is the Neon `dev` branch, not production.
@@ -55,8 +56,17 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   new hand-written question needs its four translations there). API error messages are translated too (`handle()` in
   `src/server/http.ts`, same dictionaries). New player-facing text: wrap it in `<T>` (or `useT()` for attributes and
   canvas text) and add the four translations.
-- Answers typed in Arabic script are matched by consonant skeleton (`src/server/kb/arabic.ts`: "ميسي" = Messi,
-  country names via their Arabic exonyms); several fits → the player chooses, near misses → "Did you mean …?".
+- Answers in the players' languages: `src/server/kb/names-i18n.ts` gives every answer its other names: every country
+  in es/fr/pt/ar (from Intl.DisplayNames, so all countries work) plus everyday forms (EEUU, Holanda, أمريكا), and
+  `EXONYMS` for clubs and players called differently (Bayern Múnich, إشبيلية, البارسا, تشافي, Arab players' Arabic
+  names). Latin ones become aliases in `compile()`; Arabic ones are matched whole first. Other Arabic input is matched
+  by consonant skeleton (`src/server/kb/arabic.ts`: "ميسي" = Messi), then by surname, then loosely as "Did you mean
+  …?". When a name isn't recognised, add it to `EXONYMS`. Checks: `npm run check:lang`.
+- Adding an answer (/admin/schedule, Common misses) re-marks earlier answers (`remarkAnswers` in
+  `src/server/harvest/index.ts`): spellings in any language, and close misspellings of the newly added answer only
+  (the player couldn't be asked "Did you mean" then); it clears the tables' cache. Coins for a day's table and
+  settled weekly/monthly awards are paid once and aren't recalculated. Check: `npm run check:remark`.
+- Scripts run outside Next import `scripts/shim-next.ts` first (stubs `next/headers` and Auth.js).
 - No emoji in the UI (owner's rule): icons are pixel grids in `src/components/PixelIcon.tsx` (menu, achievements,
   store flairs, streak flame, locks). Share texts, push notifications and Instagram replies still use emoji.
 - Accented letters: Press Start 2P squashes its accented capitals, so `src/fonts/press-start-2p-accents.woff2`

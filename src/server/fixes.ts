@@ -4,7 +4,9 @@ import { getQuestion, isReserve, isUnlimitedOnly } from "./kb/bank";
 import { CORRECTIONS, RENAMED } from "./kb/corrections";
 import { syncGenerated } from "./kb/generated";
 import { QUESTION_BANK } from "./kb/questions";
-import { compile, matchAnswer } from "./kb/matcher";
+import { compile, isTranslatedName, matchAnswer } from "./kb/matcher";
+import { hasArabic } from "./kb/arabic";
+import { loadChallenges, questionsFor } from "./challenges";
 import { normalize } from "./kb/normalize";
 import { scoreFixed } from "./scoring";
 import { mutate, read, touchPlayDays } from "./store";
@@ -258,6 +260,40 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
     id: "2026-11-09-step4b",
     run: async () => {
       console.log(`[rabona] step 4b: ${await renameVandalized()} answers renamed`);
+    },
+  },
+  {
+    // 11 Nov 2026: answers in the players' languages. Country names in Spanish, French, Portuguese and Arabic
+    // ("Alemania", "Allemagne", "ألمانيا"), clubs and players by their names there (Bayern Múnich, إشبيلية, تشافي) and
+    // Arabic spellings the old matching missed are accepted now (kb/names-i18n.ts, kb/arabic.ts). Give the point to
+    // every past daily answer that was wrong only because of that: typed in Arabic script, or typed as a translated
+    // name. Nothing else is re-marked (loose word matches stay wrong) and nothing is taken away.
+    id: "2026-11-11-languages",
+    run: async () => {
+      const days = await read((db) => Object.keys(db.plays));
+      await loadChallenges(days);
+      const n = await mutate((db) => {
+        let fixed = 0;
+        const touched: string[] = [];
+        for (const d of days) {
+          const qs = questionsFor(d);
+          let any = false;
+          for (const play of Object.values(db.plays[d] ?? {})) play.answers.forEach((a, i) => {
+            const q = qs[i];
+            if (!q || !a || a.key || a.timedOut || !a.raw) return;
+            if (!hasArabic(a.raw) && !isTranslatedName(q, a.raw)) return;
+            const m = matchAnswer(q, a.raw, { typos: false });
+            if (!m) return;
+            a.key = m.key; a.display = m.display; a.rarity = scoreFixed(q, m.key, db.tierOverrides).rarity;
+            fixed++; any = true;
+          });
+          if (any) touched.push(d);
+        }
+        touchPlayDays(touched);
+        return fixed;
+      });
+      if (n) (globalThis as { __rabonaBoards?: Map<string, unknown> }).__rabonaBoards?.clear();
+      console.log(`[rabona] languages: ${n} past answers in the players' languages given their point`);
     },
   },
 ];

@@ -1,7 +1,7 @@
 import "server-only";
 import { normalize } from "../kb/normalize";
 import { syncGenerated } from "../kb/generated";
-import { COMPILED, compile, matchAnswer } from "../kb/matcher";
+import { COMPILED, compile, matchAnswer, suggestAnswer } from "../kb/matcher";
 import { getQuestion } from "../kb/bank";
 import { scoreFixed } from "../scoring";
 import type { Category, RarityId } from "@/lib/shared";
@@ -215,11 +215,18 @@ export async function editAnswers(id: string, lines: unknown, by: string): Promi
   return { question, remarked: await remarkAnswers(id) };
 }
 
-/** Re-mark wrong answers given to question `id` on daily games, against its current accepted answers. */
-export async function remarkAnswers(id: string): Promise<number> {
+/**
+ * Re-mark wrong answers given to question `id` on daily games, against its current accepted answers (in any of the
+ * players' languages, matcher.ts). `added`: the answers just added. A close misspelling of one of those counts too:
+ * when the player typed it the answer didn't exist yet, so the game couldn't ask "Did you mean …?". Close spellings of
+ * answers that were already there don't, since the player was asked then. Clears the tables' cache, so the new
+ * points show at once.
+ */
+export async function remarkAnswers(id: string, added: string[] = []): Promise<number> {
   const q = getQuestion(id);
   if (!q) return 0;
-  return mutate((db) => {
+  const newKeys = new Set(added.map((l) => normalize(l.split("|")[0])));
+  const fixedCount = await mutate((db) => {
     let fixed = 0;
     const days: string[] = [];
     for (const [d, ch] of Object.entries(db.challenges)) {
@@ -228,7 +235,8 @@ export async function remarkAnswers(id: string): Promise<number> {
       for (const play of Object.values(db.plays[d] ?? {})) {
         const a = play.answers[index];
         if (!a || a.key || a.timedOut || !a.raw) continue;
-        const m = matchAnswer(q, a.raw, { typos: false }); // close spellings were offered as "Did you mean" and refused
+        let m = matchAnswer(q, a.raw, { typos: false }); // close spellings of older answers were offered as "Did you mean"
+        if (!m && newKeys.size) { const s = suggestAnswer(q, a.raw); if (s && newKeys.has(s.key)) m = s; }
         if (!m) continue;
         a.key = m.key;
         a.display = m.display;
@@ -241,6 +249,8 @@ export async function remarkAnswers(id: string): Promise<number> {
     if (fixed) console.log(`[rabona] re-marked ${fixed} answers to ${id} after an answer edit`);
     return fixed;
   });
+  if (fixedCount) (globalThis as { __rabonaBoards?: Map<string, unknown> }).__rabonaBoards?.clear(); // the tables, at once
+  return fixedCount;
 }
 
 /**
@@ -252,10 +262,11 @@ export async function addAnswers(id: string, lines: unknown): Promise<{ added: n
   if (!getQuestion(id)) throw new GameError(404, "Question not found.");
   const added = [...new Set(lines.map((l) => String(l ?? "").trim().slice(0, 200)).filter(Boolean))];
   if (!added.length) throw new GameError(400, "Type at least one answer.");
+  const had = new Set(getQuestion(id)!.answers.map((a) => a.key));   // answers already there before this addition
   await mutate((db) => {
     const now = db.extraAnswers[id] ?? [];
     db.extraAnswers[id] = [...now, ...added.filter((a) => !now.includes(a))];
   });
   await syncGenerated();
-  return { added: added.length, remarked: await remarkAnswers(id) };
+  return { added: added.length, remarked: await remarkAnswers(id, added.filter((l) => !had.has(normalize(l.split("|")[0])))) };
 }

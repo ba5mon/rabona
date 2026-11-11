@@ -1,5 +1,6 @@
 // Run: npm run check:daily — proves every player gets the same daily questions and the schedule
 // rolls over correctly at 00:00 UTC. Uses a throwaway data file and a mocked clock.
+import "./shim-next";
 import { mkdtempSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";

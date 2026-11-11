@@ -1,5 +1,5 @@
 import "server-only";
-import { NO_REGION, REGION } from "./countries";
+import { otherNames } from "./names-i18n";
 
 /**
  * Answers typed in Arabic script. The accepted answers are Latin-script names, and Arabic usually doesn't write
@@ -22,33 +22,40 @@ const AR: Record<string, string> = {
 
 const collapse = (s: string) => s.replace(/(.)\1+/g, "$1");
 
-/** The consonant skeleton of Arabic-script input ("ميسي" → "ms"), words joined. */
-export function arabicSkeleton(input: string): string {
-  let s = input.normalize("NFC").replace(/[ً-ٰٟـ]/g, ""); // short-vowel marks and tatweel
-  s = s.replace(/(^|\s)ال(?=\S{3,})/g, "$1");                                 // the article al- ("الأهلي" → "أهلي")
+/** The consonant skeleton of Arabic-script input ("ميسي" → "ms"), words joined. `keepArticle` keeps a leading al-. */
+export function arabicSkeleton(input: string, keepArticle = false): string {
+  let s = input.normalize("NFC").replace(/[ً-ٰٟـ]/g, ""); // short-vowel marks and tatweel
+  if (!keepArticle) s = s.replace(/(^|\s)ال(?=\S{3,})/g, "$1");               // the article al- ("الأهلي" → "أهلي")
   s = s.replace(/تش/g, "ش");                                                 // ch / -ić written as t+sh
   let out = "";
   for (const ch of s) out += AR[ch] ?? "";
   return collapse(out);
 }
 
+/** A looser skeleton for "Did you mean …?": f dropped (w is و or ف), d/t, s/x, g/k and ts/s merged. */
+export const looseSkeleton = (sk: string) => collapse(sk.replace(/ts/g, "s").replace(/f/g, "").replace(/d/g, "t").replace(/x/g, "s").replace(/g/g, "k"));
+
 /** The consonant skeletons a normalized Latin name ("lewandowski") may be written with in Arabic. */
 export function latinSkeletons(key: string): string[] {
   const bare = key.replace(/^(ac|as|ss|sl|sv|vfb|vfl|rc|rcd|cd|sd|ud|cf|fk|sk|nk|gnk) /, "");   // AC Milan → ميلان
-  let variants = [...new Set([key, bare])].map((k) => k.replace(/ /g, ""));
+  // Words stay apart until the end, so word-final rules see each word's end.
+  let variants = [...new Set([key, bare])].map((k) => k.replace(/tsch|tch/g, "X"));       // Tchouaméni: تشواميني
   const fork = (re: RegExp, ...ways: string[]) => {
     if (!variants.some((v) => re.test(v))) return;
     variants = variants.flatMap((v) => ways.map((w) => v.replace(re, w)));
   };
-  fork(/ic(?=$)|ic(?=[^aeiouy])/g, "iX", "ik");            // Modrić: مودريتش
+  fork(/ic(?= |$)|ic(?=[^aeiouy ])/g, "iX", "ik");          // Modrić: مودريتش
   fork(/ch/g, "X", "k");                                     // Chiellini (ك), Chicharito (تش)
-  fork(/^x|(?<=[^aeiouy])x/g, "X", "ks");                    // Xavi: تشافي (X = the sh sound); Alex: أليكس
+  fork(/(^| )x|(?<=[^aeiouy ])x/g, "$1X", "$1ks");           // Xavi: تشافي (X = the sh sound); Alex: أليكس
   fork(/w/g, "", "f");                                       // Rooney's w (و) / Lewandowski's w (ف)
   fork(/c(?=[ei])/g, "s", "X");                              // Barcelona (س or ش)
   fork(/j/g, "g", "", "kh");                                 // Jordi (ج) / Juventus, Van Dijk (ي) / Jesús (خ)
+  fork(/(?<=[aeiou])ll(?=[aeiou])/g, "l", "");               // Casillas, Villarreal: كاسياس, فياريال (ll said y)
+  fork(/(?<=[aeiou])(s|x|t|d|z)(?= |$)/g, "$1", "");         // Courtois, Trezeguet: the French silent last letter
+  fork(/(?<= |^)st/g, "st", "Xt");                           // Schweinsteiger's st said sht: شتايغر
   return [...new Set(variants.map((v) => {
-    let s = v;
-    s = s.replace(/x/g, "ks").replace(/X/g, "x").replace(/tsch|sch|tch|sh|cz|sz/g, "x").replace(/zh|dj|dzh/g, "g").replace(/ph/g, "f").replace(/th/g, "t");
+    let s = v.replace(/ /g, "");
+    s = s.replace(/x/g, "ks").replace(/X/g, "x").replace(/sch|sh|cz|sz/g, "x").replace(/zh|dj|dzh/g, "g").replace(/ph/g, "f").replace(/th/g, "t");
     s = s.replace(/kh|gh/g, (m) => m[0]).replace(/ck|qu|q/g, "k").replace(/x(?=s)/g, "k");
     s = s.replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/j/g, "g").replace(/p/g, "b").replace(/v/g, "f");
     s = s.replace(/[aeiouyhw]/g, "");
@@ -56,15 +63,7 @@ export function latinSkeletons(key: string): string[] {
   }))];
 }
 
-/** Countries are called by other names in Arabic (Germany ألمانيا, England إنجلترا, Morocco المغرب): their Arabic names, by English name. */
-let countries: Map<string, string> | null = null;
+/** Countries are called by other names in Arabic (Germany ألمانيا, England إنجلترا, Morocco المغرب): see names-i18n.ts. */
 export function arabicCountryName(englishName: string): string | null {
-  if (!countries) {
-    countries = new Map();
-    let dn: Intl.DisplayNames | null = null;
-    try { dn = new Intl.DisplayNames(["ar"], { type: "region" }); } catch { /* no Intl data */ }
-    for (const [name, code] of Object.entries(REGION)) { const ar = dn?.of(code); if (ar && ar !== code) countries.set(name.toLowerCase(), ar); }
-    for (const [name, langs] of Object.entries(NO_REGION)) if (langs.ar) countries.set(name.toLowerCase(), langs.ar);
-  }
-  return countries.get(englishName.toLowerCase()) ?? null;
+  return otherNames(englishName).arabic[0] ?? null;
 }

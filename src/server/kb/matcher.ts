@@ -1,7 +1,8 @@
 import "server-only";
 import { GLOBAL_ALIASES } from "./aliases";
 import { allowedDistance, levenshtein, normalize, soundKey, typoCost } from "./normalize";
-import { arabicCountryName, arabicSkeleton, hasArabic, latinSkeletons } from "./arabic";
+import { arabicSkeleton, hasArabic, latinSkeletons, looseSkeleton } from "./arabic";
+import { arabicKey, arabicKeyBare, otherNames } from "./names-i18n";
 import { QUESTION_BANK } from "./questions";
 import { computeTiers, type TierSource } from "./tiers";
 import type { RarityId } from "@/lib/shared";
@@ -37,6 +38,8 @@ const SURNAME_STOP = new Set([
   "ground", "dock", "cup", "plate",
 ]);
 
+/** Lookup keys that are a translated name (names-i18n.ts), by compiled answer list: skipped by the Arabic skeletons. */
+const TRANSLATED = new WeakMap<object, Set<string>>();
 const GLOBAL_BY_KEY = new Map<string, string[]>();
 for (const [name, aliases] of Object.entries(GLOBAL_ALIASES)) GLOBAL_BY_KEY.set(normalize(name), aliases);
 
@@ -90,7 +93,18 @@ export function compile(def: QuestionDef): CompiledQuestion {
   for (const [s, set] of surnameCandidates) {
     if (set.size === 1) add(s, { answer: [...set][0], prio: Prio.Surname });
   }
+  // The answer's names in the players' other languages ("Alemania", "Bayern Múnich"): aliases, without surnames.
+  const translated = new Set<string>();
+  answers.forEach((a, i) => {
+    for (const n of otherNames(a.display).latin) {
+      const k = normalize(n);
+      if (!k || lookup.get(k)?.some((h) => h.answer === i)) continue;
+      add(k, { answer: i, prio: Prio.Alias });
+      translated.add(k);
+    }
+  });
 
+  TRANSLATED.set(answers, translated);
   computeTiers(def.id, answers, def.views).forEach((t, i) => {
     answers[i].tier = t.tier;
     answers[i].views = t.views;
@@ -170,6 +184,11 @@ export function resolveAnswer(q: CompiledQuestion, input: string): Resolution {
   }
   const m = matchAnswer(q, input, { typos: false });
   return m ? { kind: "match", match: m } : null;
+}
+
+/** Whether the input is one of the question's translated names (names-i18n.ts), as opposed to an English one. */
+export function isTranslatedName(q: CompiledQuestion, input: string): boolean {
+  return TRANSLATED.get(q.answers)?.has(normalize(input)) ?? false;
 }
 
 export interface MatchResult {
@@ -365,42 +384,85 @@ function soundsLike(q: CompiledQuestion, n: string): number | null {
 
 // ---------------- Answers typed in Arabic script (see arabic.ts) ----------------
 
-/** Consonant skeleton → the answers whose name, alias or surname it can be, worked out once per compiled question. */
-const ARABIC_INDEX = new WeakMap<CompiledQuestion, Map<string, number[]>>();
-function arabicIndex(q: CompiledQuestion): Map<string, number[]> {
+/**
+ * Per compiled question: the Arabic names of its answers, letter for letter (names-i18n.ts), the consonant skeletons
+ * of every accepted name, alias and surname, and of every name part (first names, "ben arfa"), and looser skeletons
+ * for "Did you mean …?". Answers listed by fame, so lists start with the most famous.
+ */
+interface ArabicIndex { exact: Map<string, number[]>; full: Map<string, number[]>; parts: Map<string, number[]>; loose: Map<string, number[]> }
+const ARABIC_INDEX = new WeakMap<CompiledQuestion, ArabicIndex>();
+function arabicIndex(q: CompiledQuestion): ArabicIndex {
   let idx = ARABIC_INDEX.get(q);
   if (!idx) {
-    idx = new Map();
-    const put = (sk: string, answer: number) => {
-      if (!sk) return;
-      const list = idx!.get(sk) ?? [];
+    const put = (m: Map<string, number[]>, k: string, answer: number) => {
+      if (!k) return;
+      const list = m.get(k) ?? [];
       if (!list.includes(answer)) list.push(answer);
-      idx!.set(sk, list);
+      m.set(k, list);
     };
+    const exact = new Map<string, number[]>(), full = new Map<string, number[]>(), parts = new Map<string, number[]>(), loose = new Map<string, number[]>();
+    const skip = TRANSLATED.get(q.answers) ?? new Set<string>();
     for (const [k, hits] of q.lookup) {
-      if (k.replace(/ /g, "").length < 4) continue; // codes and initials (ARG, PSG) aren't written in Arabic
-      for (const sk of latinSkeletons(k)) for (const h of hits) put(sk, h.answer);
+      if (k.replace(/ /g, "").length < 4 || skip.has(k)) continue; // codes and initials (ARG, PSG) aren't written in Arabic
+      for (const sk of latinSkeletons(k)) for (const h of hits) { put(full, sk, h.answer); put(loose, looseSkeleton(sk), h.answer); }
     }
-    q.answers.forEach((a, i) => { const ar = arabicCountryName(a.display); if (ar) put(arabicSkeleton(ar), i); });
-    for (const list of idx.values()) list.sort((a, b) => a - b); // the more famous first
+    q.answers.forEach((a, i) => {
+      for (const n of otherNames(a.display).arabic) {
+        put(exact, arabicKey(n), i); put(exact, arabicKeyBare(n), i);
+        put(full, arabicSkeleton(n), i); put(loose, looseSkeleton(arabicSkeleton(n)), i);
+      }
+      // name parts: the surname, and the last two words together ("ben arfa", "di maria"). First names alone don't
+      // count, as in Latin script ("محمد" is no answer).
+      const words = a.key.split(" ");
+      const bits = words.length >= 2 ? [words[words.length - 1], words.slice(-2).join(" ")].filter((b) => b.replace(/ /g, "").length >= 4) : [];
+      for (const b of bits) for (const sk of latinSkeletons(b)) if (sk.length >= 2) put(parts, sk, i);
+    });
+    for (const m of [exact, full, parts, loose]) for (const list of m.values()) list.sort((a, b) => a - b); // the more famous first
+    idx = { exact, full, parts, loose };
     ARABIC_INDEX.set(q, idx);
   }
   return idx;
 }
 
-/** The answers an Arabic-script input spells exactly (by consonants). */
+/**
+ * The answers an Arabic-script input names: a known Arabic name letter for letter first, then the consonants of the
+ * whole input (with and without the article al-), then, for a longer input, its surname alone ("إيكر كاسياس" →
+ * "كاسياس"), then a single name part that fits one answer only ("تشافي" for Xavi Hernández).
+ */
 function arabicHits(q: CompiledQuestion, input: string): number[] {
-  const sk = arabicSkeleton(input);
-  // one consonant is enough for a short name written out in full ("كاكا" → Kaká); several answers → the player chooses
-  return sk.length >= 2 || (sk.length === 1 && input.trim().length >= 3) ? arabicIndex(q).get(sk) ?? [] : [];
+  const idx = arabicIndex(q);
+  const exactOf = (s: string) => idx.exact.get(arabicKey(s)) ?? idx.exact.get(arabicKeyBare(s));
+  const fullOf = (s: string) => {
+    for (const keep of [false, true]) {
+      const sk = arabicSkeleton(s, keep);
+      // one consonant is enough for a short name written out in full ("كاكا" → Kaká)
+      if (sk.length >= 2 || (sk.length === 1 && s.trim().length >= 3)) { const hit = idx.full.get(sk); if (hit) return hit; }
+    }
+    return undefined;
+  };
+  const partOf = (s: string) => {
+    const sk = arabicSkeleton(s);
+    const hit = sk.length >= 2 ? idx.parts.get(sk) : undefined;
+    return hit?.length === 1 ? hit : undefined;
+  };
+  const words = arabicKey(input).split(" ").filter(Boolean);
+  const tails = words.length >= 2 ? [words.slice(-2).join(" "), words[words.length - 1]].filter((t, i, a) => a.indexOf(t) === i && t !== words.join(" ")) : [];
+  for (const s of [input, ...tails]) { const h = exactOf(s); if (h) return h; }
+  { const h = fullOf(input); if (h) return h; }
+  for (const s of tails) { const h = exactOf(s) ?? fullOf(s); if (h?.length === 1) return h; }
+  for (const s of [input, ...tails]) { const h = partOf(s); if (h) return h; }
+  return [];
 }
 
-/** For "Did you mean …?": the most famous answer one consonant away from a longer Arabic-script input. */
+/** For "Did you mean …?": the most famous answer a near or looser spelling of an Arabic-script input points to. */
 function arabicNear(q: CompiledQuestion, input: string): number | null {
+  const idx = arabicIndex(q);
   const sk = arabicSkeleton(input);
+  const loose = idx.loose.get(looseSkeleton(sk));
+  if (loose?.length === 1 && looseSkeleton(sk).length >= 3) return loose[0];
   if (sk.length < 4) return null;
   let best: number | null = null;
-  for (const [k, answers] of arabicIndex(q)) {
+  for (const [k, answers] of idx.full) {
     if (k.length < 4 || levenshtein(sk, k, 1) > 1) continue;
     if (best === null || answers[0] < best) best = answers[0];
   }
