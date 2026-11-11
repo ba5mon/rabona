@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { gate } from "@/lib/gate";
 import { canonicalOrigin, moveToken } from "@/lib/move";
 import { LANG_COOKIE, LINK_HEADER, fromAcceptLanguage, isLang } from "@/lib/i18n";
+import { REF_COOKIE, REF_DAYS, partnerId } from "@/lib/partners";
 
 export const PLAYER_COOKIE = "rb_pid";
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -44,13 +45,16 @@ export async function middleware(req: NextRequest) {
   const linked = isLang(asked) ? asked : null;
   // Otherwise, on a first visit, the browser's language if it's one of ours (changed any time from the menu).
   const lang = linked ?? (isLang(req.cookies.get(LANG_COOKIE)?.value) ? null : fromAcceptLanguage(req.headers.get("accept-language")));
+  // A partner link (?ref=cfcdr, any page): remembered for REF_DAYS, so a later purchase is theirs (src/lib/partners.ts).
+  const ref = partnerId(req.nextUrl.searchParams.get("ref"));
   const withLang = (res: NextResponse) => {
     if (lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+    if (ref) res.cookies.set(REF_COOKIE, ref, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * REF_DAYS, secure: process.env.NODE_ENV === "production" });
     return res;
   };
   // /api/move sets the cookie itself; a fresh id here would race it.
   if (req.cookies.get(PLAYER_COOKIE)?.value || req.nextUrl.pathname === "/api/move") {
-    if (!lang) return NextResponse.next();
+    if (!lang) return withLang(NextResponse.next());
     // the layout reads the cookie on this very request, so hand it the chosen language too
     const h = new Headers(req.headers);
     h.set("cookie", withCookies(req.headers.get("cookie"), { [LANG_COOKIE]: lang }));

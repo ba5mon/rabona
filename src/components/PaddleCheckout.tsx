@@ -22,7 +22,7 @@ export const PADDLE_CONFIGURED = !!TOKEN;
  * Opens Paddle's overlay checkout for the price the server chose. Resolves with the transaction id when the
  * payment completes, or null if the player closes the checkout without paying.
  */
-export async function openPaddleCheckout(opts: { priceId: string; email: string | null; customData: Record<string, string> }): Promise<string | null> {
+export async function openPaddleCheckout(opts: { priceId: string; email: string | null; customData: Record<string, string>; discountCode?: string }): Promise<string | null> {
   if (!TOKEN) throw new Error("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN is not set.");
   const p = await paddle();
   if (!p) throw new Error("Couldn't load the secure checkout. Check your connection and try again.");
@@ -43,6 +43,8 @@ export async function openPaddleCheckout(opts: { priceId: string; email: string 
       items: [{ priceId: opts.priceId, quantity: 1 }],
       ...(opts.email ? { customer: { email: opts.email } } : {}),
       customData: opts.customData,
+      // a partner's link (src/lib/partners.ts): their discount is already applied
+      ...(opts.discountCode ? { discountCode: opts.discountCode } : {}),
       settings: { displayMode: "overlay", theme: "dark", allowLogout: false },
     });
   });
