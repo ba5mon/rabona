@@ -231,6 +231,14 @@ async function endRefundedSubscription(adj: AdjustmentNotification) {
 
 const isLifetimeTxn = (txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }) =>
   !!PRICE_ID_LIFETIME && (txn.items ?? []).some((i) => (i.price?.id ?? i.priceId) === PRICE_ID_LIFETIME);
+/** Which plan a payment was for, from its price (for a partner's share). */
+function planOfTxn(txn: { items?: { price?: { id?: string } | null; priceId?: string }[] }): "monthly" | "yearly" | "lifetime" | null {
+  const ids = (txn.items ?? []).map((i) => i.price?.id ?? i.priceId);
+  if (PRICE_ID_LIFETIME && ids.includes(PRICE_ID_LIFETIME)) return "lifetime";
+  if (PRICE_ID_YEARLY && ids.includes(PRICE_ID_YEARLY)) return "yearly";
+  if (PRICE_ID && ids.includes(PRICE_ID)) return "monthly";
+  return null;
+}
 
 export async function createCheckout(playerId: string, origin: string, plan: CheckoutPlan): Promise<CheckoutStart> {
   const player = await read((db) => db.players[playerId]);
@@ -388,7 +396,7 @@ export async function handleWebhook(rawBody: string, signature: string | null) {
         await grantLifetime(buyer, txn.id, false);
       }
       // A payment by someone a partner brought in (first payments and renewals): credited to the partner.
-      if (event.eventType === EventName.TransactionCompleted) await recordPartnerSale(txn);
+      if (event.eventType === EventName.TransactionCompleted) await recordPartnerSale(txn, planOfTxn(txn as never));
       break;
     }
     case EventName.AdjustmentCreated:

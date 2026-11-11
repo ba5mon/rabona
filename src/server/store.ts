@@ -224,6 +224,8 @@ export interface GolazoRec { runs: GolazoRunRec[]; total: number; at: number; te
 export interface PartnerSaleRec {
   ref: string; playerId: string | null; transactionId: string; subscriptionId: string | null; at: number;
   currency: string; total: number; earnings: number | null; refunded?: boolean;
+  /** Which plan was paid for (the share is worked out on its PAYOUT_BASE, src/lib/partners.ts). */
+  plan?: "monthly" | "yearly" | "lifetime" | null;
 }
 
 interface DB {
@@ -234,6 +236,8 @@ interface DB {
   golazo: Record<string, Record<string, GolazoRec>>; // date -> playerId -> DAILY GOLAZO runs (one row per day, like plays)
   /** Payments credited to partners, by Paddle transaction id (recorded once each). */
   partnerSales: Record<string, PartnerSaleRec>;
+  /** Visits through each partner's link: partner id → UTC date → count (browsers only; link previews don't count). */
+  partnerClicks: Record<string, Record<string, number>>;
   accounts: Record<string, string>; // "provider:providerAccountId" -> playerId
   challenges: Record<string, ChallengeRec>; // UTC date -> the seven questions every player gets
   unlimitedAnswers: Record<string, Record<string, number>>; // questionId -> answer key -> count
@@ -485,7 +489,7 @@ const emptyDb = (): DB => ({
   version: 1, players: {}, plays: {}, accounts: {}, unlimitedAnswers: {}, challenges: {},
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
-  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {}, partnerSales: {},
+  tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {}, partnerSales: {}, partnerClicks: {},
   awards: { week: {}, month: {}, year: {} }, payouts: {},
 });
 
@@ -567,6 +571,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.arcade ??= {};
   g.__rabonaDb.golazo ??= {};
   g.__rabonaDb.partnerSales ??= {};
+  g.__rabonaDb.partnerClicks ??= {};
   g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };
   g.__rabonaDb.payouts ??= {};
   g.__rabonaDb.instagram ??= { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] };

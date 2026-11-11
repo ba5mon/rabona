@@ -11,6 +11,9 @@ export function I18nProvider({ lang, dict, children }: { lang: Lang; dict: Dict 
   useEffect(() => {
     const url = new URL(window.location.href);
     if (!url.searchParams.has("lang") && !url.searchParams.has("ref")) return;
+    const ref = url.searchParams.get("ref");
+    // a partner link's visit counts here, in the browser (link previews and most bots never run this)
+    if (ref) fetch("/api/partner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ref }) }).catch(() => {});
     url.searchParams.delete("lang");
     url.searchParams.delete("ref"); // a partner link (?ref=) is remembered in a cookie too
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
