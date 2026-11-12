@@ -12,6 +12,7 @@ export interface Partner {
 }
 export const PARTNERS: Record<string, Partner> = {
   cfcdr: { name: "cfcdr", discountCode: "cfcdr", share: 0.25 },
+  haifoot: { name: "Haitam (@hai_foot_tam)", discountCode: "HAIFOOT", share: 0.25 },
 };
 /**
  * What a partner's share is worked out on, per payment, in US cents: the full price minus the 10% partner discount
