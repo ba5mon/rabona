@@ -52,7 +52,8 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Languages (en, es, fr, pt, ar with right-to-left; Arabic letters in the owner's Pixel AE font, `src/fonts/pixel-ae-*.woff2`, no vowel marks since it has none): `rb_lang` cookie (from Accept-Language on the first visit,
   picker in the menu); UI text in `<T>` (`src/components/T.tsx`), dictionaries `src/i18n/<lang>.json` keyed by the
   English text (missing → English). Admin and legal pages stay English. Bank question patterns are translated in
-  `src/server/question-i18n.ts`; hand-written questions one by one in `src/server/kb/question-text.json` (by id: a
+  `src/server/question-i18n.ts` (in Arabic, club/competition/award names too, from `src/server/kb/arabic-names.json`,
+  built by `npx tsx scripts/arabic-names.ts [Q-ids of newly approved harvested questions]`; hand edits there win); hand-written questions one by one in `src/server/kb/question-text.json` (by id: a
   new hand-written question needs its four translations there). API error messages are translated too (`handle()` in
   `src/server/http.ts`, same dictionaries). New player-facing text: wrap it in `<T>` (or `useT()` for attributes and
   canvas text) and add the four translations.
