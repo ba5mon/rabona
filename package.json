@@ -11,6 +11,7 @@
     "check:daily": "tsx --conditions=react-server scripts/check-daily.ts",
     "check:lang": "tsx --conditions=react-server scripts/check-languages.ts",
     "check:remark": "tsx --conditions=react-server scripts/check-remark.ts",
+    "check:manager": "tsx --conditions=react-server scripts/check-manager.ts",
     "kb:familiarity": "tsx --conditions=react-server scripts/familiarity.ts",
     "kb:unlimited": "tsx --conditions=react-server scripts/unlimited/build.ts"
   },

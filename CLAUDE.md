@@ -9,7 +9,7 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Hosted on Render (Starter, Frankfurt). **Pushing to `main` deploys to production.**
 - Neon Postgres (eu-central-1), Paddle Billing, Cloudflare DNS for playrabona.app, web push (VAPID), optional Sentry.
 - Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run check:kb`, `npm run check:daily`,
-  `npm run check:lang`, `npm run check:remark`.
+  `npm run check:lang`, `npm run check:remark`, `npm run check:manager`.
   Storage: `scripts/check-store.ts` (checks against a Neon branch copy via `CHECK_DB_URL`) and
   `scripts/rows-to-parts.ts` (rollback helper); both are described in `DEPLOY.md`.
 - `npm run build` reads `.env.local`, whose `DATABASE_URL` is the Neon `dev` branch, not production.
@@ -40,6 +40,17 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
 - Admin pages are under `src/app/admin/` (questions, schedule, tiers, misses, reports, stats, vouchers, instagram);
   admins are the emails in the `ADMIN_EMAILS` env var (`isAdmin()` in `src/server/http.ts`).
 - Instagram comment auto-replies: `src/server/instagram.ts`, webhook `/api/instagram/webhook`, admin /admin/instagram.
+- RABONA Manager (/manager, `src/server/manager/`, shared rules `src/lib/manager.ts`, pages `src/app/manager/`): build an
+  XI of real footballers on a 100M budget (max 3 per club), formation + tactic, one league match a day at 18:00 UTC.
+  Leagues of 20 (computer teams fill the gaps), 19 matchdays + 2 days off per season from `MANAGER_START`, top 3 up /
+  bottom 3 down; tier 1 holds 20 teams, each tier below 3× more. Everything is played lazily by `settle()` at the start
+  of every manager request (seeded engine in `sim.ts`, so results can't be re-rolled); 3 new signings a day once a team
+  has played. Rows: `mgt:<playerId>` team, `mgl:<leagueId>` league, `mgd:<date>:<leagueId>` matchday (a day row, so
+  only today's/yesterday's are re-checked on save). Coins per match and per final position (once, `db.payouts`
+  `manager:<league>:<player>`). Gate: `MANAGER_OPEN` / `MANAGER_OPEN_AT` (admins can test friendlies while locked).
+  The market `players.json` (about 2,200 current players in 16 leagues) is rebuilt with `python3 scripts/manager-players.py`
+  (Wikidata + Wikipedia views; needs query.wikidata.org and wikimedia.org; slow because of rate limits, cached in
+  `.manager-cache/`). Check: `npm run check:manager`.
 - Menu: a ☰ drawer on every screen size (`Shell.tsx`); the bottom of the screen is kept free for ads.
 - Nominees and trophies (`src/server/awards.ts`, /nominees): nominee points = daily rarity points + a Keepy-Uppy
   bonus per day's finish (only while the arcade is open). Weeks (Mon–Sun), months and years (to 31 Dec), UTC, are

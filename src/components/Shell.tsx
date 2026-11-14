@@ -75,16 +75,17 @@ function SupportButton() {
   );
 }
 
-/** The three games, big, at the top of the menu. */
+/** The games, big, at the top of the menu. */
 const GAMES = [
   { key: "rabona", href: "/play", title: "Daily RABONA", line: "7 questions a day. Name the one nobody else will.", icon: "bulb", tone: "pitch" },
   { key: "golazo", href: "/golazo", title: "Daily GOLAZO", line: "Beat five defenders with five answers, then score.", icon: "boot", tone: "gold" },
   { key: "keepy", href: "/arcade", title: "Keepy-Uppy", line: "Tap to keep the ball up. Mind the wind!", icon: "ball", tone: "cyan" },
+  { key: "manager", href: "/manager", title: "RABONA Manager", line: "Sign real footballers and face other managers every day.", icon: "board", tone: "pink" },
 ] as const;
 
 /**
  * The full menu: the screen fills from the menu button in chunky pixel steps, then the games and sections drop in
- * one after another. The three games come first as big cards (DAILY GOLAZO is coming soon, so its card can't be
+ * one after another. The games come first as big cards (one that is coming soon can't be
  * opened yet); the rest of the site follows as tiles. Closing shrinks it back into the button.
  */
 function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () => void; active: (href: string) => boolean; origin: { x: number; y: number } }) {
@@ -108,9 +109,12 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
   let i = 0; // the order things drop in
   // DAILY GOLAZO is locked ("coming soon") for players: their card can't be opened. Admins can open it to test it.
   const golazo = useGolazoAccess().data;
+  // RABONA Manager the same way (MANAGER_OPEN / MANAGER_OPEN_AT).
+  const manager = useApi<{ open: boolean; admin: boolean; opensIn: number | null }>("/api/manager").data;
   const games = GAMES.filter((g) => g.key !== "keepy" || showKeepy).map((g) => {
-    if (g.key !== "golazo") return { ...g, soon: false };
-    return { ...g, soon: !golazo?.open, href: golazo?.open || golazo?.admin ? g.href : null };
+    const a = g.key === "golazo" ? golazo : g.key === "manager" ? manager : null;
+    if (!a && g.key !== "golazo" && g.key !== "manager") return { ...g, soon: false, opensIn: null };
+    return { ...g, soon: !a?.open, href: a?.open || a?.admin ? g.href : null, opensIn: a?.opensIn ?? null };
   });
   return (
     <nav aria-label={tr("Menu")} role="dialog" aria-modal="true" aria-hidden={!open} inert={!open}
@@ -130,16 +134,16 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-5xl px-4 py-5 xl:max-w-7xl">
           <p className="menu-in pixel mb-3 text-[9px] uppercase text-dim" style={{ "--i": i++ } as React.CSSProperties}><T>{"Our games"}</T></p>
-          <div className={`grid gap-3 ${games.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          <div className={`grid gap-3 md:grid-cols-2 ${games.length === 3 ? "lg:grid-cols-3" : games.length === 4 ? "xl:grid-cols-4" : ""}`}>
             {games.map((g) => {
               const body = (
                 <>
                   <span className="game-card-icon"><PixelIcon name={g.icon} size={30} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="pixel block text-[13px] uppercase leading-snug"><T>{g.title}</T></span>
-                    {g.soon && (g.key === "golazo" && golazo?.opensIn != null
-                      // a launch date is set (GOLAZO_OPEN_AT): count down to it
-                      ? <span className="pixel mt-2 inline-flex items-center gap-1.5 border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Kick-off in"}</T> <LiveCountdown ms={golazo.opensIn} className="text-[11px] normal-case" /></span>
+                    {g.soon && (g.opensIn != null
+                      // a launch date is set (GOLAZO_OPEN_AT, MANAGER_OPEN_AT): count down to it
+                      ? <span className="pixel mt-2 inline-flex items-center gap-1.5 border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Kick-off in"}</T> <LiveCountdown ms={g.opensIn} className="text-[11px] normal-case" /></span>
                       : <span className="pixel mt-2 inline-block border-2 border-edge bg-edge/40 px-1.5 py-1 text-[8px] uppercase"><T>{"Coming soon"}</T></span>)}
                     <span className="mt-1.5 block text-[15px] leading-snug opacity-85"><T>{g.line}</T></span>
                   </span>

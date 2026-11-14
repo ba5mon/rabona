@@ -238,6 +238,7 @@ a.game-card:active { transform: translateY(3px); }
 .game-pitch { background: var(--pitch); color: #0b2a06; }
 .game-cyan { background: var(--cyan); color: #06222a; }
 .game-gold { background: var(--gold); color: #2a1f04; }
+.game-pink { background: var(--pink); color: #2a0618; }
 .game-card.is-soon { filter: saturate(.55) brightness(.7); cursor: default; }
 .game-card.is-preview { filter: saturate(.75) brightness(.85); } /* locked for players, open for admins to test */
 .game-card.is-here { outline: 3px dashed var(--chalk); outline-offset: -10px; }

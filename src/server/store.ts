@@ -220,6 +220,31 @@ export interface GolazoRunRec {
 /** A player's DAILY GOLAZO day: up to three runs. `test`: played while the game was locked (admins testing). */
 export interface GolazoRec { runs: GolazoRunRec[]; total: number; at: number; test?: boolean }
 
+/**
+ * RABONA Manager (src/server/manager/): a player's team. `squad` is the XI in the formation's slot order (GK, DEF…,
+ * MID…, FWD…), footballer ids from the market (src/server/manager/players.json); empty slots are null while building.
+ */
+export interface ManagerTeamRec {
+  pid: string; name: string; formation: string; tactic: string; squad: (string | null)[];
+  createdAt: number; updatedAt: number; seenAt?: number; // seenAt: the manager last opened the game
+  /** The XI as it was at the last kick-off this team played (changes since then count as transfers), and that day. */
+  locked: string[] | null; lockedOn: string | null;
+  /** The league this season (null before the first season it plays), and the tier it plays in next season. */
+  league: string | null; nextTier?: number;
+  history: { season: number; tier: number; pos: number; league: string }[];
+}
+/** A slot in a league: a player's team, or a computer team until a player takes the slot over (from matchday `since`). */
+export interface ManagerSlot { pid?: string; bot?: { name: string; seed: string; avatar: string }; since: number }
+/** A league of 20 for one season: tier 1 is the top division; `n` numbers the leagues within a tier. */
+export interface ManagerLeagueRec { id: string; season: number; tier: number; n: number; slots: ManagerSlot[]; createdAt: number }
+/**
+ * One matchday of one league (a row per league per day): the results [home slot, away slot, home goals, away goals,
+ * events] and every side's lineup at kick-off [formation, tactic, ...11 footballer ids].
+ */
+export interface ManagerDayRec { md: number; at: number; matches: [number, number, number, number, unknown[]][]; lineups: Record<number, string[]> }
+/** Where the calendar has got to: the last day played (or checked), and the seasons formed and finished. */
+export interface ManagerState { settled: string | null; formed: number; ended: number }
+
 /** A Paddle payment made by a player a partner brought in (src/server/partners.ts). Amounts in the currency's smallest unit. */
 export interface PartnerSaleRec {
   ref: string; playerId: string | null; transactionId: string; subscriptionId: string | null; at: number;
@@ -234,6 +259,11 @@ interface DB {
   plays: Record<string, Record<string, PlayRec>>; // date -> playerId -> play
   arcade: Record<string, Record<string, ArcadeRec>>; // date -> playerId -> Keepy-Uppy best (one row per day, like plays)
   golazo: Record<string, Record<string, GolazoRec>>; // date -> playerId -> DAILY GOLAZO runs (one row per day, like plays)
+  /** RABONA Manager: teams by player (a row each), leagues by id (a row each), matchdays by date then league (a row each). */
+  managerTeams: Record<string, ManagerTeamRec>;
+  managerLeagues: Record<string, ManagerLeagueRec>;
+  managerDays: Record<string, Record<string, ManagerDayRec>>;
+  manager?: ManagerState;
   /** Payments credited to partners, by Paddle transaction id (recorded once each). */
   partnerSales: Record<string, PartnerSaleRec>;
   /** Visits through each partner's link: partner id → UTC date → count (browsers only; link previews don't count). */
@@ -281,7 +311,9 @@ const FILE = DATA_FILE;
 /**
  * With DATABASE_URL set (e.g. a free Neon Postgres), the document is kept in the table rabona_rows, one row per
  * item so a save only sends what changed: "p:<playerId>" per player, "play:<date>:<playerId>" per daily game,
- * "arc:<date>:<playerId>" per Keepy-Uppy result, and "k:<section>" for each smaller section ("k:accounts", ...).
+ * "arc:<date>:<playerId>" per Keepy-Uppy result, "glz:<date>:<playerId>" per DAILY GOLAZO day, RABONA Manager's
+ * "mgt:<playerId>" per team, "mgl:<leagueId>" per league and "mgd:<date>:<leagueId>" per matchday, and "k:<section>"
+ * for each smaller section ("k:accounts", ...).
  * The app holds everything in memory and runs as a single instance.
  * Older layouts are only read once, to convert them, and are then left untouched: rabona_parts (one row per
  * section and per day of games, until Nov 2026; scripts/rows-to-parts.ts rebuilds it for a rollback) and the
@@ -347,8 +379,8 @@ const asObj = <T,>(v: unknown): T => (typeof v === "string" ? JSON.parse(v) : v)
 export function touchPlayDays(days: Iterable<string>) { for (const d of days) touchedDays.add(d); }
 
 /** Row keys. Dates are YYYY-MM-DD (no colon), so the first colon after the prefix ends the date. */
-const PLAYER = "p:", PLAY = "play:", ARC = "arc:", GLZ = "glz:", SECTION = "k:";
-const SPLIT = new Set(["players", "plays", "arcade", "golazo"]); // kept as one row per item, not as a section row
+const PLAYER = "p:", PLAY = "play:", ARC = "arc:", GLZ = "glz:", SECTION = "k:", MGT = "mgt:", MGL = "mgl:", MGD = "mgd:";
+const SPLIT = new Set(["players", "plays", "arcade", "golazo", "managerTeams", "managerLeagues", "managerDays"]); // kept as one row per item, not as a section row
 const dayKey = (prefix: string, key: string) => {
   const i = key.indexOf(":", prefix.length);
   return { day: key.slice(prefix.length, i), id: key.slice(i + 1) };
@@ -357,13 +389,16 @@ const dayKey = (prefix: string, key: string) => {
 async function loadRows(): Promise<DB | null> {
   const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_rows`;
   if (!rows.length) return null;
-  const db = { ...emptyDb(), players: {}, plays: {}, arcade: {}, golazo: {} } as unknown as Record<string, unknown> & DB;
+  const db = { ...emptyDb(), players: {}, plays: {}, arcade: {}, golazo: {}, managerTeams: {}, managerLeagues: {}, managerDays: {} } as unknown as Record<string, unknown> & DB;
   for (const r of rows) {
     const data = asObj<unknown>(r.data);
     if (r.key.startsWith(PLAYER)) db.players[r.key.slice(PLAYER.length)] = data as PlayerRec;
     else if (r.key.startsWith(PLAY)) { const { day, id } = dayKey(PLAY, r.key); (db.plays[day] ??= {})[id] = data as PlayRec; }
     else if (r.key.startsWith(ARC)) { const { day, id } = dayKey(ARC, r.key); (db.arcade[day] ??= {})[id] = data as ArcadeRec; }
     else if (r.key.startsWith(GLZ)) { const { day, id } = dayKey(GLZ, r.key); (db.golazo[day] ??= {})[id] = data as GolazoRec; }
+    else if (r.key.startsWith(MGT)) db.managerTeams[r.key.slice(MGT.length)] = data as ManagerTeamRec;
+    else if (r.key.startsWith(MGL)) db.managerLeagues[r.key.slice(MGL.length)] = data as ManagerLeagueRec;
+    else if (r.key.startsWith(MGD)) { const { day, id } = dayKey(MGD, r.key); (db.managerDays[day] ??= {})[id] = data as ManagerDayRec; }
     else if (r.key.startsWith(SECTION)) (db as Record<string, unknown>)[r.key.slice(SECTION.length)] = data;
     else continue;
     savedRows.set(r.key, sha(JSON.stringify(data)));
@@ -405,7 +440,7 @@ async function saveRowsNow(db: DB) {
   const replace = SV.replaceAll; // converting again: every row is rewritten and rows not in `db` are removed
   if (replace) savedRows.clear();
   const touched = [...touchedDays];
-  const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {}), ...Object.keys(db.golazo ?? {})])] : [...new Set([today, yesterday, ...touched])];
+  const days = writeAll ? [...new Set([...Object.keys(db.plays ?? {}), ...Object.keys(db.arcade ?? {}), ...Object.keys(db.golazo ?? {}), ...Object.keys(db.managerDays ?? {})])] : [...new Set([today, yesterday, ...touched])];
 
   const changed: { key: string; json: string; hash: string }[] = [];
   const present = new Set<string>();
@@ -423,18 +458,21 @@ async function saveRowsNow(db: DB) {
   };
   for (const [k, v] of Object.entries(db)) if (!SPLIT.has(k)) await consider(SECTION + k, v);
   for (const [id, p] of Object.entries(db.players ?? {})) await consider(PLAYER + id, p);
+  for (const [id, t] of Object.entries(db.managerTeams ?? {})) await consider(MGT + id, t);
+  for (const [id, l] of Object.entries(db.managerLeagues ?? {})) await consider(MGL + id, l);
   const dayPrefixes: string[] = [];
   for (const d of days) {
-    dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`, `${GLZ}${d}:`);
+    dayPrefixes.push(`${PLAY}${d}:`, `${ARC}${d}:`, `${GLZ}${d}:`, `${MGD}${d}:`);
     for (const [id, p] of Object.entries(db.plays?.[d] ?? {})) await consider(`${PLAY}${d}:${id}`, p);
     for (const [id, a] of Object.entries(db.arcade?.[d] ?? {})) await consider(`${ARC}${d}:${id}`, a);
     for (const [id, z] of Object.entries(db.golazo?.[d] ?? {})) await consider(`${GLZ}${d}:${id}`, z);
+    for (const [id, m] of Object.entries(db.managerDays?.[d] ?? {})) await consider(`${MGD}${d}:${id}`, m);
   }
   // Rows saved earlier that are gone now, within the parts checked above (past days that weren't checked are kept).
   const gone: string[] = [];
   for (const key of savedRows.keys()) {
     if (present.has(key)) continue;
-    if (key.startsWith(PLAYER) || key.startsWith(SECTION) || dayPrefixes.some((p) => key.startsWith(p))) gone.push(key);
+    if (key.startsWith(PLAYER) || key.startsWith(SECTION) || key.startsWith(MGT) || key.startsWith(MGL) || dayPrefixes.some((p) => key.startsWith(p))) gone.push(key);
   }
   prepareMs += performance.now() - sliceStart;
 
@@ -492,6 +530,7 @@ const emptyDb = (): DB => ({
   paddleCustomers: {}, paddleSubscriptions: {}, paddleEvents: [], generatedQuestions: {}, pushSubs: {},
   instagram: { token: null, paused: false, posts: {}, counts: {}, replied: [], log: [] },
   tierOverrides: {}, vouchers: {}, lifetimePasses: {}, reports: {}, extraAnswers: {}, removedAnswers: {}, unlimitedMisses: {}, missesDismissed: {}, arcade: {}, golazo: {}, partnerSales: {}, partnerClicks: {},
+  managerTeams: {}, managerLeagues: {}, managerDays: {},
   awards: { week: {}, month: {}, year: {} }, payouts: {},
 });
 
@@ -573,6 +612,9 @@ async function load(): Promise<DB> {
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};
   g.__rabonaDb.golazo ??= {};
+  g.__rabonaDb.managerTeams ??= {};
+  g.__rabonaDb.managerLeagues ??= {};
+  g.__rabonaDb.managerDays ??= {};
   g.__rabonaDb.partnerSales ??= {};
   g.__rabonaDb.partnerClicks ??= {};
   g.__rabonaDb.awards ??= { week: {}, month: {}, year: {} };

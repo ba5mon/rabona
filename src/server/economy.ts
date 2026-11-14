@@ -18,7 +18,7 @@ type Db = Parameters<Parameters<typeof read>[0]>[0];
 const PAYOUTS_FROM = "2026-11-09";
 const LOG_MAX = 30;
 
-function credit(p: PlayerRec, amount: number, reason: string, at = Date.now()) {
+export function credit(p: PlayerRec, amount: number, reason: string, at = Date.now()) {
   if (!amount) return;
   p.coins = (p.coins ?? 0) + amount;
   (p.coinLog ??= []).unshift({ at, amount, reason });
