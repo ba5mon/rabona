@@ -253,6 +253,8 @@ interface DB {
   extraAnswers: Record<string, string[]>;
   /** Accepted answers an admin removed as wrong (canonical names): id → names. Answers already given keep their points. */
   removedAnswers: Record<string, string[]>;
+  /** How familiar added answers are (yearly Wikipedia views, kb/added-views.ts): question id → answer key → views. */
+  extraViews?: Record<string, Record<string, number>>;
   /** One-time data corrections already applied (src/server/fixes.ts). */
   fixes?: string[];
   /** Question reports from players (src/server/reports.ts): id → report. */
@@ -566,6 +568,7 @@ async function load(): Promise<DB> {
   g.__rabonaDb.reports ??= {};
   g.__rabonaDb.extraAnswers ??= {};
   g.__rabonaDb.removedAnswers ??= {};
+  g.__rabonaDb.extraViews ??= {};
   g.__rabonaDb.unlimitedMisses ??= {};
   g.__rabonaDb.missesDismissed ??= {};
   g.__rabonaDb.arcade ??= {};

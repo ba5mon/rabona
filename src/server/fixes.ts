@@ -7,15 +7,19 @@ import { QUESTION_BANK } from "./kb/questions";
 import { compile, isTranslatedName, matchAnswer } from "./kb/matcher";
 import { hasArabic } from "./kb/arabic";
 import { loadChallenges, questionsFor } from "./challenges";
+import { measureAdded } from "./kb/added-views";
+import { rescoreQuestion } from "./rescore";
 import { normalize } from "./kb/normalize";
 import { scoreFixed } from "./scoring";
 import { mutate, read, touchPlayDays } from "./store";
+import { removeAnswers } from "./ai-check";
 
 /**
  * One-time corrections to live data, each run once per database (db.fixes) on the first request after the
  * deploy that adds it. Keep old entries: a database restored from a backup gets them again.
  */
-const FIXES: { id: string; run: () => Promise<void> }[] = [
+/** `background`: slow fixes (network calls) that run after the others without holding up requests. */
+const FIXES: { id: string; run: () => Promise<void>; background?: boolean }[] = [
   {
     // 5 Nov 2026: the harvested Golden Shoe question had Wikidata's incomplete list (no Kevin Phillips, but
     // Klose, Thomas Müller and Miedema, who never won it). Give it the full list of winners and re-mark: every
@@ -296,6 +300,70 @@ const FIXES: { id: string; run: () => Promise<void> }[] = [
       console.log(`[rabona] languages: ${n} past answers in the players' languages given their point`);
     },
   },
+  {
+    // 14 Nov 2026: tiers for added answers. An answer added later (admin, Common misses, corrections.ts) had no
+    // familiarity, so it came out rarer than every listed answer: Jorrel Hato (a Chelsea regular) and Bixente Lizarazu
+    // were One in a Million, Beckenbauer Legendary. And names of answers already there ("Pep", "UAE", "الامارات",
+    // "Couthino", "Wegner") were separate answers with tiers of their own. Now (kb/bank.ts mergeExtras,
+    // kb/added-views.ts) such names are spellings of the answer they name, and really new answers are measured on
+    // Wikipedia like the others. Every daily answer given with an added answer gets its proper tier, up or down (the
+    // owner's choice: full correction). Tier overrides set by an admin still win.
+    // Also deals with the 8 reports open on 14 Nov, each checked:
+    // - "Hato" ×2, Chelsea & Ajax: right (joined Chelsea from Ajax, Aug 2025); an admin had added him, they have the point.
+    // - "Paulo Otávio", Brazil international at Wolfsburg: at Wolfsburg 2019–23 but never capped by Brazil: stays wrong.
+    // - "Kvaratskhelia" (in Arabic), Georgia international at Spartak Moscow: he played for Lokomotiv and Rubin, never
+    //   Spartak: stays wrong.
+    // - "Kjærgaard", Denmark international at Lille: joined Lille on 1 Sep 2026 but has no senior Denmark caps (Lille
+    //   signed him as an under-21 international): stays wrong.
+    // - Barcelona & Tottenham: Pedro Porro never played for Barcelona (Wikidata): removed (corrections.ts WRONG_LINKS
+    //   too); answers already given keep their point, as with every removal.
+    // - Man Utd & Sporting: Bruno Fernandes was Rare because the question's reference is Cristiano Ronaldo; after
+    //   Ronaldo he's the obvious answer: Common, for answers already given too.
+    // - Keepy-Uppy doesn't work in full screen on one player's phone: passed on to the owner (Keepy-Uppy is theirs).
+    id: "2026-11-14-added-tiers",
+    background: true, // asks Wikipedia about every added answer: players mustn't wait for it
+    run: async () => {
+      await syncGenerated();
+      const extras = await read((db) => ({ ...db.extraAnswers }));
+      const used = await read((db) => new Set(Object.values(db.challenges).flatMap((c) => c.questionIds)));
+      const ids = [...new Set([...Object.keys(extras), ...Object.keys(CORRECTIONS)])].filter((id) => used.has(id));
+      await loadChallenges(await read((db) => Object.keys(db.plays)));
+      let measured = 0, changed = 0;
+      for (const id of ids) {
+        measured += await measureAdded(id).catch((e) => { console.error(`[rabona] added tiers: couldn't measure ${id}:`, (e as Error).message); return 0; });
+        const q = getQuestion(id);
+        if (!q) continue;
+        const now = new Set(q.answers.map((a) => a.key));
+        const added = new Set([...(extras[id] ?? []), ...(CORRECTIONS[id]?.add ?? [])].map((l) => normalize(l.split("|")[0])));
+        // answers saved under an added name, or under a name that is now part of another answer
+        changed += await rescoreQuestion(id, (k) => added.has(k) || !now.has(k));
+      }
+      await removeAnswers("wd-both-Q7156-Q18741", ["Pedro Porro"]).catch((e) => console.error("[rabona] Pedro Porro:", (e as Error).message));
+      await mutate((db) => { (db.tierOverrides["ul-both-Q18656-Q75729"] ??= {})["bruno fernandes"] = "common"; });
+      changed += await rescoreQuestion("ul-both-Q18656-Q75729", (k) => k === "bruno fernandes");
+      const R: Record<string, boolean | null> = {
+        "08b569f1-4afc-4f80-9155-a1201a04d8ef": true, "da4d2518-efd2-4344-8a45-3c5c02a7dc55": true, // Hato
+        "fca8cd22-9be2-4d4b-aac3-c707fbb905ea": false, // Paulo Otávio
+        "aecc388b-b157-4ab6-ba86-0ee6b1035c65": false, // Kvaratskhelia, Spartak Moscow
+        "c9ba0fcc-07b8-40e3-9525-dd6eba9e6f20": false, // Kjærgaard, Denmark international
+        "6171a4d2-e659-457a-ab59-4f6fc63a4c01": null,  // Pedro Porro removed (the reporter's Emerson Royal was right)
+        "c7643e54-9d60-46e0-a3c0-f72314cb259c": null,  // Bruno Fernandes' tier
+        "253961d6-b0cd-427a-b00f-c2f27e669629": null,  // Keepy-Uppy full screen
+      };
+      const resolved = await mutate((db) => {
+        let n = 0;
+        for (const [rid, correct] of Object.entries(R)) {
+          const r = db.reports[rid];
+          if (!r || r.status !== "open") continue;
+          r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 14 Nov 2026";
+          if (correct !== null) r.markedCorrect = correct;
+          n++;
+        }
+        return n;
+      });
+      console.log(`[rabona] added tiers: ${measured} added answers measured, ${changed} answers given re-scored, ${resolved} reports resolved`);
+    },
+  },
 ];
 
 /** Show the real name on daily answers saved under a vandalized one (RENAMED). Returns how many changed. */
@@ -348,15 +416,26 @@ async function creditNewAnswers(id: string, lines: string[]): Promise<number> {
   });
 }
 
-const RUN = globalThis as { __rabonaFixes?: Promise<void> };
+const RUN = globalThis as { __rabonaFixes?: Promise<void>; __rabonaSlowFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {
   RUN.__rabonaFixes ??= (async () => {
     const done = new Set(await read((db) => db.fixes ?? []));
     for (const f of FIXES) {
-      if (done.has(f.id)) continue;
+      if (done.has(f.id) || f.background) continue;
       await f.run();
       await mutate((db) => { (db.fixes ??= []).push(f.id); });
     }
+    // the slow ones after, not waited for; recorded when each finishes, tried again on a later request if one fails
+    const later = FIXES.filter((f) => f.background && !done.has(f.id));
+    if (later.length) RUN.__rabonaSlowFixes ??= (async () => {
+      for (const f of later) {
+        await f.run();
+        await mutate((db) => { if (!db.fixes?.includes(f.id)) (db.fixes ??= []).push(f.id); });
+      }
+    })().catch((e) => {
+      RUN.__rabonaSlowFixes = undefined; RUN.__rabonaFixes = undefined;
+      console.error("[rabona] background data fix failed:", e);
+    });
   })().catch((e) => {
     RUN.__rabonaFixes = undefined; // try again on the next request
     console.error("[rabona] data fix failed:", e);

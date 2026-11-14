@@ -1,6 +1,7 @@
 // Run: npm run check:daily — proves every player gets the same daily questions and the schedule
 // rolls over correctly at 00:00 UTC. Uses a throwaway data file and a mocked clock.
 import "./shim-next";
+process.env.RABONA_OFFLINE = "1"; // no Wikipedia calls from the checks
 import { mkdtempSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";

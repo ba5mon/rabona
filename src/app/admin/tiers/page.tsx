@@ -69,7 +69,7 @@ export default function AdminTiersPage() {
         <h1 className="pixel text-xl uppercase leading-relaxed text-pitch">Rarity tiers</h1>
         <p className="mt-1 text-muted">
           Each day's seven questions, starting with tomorrow. Every accepted answer has a fixed tier, worked out from Wikipedia readership and the order of the answer list.
-          Correct any that feel wrong. A correction applies to answers given from now on; scores already given never change.
+          Correct any that feel wrong. A correction also re-scores the answers already given with that answer, up or down, and the tables follow at once.
         </p>
         <p className="mt-1 text-sm"><Link href="/admin/questions" className="text-cyan underline">← Question review</Link></p>
       </div>

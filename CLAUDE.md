@@ -66,7 +66,19 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   `src/server/harvest/index.ts`): spellings in any language, and close misspellings of the newly added answer only
   (the player couldn't be asked "Did you mean" then); it clears the tables' cache. Coins for a day's table and
   settled weekly/monthly awards are paid once and aren't recalculated. Check: `npm run check:remark`.
-- Scripts run outside Next import `scripts/shim-next.ts` first (stubs `next/headers` and Auth.js).
+- Added answers (admin, Common misses, corrections.ts) are merged by `mergeExtras` (`src/server/kb/bank.ts`): a name
+  that is another name of an answer already there ("Pep", "UAE", "الامارات", "Couthino", a first name or misspelling
+  that fits one answer) becomes a spelling of it and shares its tier; only really new names become answers. New ones
+  are measured on Wikipedia (`src/server/kb/added-views.ts`, stored in `db.extraViews`) when added, so their tier
+  comes from their fame like every other answer (before, they all came out One in a Million / Legendary).
+- Tiers are corrected both ways (owner's choice, 14 Nov 2026): changing a tier on /admin/tiers also re-scores the
+  answers already given with that answer (`src/server/rescore.ts`). Removing an answer still never takes points away.
+- One-time fixes (`src/server/fixes.ts`) hold up requests until they finish; a slow one (network calls) gets
+  `background: true` and runs after them without blocking.
+- Scripts run outside Next import `scripts/shim-next.ts` first (stubs `next/headers` and Auth.js); the checks set
+  `RABONA_OFFLINE` so they make no Wikipedia calls.
+- Reading live data for checks: a Neon branch copy of `production` with `expires_at` (read-only endpoint, via the
+  Neon API); each copy has a new endpoint host, which the cloud environment's network allowlist must include.
 - No emoji in the UI (owner's rule): icons are pixel grids in `src/components/PixelIcon.tsx` (menu, achievements,
   store flairs, streak flame, locks). Share texts, push notifications and Instagram replies still use emoji.
 - Accented letters: Press Start 2P squashes its accented capitals, so `src/fonts/press-start-2p-accents.woff2`

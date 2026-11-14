@@ -2,9 +2,9 @@ import "server-only";
 import { readFileSync } from "fs";
 import path from "path";
 import type { Category } from "@/lib/shared";
-import { COMPILED, compile, type CompiledQuestion } from "./matcher";
+import { COMPILED, compile, matchAnswer, suggestAnswer, type CompiledQuestion } from "./matcher";
 import { CORRECTIONS, JUNK_ALIASES, RENAMED, WRONG_LINKS } from "./corrections";
-import { normalize } from "./normalize";
+import { levenshtein, normalize } from "./normalize";
 
 /**
  * The question banks beyond the hand-written one (scripts/unlimited/build.ts, from Wikidata):
@@ -40,16 +40,19 @@ export const UNLIMITED_META = meta(UNLIMITED);
 let EXTRAS = new Map<string, string[]>();
 /** Answers an admin removed as wrong (db.removedAnswers), dropped from reserve and Unlimited questions when compiled. */
 let REMOVED = new Map<string, string[]>();
-export function setBankExtras(extras: Record<string, string[]>, removed: Record<string, string[]> = {}) {
-  const mine = (o: Record<string, string[]>) => new Map(Object.entries(o).filter(([id]) => reserveById.has(id) || unlimitedById.has(id)));
-  const next = mine(extras), nextRemoved = mine(removed);
-  for (const id of new Set([...EXTRAS.keys(), ...next.keys(), ...REMOVED.keys(), ...nextRemoved.keys()])) {
-    const was = (EXTRAS.get(id) ?? []).join("\n") + "\n--\n" + (REMOVED.get(id) ?? []).join("\n");
-    const now = (next.get(id) ?? []).join("\n") + "\n--\n" + (nextRemoved.get(id) ?? []).join("\n");
+/** How familiar added answers are (db.extraViews, yearly Wikipedia views, see kb/added-views.ts), for their tiers. */
+let VIEWS = new Map<string, Record<string, number>>();
+export function setBankExtras(extras: Record<string, string[]>, removed: Record<string, string[]> = {}, views: Record<string, Record<string, number>> = {}) {
+  const mine = <T,>(o: Record<string, T>) => new Map(Object.entries(o).filter(([id]) => reserveById.has(id) || unlimitedById.has(id)));
+  const next = mine(extras), nextRemoved = mine(removed), nextViews = mine(views);
+  for (const id of new Set([...EXTRAS.keys(), ...next.keys(), ...REMOVED.keys(), ...nextRemoved.keys(), ...VIEWS.keys(), ...nextViews.keys()])) {
+    const was = (EXTRAS.get(id) ?? []).join("\n") + "\n--\n" + (REMOVED.get(id) ?? []).join("\n") + "\n--\n" + JSON.stringify(VIEWS.get(id) ?? {});
+    const now = (next.get(id) ?? []).join("\n") + "\n--\n" + (nextRemoved.get(id) ?? []).join("\n") + "\n--\n" + JSON.stringify(nextViews.get(id) ?? {});
     if (was !== now) cache.delete(id); // recompile with them
   }
   EXTRAS = next;
   REMOVED = nextRemoved;
+  VIEWS = nextViews;
 }
 
 const JUNK = new Set(JUNK_ALIASES.map(normalize));
@@ -98,10 +101,46 @@ export function getQuestion(id: string): CompiledQuestion | undefined {
   const fix = CORRECTIONS[id];
   const { answers, views } = cleanAnswers(raw.answers, raw.views);
   const base = withoutRemoved(answers, [...(fix?.remove ?? []), ...wrongLinks(raw.text), ...(REMOVED.get(id) ?? [])]);
-  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: withExtras(base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views });
+  const q = compile({ id: raw.id, category: raw.category as Category, difficulty: raw.difficulty, text: raw.text, answers: mergeExtras(id, base, [...(fix?.add ?? []), ...(EXTRAS.get(id) ?? [])]), views: { ...views, ...VIEWS.get(id) } });
   cache.set(id, q);
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return q;
+}
+
+/**
+ * A question's answers plus added ones (admin's and corrections.ts), each added name going where it belongs: a name
+ * that is already one of the question's answers by another name ("Pep" for Pep Guardiola, "UAE" or "الامارات" for
+ * the United Arab Emirates, "Corea del Norte", a misspelling such as "Wegner") becomes another spelling of that answer,
+ * so it shares its tier and counts as the same answer; only really new names become new answers (withExtras).
+ */
+export function mergeExtras(id: string, base: string[], extras: string[] | undefined): string[] {
+  if (!extras?.length) return base;
+  let out = [...base];
+  for (const line of extras) {
+    // compared with the answers so far, the earlier added ones included ("Artur" after "Arthur Melo")
+    const probe = compile({ id: `${id}#probe`, category: "players" as Category, difficulty: 2, text: "", answers: out });
+    const names = line.split("|").map((x) => x.trim()).filter(Boolean);
+    let hit: number | null = null;
+    for (const n of names) {
+      const m = matchAnswer(probe, n, { typos: false });
+      if (m && m.how !== "tokens") { hit = m.answerIndex; break; }
+    }
+    const one = names.length === 1 ? normalize(names[0]) : "";
+    if (hit === null && one && !one.includes(" ") && one.length >= 3) {
+      // a first name or the start of a surname that fits one answer only ("Pep", "Hansi", "Lewa" for Lewandowski)
+      const fits = probe.answers.map((a, i) => (a.key.split(" ").some((w) => w === one || (one.length >= 4 && w.startsWith(one))) ? i : -1)).filter((i) => i >= 0);
+      if (fits.length === 1) hit = fits[0];
+    }
+    if (hit === null && one.length >= 5) {   // an accepted misspelling of an answer ("naglesman", "Wegner")
+      const s = suggestAnswer(probe, names[0]);
+      if (s && [...probe.lookup].some(([k, hs]) => hs.some((h) => h.answer === s.answerIndex) && levenshtein(one, k, 3) <= (one.length >= 8 ? 3 : 2))) hit = s.answerIndex;
+    }
+    if (hit === null) { out = withExtras(out, [line]); continue; }
+    const have = new Set(out[hit].split("|").map((x) => normalize(x)));
+    const more = names.filter((x) => normalize(x) && !have.has(normalize(x)));
+    if (more.length) out[hit] = [out[hit], ...more].join("|");
+  }
+  return out;
 }
 
 /**

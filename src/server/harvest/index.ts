@@ -3,6 +3,7 @@ import { normalize } from "../kb/normalize";
 import { syncGenerated } from "../kb/generated";
 import { COMPILED, compile, matchAnswer, suggestAnswer } from "../kb/matcher";
 import { getQuestion } from "../kb/bank";
+import { measureAdded } from "../kb/added-views";
 import { scoreFixed } from "../scoring";
 import type { Category, RarityId } from "@/lib/shared";
 import { GameError } from "../service";
@@ -268,5 +269,7 @@ export async function addAnswers(id: string, lines: unknown): Promise<{ added: n
     db.extraAnswers[id] = [...now, ...added.filter((a) => !now.includes(a))];
   });
   await syncGenerated();
+  // the new answers' tiers from their Wikipedia readership, before anyone is re-marked with them
+  await measureAdded(id).catch((e) => console.error(`[rabona] couldn't measure the added answers to ${id}:`, (e as Error).message));
   return { added: added.length, remarked: await remarkAnswers(id, added.filter((l) => !had.has(normalize(l.split("|")[0])))) };
 }

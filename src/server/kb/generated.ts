@@ -2,7 +2,7 @@ import "server-only";
 import type { Category } from "@/lib/shared";
 import { read } from "../store";
 import { COMPILED, compile } from "./matcher";
-import { setBankExtras, withExtras, withoutRemoved } from "./bank";
+import { mergeExtras, setBankExtras, withoutRemoved } from "./bank";
 import { QUESTION_BANK } from "./questions";
 
 /**
@@ -15,27 +15,29 @@ import { QUESTION_BANK } from "./questions";
 const versions = new Map<string, string>();
 
 export async function syncGenerated(): Promise<void> {
-  const { approved, extras, removed } = await read((db) => ({
+  const { approved, extras, removed, views } = await read((db) => ({
     approved: Object.values(db.generatedQuestions).filter((q) => q.status === "approved"),
     extras: db.extraAnswers ?? {},
     removed: db.removedAnswers ?? {},
+    views: db.extraViews ?? {},
   }));
   for (const q of approved) {
-    const answers = withoutRemoved(withExtras(q.answers, extras[q.id]), removed[q.id]);
-    const version = `${q.text}\n${q.difficulty}\n${q.category}\n${answers.join("\n")}\n${JSON.stringify(q.familiarity ?? {})}`;
+    const answers = withoutRemoved(mergeExtras(q.id, q.answers, extras[q.id]), removed[q.id]);
+    const familiarity = { ...q.familiarity, ...views[q.id] };
+    const version = `${q.text}\n${q.difficulty}\n${q.category}\n${answers.join("\n")}\n${JSON.stringify(familiarity)}`;
     if (versions.get(q.id) === version) continue;
     COMPILED.set(q.id, compile({
-      id: q.id, category: q.category as Category, difficulty: q.difficulty, text: q.text, answers, views: q.familiarity,
+      id: q.id, category: q.category as Category, difficulty: q.difficulty, text: q.text, answers, views: familiarity,
     }));
     versions.set(q.id, version);
   }
   // Hand-written questions with admin-added answers (and back to the original when those are removed).
   for (const def of QUESTION_BANK) {
-    const answers = withoutRemoved(withExtras(def.answers, extras[def.id]), removed[def.id]);
-    const version = answers.join("\n");
+    const answers = withoutRemoved(mergeExtras(def.id, def.answers, extras[def.id]), removed[def.id]);
+    const version = answers.join("\n") + (views[def.id] ? `\n${JSON.stringify(views[def.id])}` : "");
     if ((versions.get(def.id) ?? def.answers.join("\n")) === version) continue;
-    COMPILED.set(def.id, compile({ ...def, answers }));
+    COMPILED.set(def.id, compile({ ...def, answers, views: { ...def.views, ...views[def.id] } }));
     versions.set(def.id, version);
   }
-  setBankExtras(extras, removed);
+  setBankExtras(extras, removed, views);
 }

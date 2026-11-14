@@ -7,6 +7,7 @@ import { syncGenerated } from "./kb/generated";
 import { COMPILED } from "./kb/matcher";
 import { GameError } from "./service";
 import { mutate, read } from "./store";
+import { rescoreQuestion } from "./rescore";
 
 /** Admin view of the fixed rarity tiers (/admin/tiers): one day's seven questions at a time, each answer's tier, corrections. */
 
@@ -70,7 +71,10 @@ export async function questionTiers(id: string): Promise<{ id: string; text: str
   };
 }
 
-/** Set (or with `tier` null, clear) an admin correction. Only answers given from now on are affected. */
+/**
+ * Set (or with `tier` null, clear) an admin correction. Answers already given with that answer on daily games get the
+ * new tier too, up or down (owner's choice, 14 Nov 2026), and the tables follow at once.
+ */
 export async function setTier(id: string, key: unknown, tier: unknown) {
   await syncGenerated();
   const q = getQuestion(id);
@@ -83,5 +87,7 @@ export async function setTier(id: string, key: unknown, tier: unknown) {
     else fixes[key] = tier as RarityId;
     if (!Object.keys(fixes).length) delete db.tierOverrides[id];
   });
+  const changed = await rescoreQuestion(id, (k) => k === key);
+  if (changed) console.log(`[rabona] tier of ${key} (${id}) changed: ${changed} answers already given re-scored`);
   return questionTiers(id);
 }

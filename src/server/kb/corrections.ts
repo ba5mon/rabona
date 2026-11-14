@@ -164,6 +164,7 @@ export const RENAMED: Record<string, string> = {
  */
 export const WRONG_LINKS: Record<string, string[]> = {
   "Mohamed Sissoko": ["Real Madrid"], // Valencia, Liverpool, Juventus, PSG, Fiorentina: never Real Madrid
+  "Pedro Porro": ["Barcelona"], // Girona, Valladolid, Man City, Sporting, Tottenham: only linked with Barcelona (report, 13 Nov 2026)
 };
 
 /**
