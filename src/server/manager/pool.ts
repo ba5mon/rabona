@@ -5,7 +5,7 @@ import ROWS from "./players.json";
 /**
  * The transfer market: about 2,200 footballers playing now in 16 leagues, built by scripts/manager-players.py from
  * Wikidata (position, club, country, born) and their fame (yearly English Wikipedia views and the number of
- * Wikipedias with an article). Rating 60–94 comes from fame within the position, minus a little for age 36+;
+ * Wikipedias with an article). Rating 60–94 comes from fame within the position, minus a little for age 36+ (2, 4 or 6);
  * the price (4.0–15.0 million) from the rating. Rebuild with the script; teams holding a footballer who left the
  * market get a cheap stand-in at kick-off (src/server/manager/index.ts).
  */

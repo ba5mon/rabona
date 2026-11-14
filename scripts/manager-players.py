@@ -12,7 +12,7 @@ Builds RABONA Manager's transfer market: src/server/manager/players.json.
    200 goalkeepers, 650 defenders, 750 midfielders, 600 forwards.
 3. Fame: yearly English Wikipedia views (median month × 12, as the quiz measures answers; wikimedia.org, slow because
    of rate limits, cached per player) and the sitelinks count, each turned into a rank within the position and
-   averaged. Rating = 94 − 34 × rank^0.7 (60–94), minus 4 / 7 / 10 at 36 / 38 / 40+; price = 4 + 11 × ((rating − 60) / 34)^1.8
+   averaged. Rating = 94 − 34 × rank^0.7 (60–94), minus 2 / 4 / 6 at 36 / 38 / 40+; price = 4 + 11 × ((rating − 60) / 34)^1.8
    million, to the nearest half million.
 """
 import collections, json, os, re, subprocess, sys, time, urllib.parse
@@ -142,7 +142,7 @@ def main():
             fame = (by_links[pid] + by_views[pid]) / 2
             rating = 94 - 34 * fame ** 0.7
             age = YEAR - int(r["dob"][:4])
-            rating -= 10 if age >= 40 else 7 if age >= 38 else 4 if age >= 36 else 0
+            rating -= 6 if age >= 40 else 4 if age >= 38 else 2 if age >= 36 else 0
             rating = max(60, round(rating))
             price = round((4 + 11 * ((rating - 60) / 34) ** 1.8) * 2) / 2
             name = r["name"]
