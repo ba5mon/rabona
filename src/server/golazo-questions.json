@@ -5978,9 +5978,13 @@
 "q": "Which German club completed an unbeaten Bundesliga season in 2023-24 under manager Xabi Alonso?",
 "a": "Bayer Leverkusen",
 "alt": [
-"leverkusen"
+"leverkusen",
+"bayer",
+"bayer 04",
+"bayer 04 leverkusen",
+"werkself"
 ],
-"person": true
+"person": false
 },
 {
 "id": "mgr-77",
