@@ -55,10 +55,16 @@ interface Question { id: string; topic: string; q: string; a: string; alt: strin
 const QUESTIONS = BANK as Question[];
 const BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
 /**
- * The order questions come in: a fixed shuffle of the bank (by a hash of each id), so it never depends on how the
- * bank is listed, and a day takes the next 15. The bank lasts 55 days before it starts again.
+ * Taken out of the rotation (owner, 15 Nov 2026): Laws-of-the-Game trivia nobody can answer in 20 seconds (law
+ * numbers, the year IFAB was founded, referee jargon). They stay in the bank so runs already played still show them.
  */
-const ORDER = [...QUESTIONS].sort((a, b) => hash(a.id) - hash(b.id) || a.id.localeCompare(b.id)).map((q) => q.id);
+const RETIRED = new Set(["law-18", "law-22", "law-23", "law-43", "law-52", "law-60", "law-79", "law-98",
+  ...Array.from({ length: 18 }, (_, i) => `law-${61 + i}`)]);
+/**
+ * The order questions come in: a fixed shuffle of the bank (by a hash of each id), so it never depends on how the
+ * bank is listed, and a day takes the next 15. The bank lasts about 53 days before it starts again.
+ */
+const ORDER = QUESTIONS.filter((q) => !RETIRED.has(q.id)).sort((a, b) => hash(a.id) - hash(b.id) || a.id.localeCompare(b.id)).map((q) => q.id);
 function hash(s: string) { return createHash("sha1").update(`golazo:${s}`).digest().readUInt32BE(0); }
 /**
  * Day 1 is launch day: 15 Nov 2026 (UTC) unless GOLAZO_START (YYYY-MM-DD) on Render says otherwise, so no questions
@@ -87,10 +93,19 @@ const KNOWN = new Set([...QUESTIONS.flatMap((q) => [q.a, ...q.alt]), "England", 
   "Neymar", "Mbappe", "Henry", "Klopp", "Guardiola", "Mourinho", "Zidane", "Pele", "Puskas", "Cruyff", "Beckham", "Rooney", "Gerrard", "Lampard",
   "Terry", "Torres", "Villa", "Xavi", "Ramos", "Muller", "Klose", "Kroos", "Pirlo", "Totti", "Buffon", "Maldini", "Baggio", "Rossi", "Hurst",
   "Banks", "Moore", "Charlton", "Best", "Law", "Eusebio", "Figo", "Rivaldo", "Ronaldinho", "Romario", "Cafu", "Kahn", "Neuer", "Casillas",
-  "Lineker", "Owen", "Vardy", "Salah", "Mane", "Drogba", "Weah", "Kane", "Bale", "Suarez", "Cavani", "Batistuta", "Aguero"].map(normalize));
+  "Lineker", "Owen", "Vardy", "Salah", "Mane", "Drogba", "Weah", "Kane", "Bale", "Suarez", "Cavani", "Batistuta", "Aguero"].map(normalize).flatMap(core));
+/** "A corner kick" also takes "corner kick" and "corner"; "An indirect free kick" also "indirect free kick" and "indirect". */
+function core(k: string): string[] {
+  const bare = k.replace(/^(a|an) /, "");
+  const short = bare.includes(" ") ? bare.replace(/ (free )?kick$/, "") : bare;
+  return [...new Set([k, ...[bare, short].filter((x) => x.length >= 2)])];
+}
 export function isRight(item: Question, typed: string): boolean {
+  // the exact answer always counts, even one the cleaner empties ("The AFC": "afc" is dropped as a club suffix)
+  const plain = (s: string) => s.toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
+  if (plain(typed) && [item.a, ...item.alt].some((a) => plain(a) === plain(typed))) return true;
   const n = normalize(typed); if (!n || n.length > 80) return false;
-  const keys = [...new Set([item.a, ...item.alt].map(normalize).filter(Boolean))];
+  const keys = [...new Set([item.a, ...item.alt].map(normalize).filter(Boolean).flatMap(core))];
   const full = normalize(item.a), last = full.split(" ").pop() ?? "";
   // a surname alone counts for a person (the last word of their name)
   const names = item.person && full.includes(" ") && last.length >= 4 && !NOT_A_NAME.has(last) ? [...keys, last] : keys;
