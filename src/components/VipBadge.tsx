@@ -1,5 +1,5 @@
-/** Gold pixel tag for active RABONA Unlimited subscribers. */
-export function VipBadge({ className = "" }: { className?: string }) {
+/** Gold pixel tag for active RABONA Unlimited subscribers; `compact`: the crown only (tight table rows on phones). */
+export function VipBadge({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span
       title="VIP · RABONA Unlimited subscriber"
@@ -9,7 +9,7 @@ export function VipBadge({ className = "" }: { className?: string }) {
         <rect x="0" y="1" width="1" height="5" /><rect x="7" y="1" width="1" height="5" /><rect x="3" y="0" width="2" height="5" />
         <rect x="1" y="3" width="6" height="3" />
       </svg>
-      VIP
+      {!compact && "VIP"}
     </span>
   );
 }

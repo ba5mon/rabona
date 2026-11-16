@@ -1,11 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { VipBadge } from "@/components/VipBadge";
-import { TrophyBadges } from "@/components/TrophyBadge";
 import type { AwardKind } from "@/lib/shared";
 import type { Look } from "@/lib/store-items";
-import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
+import { ScoreBoard, Segments } from "@/components/ScoreBoard";
 import { KeepyGame } from "@/components/game/KeepyGame";
 import { LiveCountdown } from "@/components/Countdown";
 import { api, useApi } from "@/lib/api";
@@ -146,32 +144,15 @@ function KeepyArcade() {
       />
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="pixel text-sm uppercase leading-relaxed text-pitch"><T>{"Keepy-Uppy high scores"}</T></h2>
-          <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
-            {(["daily", "alltime"] as const).map((p) => (
-              <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}
-                className={`pixel px-3 py-2 text-[9px] uppercase ${period === p ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
-                {p === "daily" ? <T>{"Today"}</T> : <T>{"All-time"}</T>}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="card overflow-hidden">
-          {board.loading && !board.data && <div className="h-40 animate-pulse" />}
-          {board.data && !board.data.rows.length && <p className="p-6 text-center text-muted"><T>{"No scores yet. Be the first!"}</T></p>}
-          {board.data?.rows.map((r) => (
-            <div key={r.playerId} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 ${r.isYou ? "bg-pitch/10" : ""}`}>
-              <span className={`pixel text-[10px] ${r.rank <= 3 ? "text-gold" : "text-dim"}`}>#{r.rank}</span>
-              <span className="flex min-w-0 items-center gap-2">
-                <PlayerAvatar avatar={r.avatar} look={r.look} size={26} />
-                <PlayerName name={r.name} look={r.look} className="font-semibold" /><TrophyBadges holds={r.holds} />{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-pitch"><T>{"(you)"}</T></span>}
-              </span>
-              <span className="scoreboard text-right text-gold">{r.score}<span className="block text-[.65rem] text-dim">{r.touches} <T>{"touches"}</T></span></span>
-            </div>
-          ))}
-        </div>
-        {board.data?.you && board.data.you.rank > 100 && <p className="text-sm text-muted"><T>{"You: #"}</T>{board.data.you.rank} <T>{"with"}</T> {board.data.you.score}.</p>}
+        <h2 className="pixel text-center text-sm uppercase leading-relaxed text-pitch"><T>{"Keepy-Uppy high scores"}</T></h2>
+        <Segments items={[{ id: "daily", label: "Today" }, { id: "alltime", label: "All-time" }] as const} value={period} onChange={setPeriod} />
+        {board.loading && !board.data && <div className="board h-40 animate-pulse" />}
+        {board.data && (
+          <ScoreBoard cols={[{ label: "Touches", short: <svg viewBox="0 0 4 4" width="9" height="9" shapeRendering="crispEdges" className="inline" aria-label="Touches"><path fill="#fff6e3" d="M0 1h4v2H0zM1 0h2v4H1z" /><path fill="#07051a" d="M1 1h1v1H1zM2 2h1v1H2z" /></svg> }]}
+            rows={board.data.rows.map((r) => ({ ...r, cells: [r.touches] }))}
+            you={board.data.you ? { ...board.data.you, cells: [board.data.you.touches] } : null}
+            empty={<p className="text-muted"><T>{"No scores yet. Be the first!"}</T></p>} />
+        )}
         <p className="text-xs text-dim"><T>{"Everyone gets the same wind each day. Scores are checked by replaying your taps on our server. Points: 1 per touch, plus a bonus for perfect (dead-centre) touches in a row."}</T></p>
       </section>
     </div>

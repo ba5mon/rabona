@@ -7,14 +7,12 @@ import type { DayState, GolazoRow, RunSummary, ShownQuestion } from "@/server/go
 import { MuteButton, ShotClock, Typewriter, CountUp } from "@/components/game/GameRunner";
 import { LiveCountdown } from "@/components/Countdown";
 import { PixelIcon } from "@/components/PixelIcon";
-import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
-import { TrophyBadges } from "@/components/TrophyBadge";
-import { VipBadge } from "@/components/VipBadge";
 import { T } from "@/components/T";
 import { useT } from "@/components/I18n";
 import { api, useApi } from "@/lib/api";
 import { unlockAudio } from "@/lib/sfx";
 import { GameKeyboard } from "@/components/game/GameKeyboard";
+import { ScoreBoard, Segments } from "@/components/ScoreBoard";
 
 type View = "loading" | "intro" | "play" | "runover" | "day" | "error";
 type Started = { run: number; stage: number; hearts: number; res: Result[]; points: number[]; secs: number[]; score: number; question: ShownQuestion };
@@ -402,34 +400,16 @@ function GolazoBoard({ refresh }: { refresh: number }) {
   const board = useApi<{ rows: GolazoRow[]; you: GolazoRow | null; players: number }>(`/api/golazo?board=${period}`);
   const reload = board.reload;
   useEffect(() => { if (refresh) reload(); }, [refresh, reload]);
+  const entry = (r: GolazoRow) => ({ ...r, cells: [r.goals] });
   return (
     <section className="mt-8 space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="pixel text-sm uppercase leading-relaxed text-gold"><T>{"Daily GOLAZO high scores"}</T></h2>
-        <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
-          {(["daily", "alltime"] as const).map((p) => (
-            <button key={p} role="tab" aria-selected={period === p} onClick={() => setPeriod(p)}
-              className={`pixel px-3 py-2 text-[9px] uppercase ${period === p ? "bg-gold text-edge" : "text-muted hover:text-chalk"}`}>
-              {p === "daily" ? <T>{"Today"}</T> : <T>{"All-time"}</T>}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="card overflow-hidden">
-        {board.loading && !board.data && <div className="h-40 animate-pulse" />}
-        {board.data && !board.data.rows.length && <p className="p-6 text-center text-muted"><T>{"No scores yet. Be the first!"}</T></p>}
-        {board.data?.rows.map((r) => (
-          <div key={r.playerId} className={`grid grid-cols-[3rem_1fr_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 ${r.isYou ? "bg-gold/10" : ""}`}>
-            <span className={`pixel text-[10px] ${r.rank <= 3 ? "text-gold" : "text-dim"}`}>#{r.rank}</span>
-            <span className="flex min-w-0 items-center gap-2">
-              <PlayerAvatar avatar={r.avatar} look={r.look} size={26} />
-              <PlayerName name={r.name} look={r.look} className="font-semibold" /><TrophyBadges holds={r.holds} />{r.vip && <VipBadge />}{r.isYou && <span className="text-xs text-gold"><T>{"(you)"}</T></span>}
-            </span>
-            <span className="scoreboard whitespace-nowrap text-right text-gold">{fmt(r.score)}<span className="block text-[.65rem] text-dim">{r.goals} <T>{r.goals === 1 ? "goal" : "goals"}</T></span></span>
-          </div>
-        ))}
-      </div>
-      {board.data?.you && board.data.you.rank > 100 && <p className="text-sm text-muted"><T>{"You: #"}</T>{board.data.you.rank} <T>{"with"}</T> {fmt(board.data.you.score)}.</p>}
+      <h2 className="pixel text-center text-sm uppercase leading-relaxed text-gold"><T>{"Daily GOLAZO high scores"}</T></h2>
+      <Segments items={[{ id: "daily", label: "Today" }, { id: "alltime", label: "All-time" }] as const} value={period} onChange={setPeriod} tone="gold" />
+      {board.loading && !board.data && <div className="board h-40 animate-pulse" />}
+      {board.data && (
+        <ScoreBoard cols={[{ label: "Goals" }]} rows={board.data.rows.map(entry)} you={board.data.you ? entry(board.data.you) : null}
+          empty={<p className="text-muted"><T>{"No scores yet. Be the first!"}</T></p>} />
+      )}
       <p className="text-xs text-dim"><T>{"Everyone gets the same 15 questions each day. Answers are checked and timed on our server. Today's table adds up your three runs; All-time shows each player's best day."}</T></p>
     </section>
   );

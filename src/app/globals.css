@@ -501,3 +501,26 @@ html { background: #0b0820; }
 @keyframes juggle-btn { 0%, 100% { transform: translateY(1px); animation-timing-function: cubic-bezier(.15, .6, .4, 1); } 50% { transform: translateY(-9px) rotate(180deg); animation-timing-function: cubic-bezier(.6, 0, .85, .4); } }
 .home-keepy:hover .juggle-btn { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--edge); }
 .home-keepy:active .juggle-btn { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--edge); }
+
+/* ---------- High-score tables, laid out like a football league table (src/components/ScoreBoard.tsx) ---------- */
+.board, .board-you, .board-link { background: #1a1442; border: 5px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); }
+.board-you { box-shadow: 6px 6px 0 var(--edge); background: #141038; }
+.board-link { box-shadow: 5px 5px 0 var(--edge); transition: transform .12s; }
+.board-link:hover { transform: translate(-1px, -1px); }
+.lt-head { background: #0b0822; color: var(--dim); font-family: var(--font-press-start), monospace; font-size: 7px; text-transform: uppercase; letter-spacing: .04em; }
+html[lang="ar"] .lt-head { font-family: var(--font-arabic), var(--font-press-start), monospace; font-size: 10px; }
+.lt-row { border-top: 1px solid rgba(255,246,227,.06); }
+.lt-body > .lt-row:first-child { border-top: 0; }
+.lt-body > .lt-row:nth-child(even) { background: rgba(255,246,227,.03); }
+.lt-row:hover { background: rgba(255,246,227,.06); }
+.lt-row.is-you { background: rgba(47,158,42,.16) !important; }
+.lt-cut { height: 3px; background: rgba(255,246,227,.16); list-style: none; }
+/* --pts: the points column, as wide as the biggest score on the table (set by ScoreBoard). Phones (.lt-pN) keep at
+   most one extra column; from 640 px (.lt-gN) all of them show. */
+.lt-p0 { grid-template-columns: 1.4rem minmax(0,1fr) var(--pts, 2.9rem); }
+.lt-p1 { grid-template-columns: 1.4rem minmax(0,1fr) 2.1rem var(--pts, 2.9rem); }
+@media (min-width: 640px) {
+  .lt-g0 { grid-template-columns: 1.6rem minmax(0,1fr) var(--pts, 3.4rem); }
+  .lt-g1 { grid-template-columns: 1.6rem minmax(0,1fr) 2.6rem var(--pts, 3.4rem); }
+  .lt-g2 { grid-template-columns: 1.6rem minmax(0,1fr) 2.6rem 2.6rem var(--pts, 3.4rem); }
+}

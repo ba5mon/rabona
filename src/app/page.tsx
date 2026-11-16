@@ -2,11 +2,10 @@
 import Link from "next/link";
 import { ResetCountdown } from "@/components/Countdown";
 import { ArcadeScene } from "@/components/game/ArcadeScene";
-import { KitAvatar } from "@/components/KitAvatar";
 import { useApi } from "@/lib/api";
 import { CATEGORY_LABELS, PLANS, RARITY_TIERS, type DailyInfo, type LeaderboardRow } from "@/lib/shared";
-import { VipBadge } from "@/components/VipBadge";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { ScoreBoard } from "@/components/ScoreBoard";
 import { HomeGames } from "@/components/HomeGames";
 import { T } from "@/components/T";
 import { useLang } from "@/components/I18n";
@@ -25,7 +24,6 @@ const FINISH: Record<string, string> = {
   one_in_a_million: "The rabona",
 };
 
-const PLACE = ["1ST", "2ND", "3RD", "4TH", "5TH"];
 
 export default function Home() {
   const { locale } = useLang();
@@ -164,19 +162,7 @@ export default function Home() {
           {board.data && board.data.rows.length === 0 && (
             <p className="pixel mt-8 text-center text-[10px] uppercase leading-loose text-dim"><T>{"No scores yet"}</T><br /><span className="blink"><T>{"Be player one"}</T></span></p>
           )}
-          <ol className="mt-4 space-y-1.5">
-            {board.data?.rows.slice(0, 5).map((r, i) => (
-              <li key={r.playerId} className={`flex items-center gap-3 px-2 py-1.5 ${r.isYou ? "bg-card-2" : ""}`}>
-                <span className={`pixel w-10 text-[10px] ${i === 0 ? "text-gold" : i === 1 ? "text-chalk" : i === 2 ? "text-[#ff9f1c]" : "text-dim"}`}>{PLACE[i]}</span>
-                <KitAvatar avatar={r.avatar} size={28} />
-                <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <span className={`truncate text-lg ${r.isYou ? "text-pitch" : ""}`}>{r.name}{r.isYou && <T>{" (you)"}</T>}</span>
-                  {r.vip && <VipBadge />}
-                </span>
-                <span className="scoreboard text-3xl text-gold">{String(r.score).padStart(3, "0")}</span>
-              </li>
-            ))}
-          </ol>
+          {!!board.data?.rows.length && <div className="mt-4"><ScoreBoard flat rows={board.data.rows.slice(0, 5)} /></div>}
           {board.loading && <p className="mt-4 text-muted"><T>{"Loading…"}</T></p>}
           <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
             {d && <Link href={`/results?date=${yesterday(d.date)}`} className="btn-ghost !text-[9px]"><T>{"◄ Yesterday's answers"}</T></Link>}

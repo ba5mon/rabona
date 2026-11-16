@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { PlayerAvatar, PlayerName } from "@/components/PlayerAvatar";
 import type { Look } from "@/lib/store-items";
 import { LiveCountdown } from "@/components/Countdown";
-import { AWARD_NAMES, TrophyBadge, TrophyBadges } from "@/components/TrophyBadge";
-import { VipBadge } from "@/components/VipBadge";
+import { AWARD_NAMES } from "@/components/TrophyBadge";
+import { ScoreBoard, Segments, type BoardEntry } from "@/components/ScoreBoard";
 import { useApi } from "@/lib/api";
 import type { AwardKind } from "@/lib/shared";
 import { T } from "@/components/T";
@@ -21,113 +20,99 @@ interface Payload {
   holder: { playerId: string; name: string; points: number; from: string; to: string } | null;
 }
 
-const TABS: { id: AwardKind; label: string }[] = [
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
-];
-
 const fmtDay = (d: string, locale: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
 const period = (p: { kind: AwardKind; from: string; to: string; key: string }, locale: string) =>
   p.kind === "week" ? `${fmtDay(p.from, locale)} – ${fmtDay(p.to, locale)}`
   : p.kind === "month" ? new Date(`${p.from}T00:00:00Z`).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" })
   : p.key;
 
+/** The cup, drawn in pixels: bronze for the week, silver for the month, gold for the year (as the badges). */
+const CUP = ["KKKKKKKKKKK", "KYYYYYYYYYK", "KYWYYYYYYYKKK", "KYWYYYYYYYK.K", "KYWYYYYYYYKKK", ".KYYYYYYYK", "..KYYYYYK", "...KKYKK", "....KYK", "...KKYKK", "..KYYYYYK", "..KKKKKKK"];
+const CUP_COLORS: Record<AwardKind, [string, string]> = { week: ["#ff9f1c", "#ffd08a"], month: ["#d9e2f2", "#ffffff"], year: ["#ffd23f", "#fff6c2"] };
+function Cup({ kind, size = 64 }: { kind: AwardKind; size?: number }) {
+  const [c, hi] = CUP_COLORS[kind];
+  const cells = CUP.flatMap((row, y) => [...row].map((ch, x) => ({ ch, x, y })));
+  // the left handle mirrors the right one
+  const left = [{ x: -2, y: 2 }, { x: -1, y: 2 }, { x: -2, y: 3 }, { x: -2, y: 4 }, { x: -1, y: 4 }];
+  return (
+    <svg width={size} height={size * 12 / 15} viewBox="-2 0 15 12" shapeRendering="crispEdges" aria-hidden className="cup shrink-0">
+      {left.map((p, i) => <rect key={`l${i}`} x={p.x} y={p.y} width="1" height="1" fill="#07051a" />)}
+      {cells.map(({ ch, x, y }) => ch === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={ch === "K" ? "#07051a" : ch === "W" ? hi : c} />)}
+    </svg>
+  );
+}
+
+const KIND_TABS = [{ id: "week", label: "Week" }, { id: "month", label: "Month" }, { id: "year", label: "Year" }] as const;
+
 export default function NomineesPage() {
   const { locale } = useLang();
   const [kind, setKind] = useState<AwardKind>("week");
   const { data, loading, error, reload } = useApi<Payload>(`/api/nominees?kind=${kind}`);
+  const entry = (r: Row): BoardEntry => ({
+    ...r, score: r.points,
+    cells: data?.keepyCounts ? [r.daily, r.keepy] : [r.daily],
+  });
+  // where the points come from: the daily answers, and the Keepy-Uppy bonus
+  const cols = data?.keepyCounts ? [{ label: "Quiz", title: "Points from daily answers" }, { label: "Keepy", title: "Keepy-Uppy bonus" }] : [{ label: "Quiz" }];
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <div className="text-center">
         <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"Nominees"}</T></h1>
-        <p className="mt-2 text-muted">
+        <p className="mt-1 text-sm text-muted">
           <T>{"The race for the season's awards. Points from your daily answers"}</T>{data?.keepyCounts ? <T>{" plus a Keepy-Uppy bonus for each day's finish"}</T> : ""}<T>{". Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner."}</T>
         </p>
       </div>
 
-      <div className="flex border-4 border-edge bg-[#0b0822]" role="tablist">
-        {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={kind === t.id} onClick={() => setKind(t.id)}
-            className={`pixel flex-1 px-2 py-3 text-[9px] uppercase sm:text-[10px] ${kind === t.id ? "bg-pitch text-edge" : "text-muted hover:text-chalk"}`}>
-            <T>{t.label}</T>
-          </button>
-        ))}
-      </div>
+      <Segments items={KIND_TABS} value={kind} onChange={setKind} tone="gold" />
 
       {data && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="card p-4">
-            <p className="pixel text-[9px] uppercase text-dim"><T>{AWARD_NAMES[data.kind]}</T> · {period(data, locale)}</p>
-            <p className="mt-2 text-muted"><T>{"Decided in"}</T> <LiveCountdown ms={data.decidesIn} className="text-gold" /></p>
-            <p className="mt-1 text-xs text-dim">{data.kind === "year" ? <T>{"When 31 December ends (UTC)."}</T> : data.kind === "month" ? <T>{"When the last day of the month ends (UTC)."}</T> : <T>{"When Sunday ends (UTC)."}</T>}</p>
+        <div className="board p-4 sm:p-5">
+          <div className="flex items-center gap-4">
+            <Cup kind={data.kind} size={68} />
+            <div className="min-w-0 flex-1">
+              <p className="pixel text-[10px] uppercase leading-relaxed text-gold sm:text-xs"><T>{AWARD_NAMES[data.kind]}</T></p>
+              <p className="text-sm text-muted">{period(data, locale)}</p>
+              <p className="pixel mt-2 text-[7px] uppercase text-dim"><T>{"Decided in"}</T></p>
+              <LiveCountdown ms={data.decidesIn} className="block text-3xl leading-none text-gold" />
+            </div>
           </div>
-          <div className="card flex items-center gap-3 p-4">
-            <TrophyBadge kind={data.kind} />
+          <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-[rgba(255,246,227,.08)] pt-3 text-sm">
+            <span className="pixel text-[7px] uppercase text-dim"><T>{"Holder:"}</T></span>
             {data.holder ? (
-              <p className="min-w-0 text-muted">
-                <T>{"Holder:"}</T> <span className="font-semibold text-chalk">{data.holder.name}</span>{" "}
-                <span className="text-xs text-dim">({period({ kind: data.kind, key: data.holder.from.slice(0, data.kind === "year" ? 4 : 7), from: data.holder.from, to: data.holder.to }, locale)}, {data.holder.points} <T>{"pts)"}</T></span>
-              </p>
-            ) : <p className="text-muted"><T>{"No holder yet. The first winner is crowned when this"}</T> {data.kind} <T>{"ends."}</T></p>}
+              <span className="min-w-0 text-right">
+                <span className="block truncate font-semibold text-chalk">{data.holder.name}</span>
+                <span className="block text-xs text-dim">{period({ kind: data.kind, key: data.holder.from.slice(0, data.kind === "year" ? 4 : 7), from: data.holder.from, to: data.holder.to }, locale)} · {data.holder.points} <T>{"pts"}</T></span>
+              </span>
+            ) : <span className="text-right text-xs text-muted"><T>{"No holder yet. The first winner is crowned when this"}</T> <T>{data.kind}</T> <T>{"ends."}</T></span>}
           </div>
         </div>
       )}
 
       {data && (
-        <p className="card px-4 py-3 text-muted" aria-live="polite">
-          {data.you ? <><T>{"You're"}</T> <span className="scoreboard text-pitch">#{data.you.rank}</span> <T>{"of"}</T> <span className="scoreboard text-chalk">{data.players}</span> <T>{"nominees with"}</T> <span className="scoreboard text-gold">{data.you.points}</span> <T>{"pts."}</T></>
-            : <><T>{"You're not a nominee yet."}</T> <Link href="/play" className="text-pitch underline"><T>{"Play today's game"}</T></Link> <T>{"to enter the race."}</T></>}
+        <p className="board-you flex items-center justify-between gap-3 px-4 py-3 text-sm text-muted" aria-live="polite">
+          {data.you ? (
+            <>
+              <span><T>{"You're"}</T> <span className="scoreboard text-lg text-pitch">#{data.you.rank}</span> <T>{"of"}</T> <span className="scoreboard text-lg text-chalk">{data.players}</span></span>
+              <span className="scoreboard text-2xl leading-none text-gold">{data.you.points} <span className="pixel text-[7px] uppercase text-dim"><T>{"pts"}</T></span></span>
+            </>
+          ) : <span><T>{"You're not a nominee yet."}</T> <Link href="/play" className="text-pitch underline"><T>{"Play today's game"}</T></Link> <T>{"to enter the race."}</T></span>}
         </p>
       )}
 
-      <div className="card overflow-hidden">
-        <div className="grid grid-cols-[3rem_1fr_5rem] gap-2 border-b border-line px-4 py-3 text-[.7rem] font-bold uppercase tracking-[.16em] text-dim sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem]">
-          <span><T>{"Pos"}</T></span><span><T>{"Nominee"}</T></span><span className="hidden text-right sm:block"><T>{"Answers"}</T></span><span className="hidden text-right sm:block"><T>{"Keepy"}</T></span><span className="text-right"><T>{"Points"}</T></span>
-        </div>
-        {loading && !data && <div className="h-40 animate-pulse" />}
-        {error && <p className="p-6 text-danger">{error.message} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>}
-        {data && data.rows.length === 0 && (
-          <div className="p-10 text-center">
-            <p className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"No nominees yet"}</T></p>
-            <Link href="/play" className="btn-primary mt-5"><T>{"Play now"}</T></Link>
-          </div>
-        )}
-        <ol>{data?.rows.map((r) => <NomineeRow key={r.playerId} r={r} />)}</ol>
-        {data?.you && !data.rows.some((r) => r.isYou) && (
-          <div className="border-t-4 border-edge bg-[#0b0822]">
-            <p className="pixel px-4 pt-3 text-[9px] uppercase text-dim"><T>{"Your position"}</T></p>
-            <ol><NomineeRow r={data.you} /></ol>
-          </div>
-        )}
-      </div>
-      <p className="text-xs text-dim">
+      {loading && !data && <div className="board h-80 animate-pulse" />}
+      {error && <p className="board p-6 text-danger">{error.message} <button className="underline" onClick={reload}><T>{"Retry"}</T></button></p>}
+      {data && (
+        <ScoreBoard cols={cols} rows={data.rows.map(entry)} you={data.you ? entry(data.you) : null} empty={<>
+          <p className="pixel text-xs uppercase leading-relaxed text-gold"><T>{"No nominees yet"}</T></p>
+          <Link href="/play" className="btn-primary mt-5"><T>{"Play now"}</T></Link>
+        </>} />
+      )}
+
+      <p className="text-center text-xs text-dim">
         <T>{"Weeks run Monday to Sunday, months from the 1st to the last day, and the year to 31 December (UTC). Ties go to the player with fewer games played."}</T>
         {data?.keepyCounts && <T>{" Keepy-Uppy bonus per day: 1st +50, 2nd +40, 3rd +30, 4th–10th +15, any ranked score +5."}</T>}
       </p>
     </div>
-  );
-}
-
-function NomineeRow({ r }: { r: Row }) {
-  return (
-    <li className={`grid grid-cols-[3rem_1fr_5rem] items-center gap-2 border-b border-line px-4 py-3 last:border-0 sm:grid-cols-[3.5rem_1fr_5rem_5rem_6rem] ${r.isYou ? "bg-pitch/8" : ""}`}>
-      <span className={`pixel text-[10px] ${r.rank === 1 ? "text-gold" : r.rank === 2 ? "text-chalk" : r.rank === 3 ? "text-[#ff9f1c]" : r.isYou ? "text-pitch" : "text-dim"}`}>#{r.rank}</span>
-      <span className="flex min-w-0 items-center gap-3">
-        <PlayerAvatar avatar={r.avatar} look={r.look} size={34} />
-        <span className="min-w-0">
-          <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className={`truncate font-semibold ${r.isYou ? "text-pitch" : ""}`}><PlayerName name={r.name} look={r.look} />{r.isYou && <T>{" (you)"}</T>}</span>
-            <TrophyBadges holds={r.holds} />
-            {r.vip && <VipBadge />}
-          </span>
-          <span className="scoreboard text-xs text-muted sm:hidden">{r.daily} <T>{"answers ·"}</T> {r.keepy} <T>{"keepy"}</T></span>
-        </span>
-      </span>
-      <span className="scoreboard hidden text-right text-muted sm:block">{r.daily}</span>
-      <span className="scoreboard hidden text-right text-muted sm:block">{r.keepy}</span>
-      <span className="scoreboard text-right text-2xl leading-none text-gold">{r.points}</span>
-    </li>
   );
 }
