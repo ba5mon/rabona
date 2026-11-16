@@ -44,7 +44,7 @@ function AccountChip() {
   if (!data.signedIn) {
     return (
       <Link href={`/login?callbackUrl=${encodeURIComponent(path === "/login" ? "/profile" : path)}`} title={tr("Sign in")} aria-label={tr("Sign in")}
-        className="btn-ghost whitespace-nowrap !px-2.5 !py-2 !text-[9px] sm:!px-3">
+        className="hdr-btn hdr-account btn-ghost whitespace-nowrap !px-2.5 !py-2 !text-[9px] sm:!px-3">
         {/* Phones: a player icon (the Support heart and the menu sit beside it, and "Sign in" is long in some languages). */}
         <span className="sm:hidden"><PixelIcon name="user" size={12} /></span>
         <span className="hidden sm:inline">P1 <T>{"Sign in"}</T></span>
@@ -69,7 +69,7 @@ function SupportButton() {
   const tr = useT();
   return (
     <Link href="/support" title={tr("Support RABONA")} aria-label={tr("Support RABONA")}
-      className="btn-ghost whitespace-nowrap !gap-1.5 !px-2.5 !py-2 !text-[9px] sm:!px-3">
+      className="hdr-btn hdr-support btn-ghost whitespace-nowrap !gap-1.5 !px-2.5 !py-2 !text-[9px] sm:!px-3">
       <span className="text-pink"><PixelIcon name="heart" size={12} /></span><span className="hidden sm:inline lg:hidden xl:inline"><T>{"Support"}</T></span>
     </Link>
   );
@@ -124,7 +124,7 @@ function Drawer({ open, onClose, active, origin }: { open: boolean; onClose: () 
             {wallet && <Link href="/store" onClick={onClose} title={tr("Your coins")}><CoinCount coins={wallet.coins} /></Link>}
           </span>
           <button ref={closeRef} onClick={onClose} aria-label={tr("Close menu")}
-            className="grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch"><PixelIcon name="close" size={14} /></button>
+            className="hdr-btn hdr-menu grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch"><PixelIcon name="close" size={14} /></button>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto">
@@ -193,6 +193,8 @@ function LanguagePicker() {
   );
 }
 
+
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const tr = useT();
   const path = usePathname();
@@ -207,7 +209,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <NamePrompt />
       {/* Solid (not translucent) and padded into the iPhone status-bar area, so content never shows through above it. */}
-      <header className="sticky top-0 z-30 border-b-4 border-edge bg-[#0d0a24] shadow-[0_2px_0_#2f9e2a]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="site-header sticky top-0 z-30 border-b-4 border-edge bg-[#0d0a24] shadow-[0_2px_0_#2f9e2a]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 xl:max-w-7xl">
           <Link href="/" aria-label={tr("RABONA home")}><Logo compact /></Link>
           {!inGame && (
@@ -233,7 +235,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   setOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
                   requestAnimationFrame(() => requestAnimationFrame(() => setMenu(true)));
                 }} aria-label={tr("Open menu")} aria-expanded={menu}
-                className="grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch">
+                className="hdr-btn hdr-menu grid size-10 place-items-center border-4 border-edge bg-card-2 text-chalk hover:text-pitch">
                 <PixelIcon name="menu" size={14} />
               </button>
             </div>

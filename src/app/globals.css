@@ -268,3 +268,165 @@ html[lang="ar"] .wordmark, html[lang="ar"] .pixel, html[lang="ar"] .btn-primary,
 html[lang="ar"] body,
 html[lang="ar"] body :not(.leading-none, .whitespace-nowrap, .scoreboard, svg, svg *) { line-height: 2.05 !important; }
 html[lang="ar"] .wordmark { line-height: 1.3; }
+
+/* =====================================================================================================
+   REEL STYLE (preview branch): the look of the Instagram reels (giveaway, code hunt, pick your team).
+   Deep navy gradient lit by swaying stadium light beams and drifting dust, flat panels with thick ink borders
+   and hard offset shadows (no bevels, no notched corners), solid colour labels with ink text, chunky headings
+   with deep drop shadows, and smooth "slam" entrances (scale down with a small tilt) instead of stepped ones.
+   No CRT scanlines: the reels don't have them.
+   ===================================================================================================== */
+body::after { content: none; }
+
+.stadium-bg {
+  background:
+    radial-gradient(60rem 40rem at 50% 38%, rgba(255,210,63,.10), transparent 70%),
+    radial-gradient(70rem 26rem at 50% 112%, rgba(124,240,61,.16), transparent 70%),
+    linear-gradient(180deg, #0b0820 0%, #10123a 55%, #141a44 100%);
+  overflow: hidden;
+}
+/* light beams from the two top corners, swaying slowly like in the reels */
+.stadium-bg::before, .stadium-bg::after {
+  content: ""; position: absolute; top: -10vh; width: 120vmax; height: 160vh; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 46%, rgba(255,246,227,.075) 49% 51%, transparent 54%),
+    linear-gradient(90deg, transparent 0 46%, rgba(255,246,227,.055) 49% 51%, transparent 54%),
+    linear-gradient(90deg, transparent 0 46%, rgba(255,246,227,.045) 49% 51%, transparent 54%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%); mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+.stadium-bg::before { left: -60vmax; transform-origin: 50% 0; animation: beam-l 9s ease-in-out infinite alternate; }
+.stadium-bg::after { right: -60vmax; transform-origin: 50% 0; animation: beam-r 11s ease-in-out infinite alternate; }
+@keyframes beam-l { from { transform: rotate(-38deg); } to { transform: rotate(-30deg); } }
+@keyframes beam-r { from { transform: rotate(38deg); } to { transform: rotate(31deg); } }
+/* drifting dust specks (two layers, moving up at different speeds) */
+.stadium-bg {
+  background:
+    radial-gradient(circle at 23% 41%, rgba(255,246,227,.32) 1.6px, transparent 2.4px) 0 0 / 211px 173px,
+    radial-gradient(circle at 71% 13%, rgba(255,246,227,.18) 1.6px, transparent 2.4px) 31px 57px / 157px 239px,
+    radial-gradient(60rem 40rem at 50% 38%, rgba(255,210,63,.10), transparent 70%),
+    radial-gradient(70rem 26rem at 50% 112%, rgba(124,240,61,.16), transparent 70%),
+    linear-gradient(180deg, #0b0820 0%, #10123a 55%, #141a44 100%);
+  animation: dust 30s linear infinite;
+}
+@keyframes dust { from { background-position: 0 0, 31px 57px, 0 0, 0 0, 0 0; } to { background-position: 0 -346px, 31px -421px, 0 0, 0 0, 0 0; } }
+
+/* panels: flat, thick ink edge, hard offset shadow */
+.card {
+  background: #1a1442;
+  border: 5px solid var(--edge);
+  box-shadow: 10px 10px 0 var(--edge);
+  clip-path: none;
+}
+.card.p-5, .card.p-4 { position: relative; }
+
+/* buttons: solid blocks with a hard shadow that you press down into */
+.btn-primary, .btn-ghost {
+  clip-path: none; border: 5px solid var(--edge); transition: transform .08s ease-out, box-shadow .08s ease-out, filter .1s;
+}
+.btn-primary { background: var(--pitch); color: var(--edge); box-shadow: 8px 8px 0 var(--edge); }
+.btn-ghost { background: var(--gold); color: var(--edge); box-shadow: 8px 8px 0 var(--edge); }
+.btn-ghost:hover { background: #ffe066; }
+.btn-primary:hover, .btn-ghost:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 10px 10px 0 var(--edge); filter: none; }
+.btn-primary:active, .btn-ghost:active { transform: translate(6px, 6px); box-shadow: 2px 2px 0 var(--edge); }
+
+/* chips: like the coloured stamp labels */
+.chip { border-width: 4px; background: #241c5c; color: var(--chalk); box-shadow: 4px 4px 0 var(--edge); }
+
+/* inputs */
+.input-pitch { border-width: 5px; box-shadow: 6px 6px 0 var(--edge); background: #0b0822; }
+
+/* headings: deep hard shadows like the reel titles */
+.hero-logo { text-shadow: 5px 5px 0 #07051a, 10px 10px 0 #2f9e2a; }
+h1.pixel, h2.pixel, .display.text-3xl, .display.text-4xl { text-shadow: 4px 4px 0 var(--edge); }
+p.pixel.text-cyan, p.pixel.text-gold, span.pixel.text-cyan { text-shadow: 2px 2px 0 var(--edge); }
+
+/* the big game cards in the menu */
+.game-card { clip-path: none; border-width: 5px; box-shadow: 10px 10px 0 var(--edge); transition: transform .08s ease-out, box-shadow .08s ease-out; }
+a.game-card:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 12px 12px 0 var(--edge); filter: none; }
+a.game-card:active { transform: translate(8px, 8px); box-shadow: 2px 2px 0 var(--edge); }
+
+/* motion: smooth slams and rises (the reels move smoothly, they don't step) */
+@keyframes slam { 0% { opacity: 0; transform: scale(2.4) rotate(-5deg); } 55% { opacity: 1; transform: scale(.94) rotate(1deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(40px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.3); } 65% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+.anim-rise { animation: rise-in .5s cubic-bezier(.2,.9,.3,1.2) both; }
+.anim-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.3) both; }
+.hero-logo { animation: slam .55s cubic-bezier(.2,.9,.25,1) .1s both; }
+main > div > section, main > div > .card, main > div > a.card { animation: rise-in .55s cubic-bezier(.2,.9,.3,1.15) both; }
+main > div > :nth-child(2) { animation-delay: .08s; } main > div > :nth-child(3) { animation-delay: .16s; }
+main > div > :nth-child(4) { animation-delay: .24s; } main > div > :nth-child(5) { animation-delay: .32s; }
+.callout { animation-timing-function: cubic-bezier(.2,.9,.25,1); }
+.callout { text-shadow: 5px 5px 0 var(--edge), -2px -2px 0 var(--edge), 2px -2px 0 var(--edge), -2px 2px 0 var(--edge); }
+.menu-sheet { background-color: #0b0820; background-image: none; }
+.menu-sheet.open .menu-in { animation: rise-in .35s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 200ms); }
+
+/* stronger beams */
+.stadium-bg::before, .stadium-bg::after {
+  background:
+    linear-gradient(90deg, transparent 0 47%, rgba(255,246,227,.13) 49% 51%, transparent 53%) 0 0 / 100% 100%,
+    linear-gradient(90deg, transparent 0 40%, rgba(255,246,227,.11) 42% 44%, transparent 46%) 0 0 / 100% 100%,
+    linear-gradient(90deg, transparent 0 56%, rgba(255,246,227,.11) 58% 60%, transparent 62%) 0 0 / 100% 100%;
+}
+
+/* small section labels ("TODAY'S FIXTURE", "DAILY FOOTBALL QUIZ…") become solid stamps, like "NEW GAME" in the reels */
+p.pixel.text-cyan, p.pixel.text-pink {
+  display: inline-block; padding: .45rem .7rem .35rem; color: var(--edge) !important; text-shadow: none;
+  border: 4px solid var(--edge); box-shadow: 5px 5px 0 var(--edge); transform: rotate(-1.5deg);
+}
+p.pixel.text-cyan { background: var(--cyan); }
+p.pixel.text-pink { background: var(--pink); }
+span.pixel.text-cyan { text-shadow: 2px 2px 0 var(--edge); }
+
+/* section titles ("POINTS TABLE", "HIGH SCORES") become tilted gold boxes */
+h2.pixel.text-gold {
+  display: inline-block; background: var(--gold); color: var(--edge) !important; text-shadow: none;
+  padding: .55rem .8rem .45rem; border: 4px solid var(--edge); box-shadow: 6px 6px 0 var(--edge); transform: rotate(-1.5deg);
+}
+
+/* a colour accent bar down the side of the page's main panels only (like the checklist rows); small cards inside stay plain */
+.card { position: relative; }
+main > div > .card::before, main > div > section.card::before, main > div > a.card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--pitch); pointer-events: none;
+}
+main > div > :nth-child(3n+1).card::before { background: var(--cyan); }
+main > div > :nth-child(3n+2).card::before { background: var(--gold); }
+:is(main > div > .card).p-5, :is(main > div > .card).p-4, :is(main > div > .card).p-6 { padding-left: calc(1.25rem + 10px); }
+html[dir="rtl"] main > div > .card::before { left: auto; right: 0; }
+html[dir="rtl"] :is(main > div > .card).p-5, html[dir="rtl"] :is(main > div > .card).p-4, html[dir="rtl"] :is(main > div > .card).p-6 { padding-left: revert-layer; padding-right: calc(1.25rem + 10px); }
+
+/* let the backdrop show: the body's own fill painted over the fixed .stadium-bg (z-index -1) */
+body { background: transparent; }
+html { background: #0b0820; }
+
+/* ---------- header: minimal ---------- */
+/* One quiet bar: the crest and wordmark on the left, three plain icon buttons on the right, a hairline underneath.
+   No borders, fills or shadows on the buttons; colour only on hover. Solid at the top for the iPhone status bar. */
+.site-header {
+  background: rgba(11,8,32,.86) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(255,246,227,.08) !important; box-shadow: none !important;
+}
+.site-header .wordmark { text-shadow: 2px 2px 0 #07051a !important; letter-spacing: .02em; }
+.beta-tag {
+  background: transparent !important; color: var(--dim) !important; border: 1.5px solid rgba(130,121,196,.5) !important;
+  font-size: 6px !important; padding: 2px 3px !important; align-self: center !important; transform: none; box-shadow: none;
+}
+.hdr-btn {
+  width: 38px; height: 38px; padding: 0 !important; display: inline-grid !important; place-items: center;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--chalk) !important;
+  clip-path: none; transition: background .15s ease, color .15s ease, transform .1s ease;
+}
+.hdr-btn:hover { background: rgba(255,246,227,.08) !important; transform: none; }
+.hdr-btn:active { transform: scale(.92); }
+.hdr-support:hover { color: var(--pink) !important; } .hdr-support .text-pink { color: inherit; }
+.hdr-account:hover { color: var(--cyan) !important; }
+.hdr-menu:hover { color: var(--gold) !important; }
+.hdr-btn > .hidden { display: none !important; }
+.hdr-btn > .sm\:hidden { display: inline !important; }
+/* desktop nav links: plain text, a small pitch-green bar under the current page */
+.site-header nav > a.pixel { background: transparent !important; position: relative; }
+.site-header nav > a.pixel.text-pitch::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 3px; background: var(--pitch); }
+
+/* gold buttons: ink text always. Some buttons set their own text colour (e.g. "∞ Unlimited from…" was text-gold), which
+   would vanish on the gold fill. The header icons keep their own colours. */
+/* In @layer base on purpose: an !important rule in an earlier layer beats Tailwind's !text-* utilities. */
+@layer base { .btn-ghost:not(.hdr-btn), .btn-ghost:not(.hdr-btn) :is(span, svg) { color: var(--edge) !important; } }
