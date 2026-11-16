@@ -8,8 +8,8 @@ import { hasUnlimited } from "@/lib/support";
  * Google AdSense (Auto ads: where ads appear is set in the AdSense dashboard, not here).
  * Off until NEXT_PUBLIC_ADSENSE_CLIENT ("ca-pub-…") is set. The script is loaded only for players without
  * Unlimited (subscription, Founder's Pass or voucher), once their account has loaded, and never on admin pages.
- * Consent for players in the EEA, UK and Switzerland is asked by Google's own consent message, which this same
- * script shows when it is turned on in AdSense → Privacy & messaging.
+ * Consent is handled by Clickio Consent (CMP), loaded first in <head> by app/layout.tsx with Google Consent Mode
+ * defaults set to denied until the visitor chooses.
  * Added as a plain <script> (next/script adds a data-nscript attribute that AdSense warns about). Once loaded it
  * stays for the visit; a player who buys Unlimited stops seeing ads from the next page load.
  */

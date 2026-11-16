@@ -93,11 +93,37 @@ export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width"
 
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
+// Clickio Consent (CMP, site 251247), as given on Clickio's "Install Clickio Consent → On-page code" page: first in
+// <head>, before the ad script (components/Ads.tsx) and any Google tags. Google Consent Mode starts with everything
+// denied, ads data redaction on, URL passthrough off, and re-applies a choice saved earlier (localStorage) at once.
+const CONSENT_DEFAULTS = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'analytics_storage': 'denied',
+  'functionality_storage': 'denied',
+  'personalization_storage': 'denied',
+  'security_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'wait_for_update': 1500
+});
+gtag('set', 'ads_data_redaction', true);
+gtag('set', 'url_passthrough', false);
+(function(){
+  const s={adStorage:{storageName:"ad_storage",serialNumber:0},analyticsStorage:{storageName:"analytics_storage",serialNumber:1},functionalityStorage:{storageName:"functionality_storage",serialNumber:2},personalizationStorage:{storageName:"personalization_storage",serialNumber:3},securityStorage:{storageName:"security_storage",serialNumber:4},adUserData:{storageName:"ad_user_data",serialNumber:5},adPersonalization:{storageName:"ad_personalization",serialNumber:6}};let c=localStorage.getItem("__lxG__consent__v2");if(c){c=JSON.parse(c);if(c&&c.cls_val)c=c.cls_val;if(c)c=c.split("|");if(c&&c.length&&typeof c[14]!==undefined){c=c[14].split("").map(e=>e-0);if(c.length){let t={};Object.values(s).sort((e,t)=>e.serialNumber-t.serialNumber).forEach(e=>{t[e.storageName]=c[e.serialNumber]?"granted":"denied"});gtag("consent","update",t)}}}
+})();`;
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(c) ? c : "en";
   return (
     <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${pixelAe.variable} ${accents.variable}`}>
+      <head>
+        {/* Default Consent Mode config, then the Clickio Consent main tag (see CONSENT_DEFAULTS above) */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS }} />
+        <script async type="text/javascript" src="//clickiocmp.com/t/consent_251247.js" />
+      </head>
       <body>
         <div className="stadium-bg" aria-hidden />
         <I18nProvider lang={lang} dict={dictFor(lang)}><Shell>{children}</Shell></I18nProvider>
