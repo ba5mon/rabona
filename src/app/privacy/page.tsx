@@ -41,9 +41,10 @@ export default function PrivacyPage() {
           <li>Sign-in session cookies: keep you signed in.</li>
           <li>Your sound on/off preference, stored in your browser.</li>
           <li>Paddle sets its own cookies on the checkout to process payments and prevent fraud.</li>
+          <li>Your privacy choice: Clickio, our consent provider, saves it in a cookie and in your browser&apos;s storage (<code>__lxG__consent__v2</code>) so the banner doesn&apos;t ask again.</li>
           <li>Google AdSense cookies, for players without RABONA Unlimited only: used by Google and its partners to show and measure ads (see &quot;Advertising&quot; below).</li>
         </ul>
-        <p>All but the last are needed for the game to work. We don&apos;t use analytics cookies.</p>
+        <p>All but the last are needed for the game to work.</p>
         <p>The full list of cookies used on RABONA, kept up to date by our consent provider, Clickio:</p>
         <CookieList />
       </Section>
@@ -73,7 +74,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Who we share it with">
-        <p>We only share data with the service providers that run RABONA: Google (sign-in, and ads for players without Unlimited), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
+        <p>We only share data with the service providers that run RABONA: Google (sign-in, and ads for players without Unlimited), Paddle (payments and tax), Sentry (crash reports: what broke and on which page, without your IP address or cookies), Clickio (the consent banner, and page statistics: which pages are viewed, their titles, screen size and how fast pages load, used to measure and improve the site), Cloudflare Web Analytics (anonymous visitor counts such as pages viewed, country and the site you came from, without cookies) and our hosting and database providers. Each processes it to provide its service. We may also disclose information if the law requires it.</p>
       </Section>
 
       <Section title="How long we keep it">

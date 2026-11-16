@@ -123,11 +123,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Default Consent Mode config, then the Clickio Consent main tag (see CONSENT_DEFAULTS above) */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS }} />
         <script async type="text/javascript" src="//clickiocmp.com/t/consent_251247.js" />
+        {/* Clickio real-time Core Web Vitals (page speed measurements for site 251247) */}
+        <script defer data-cfasync="false" src="https://s.clickiocdn.com/t/251247_wv.js" />
       </head>
-      <body>
+      {/* Clickio's consent script adds its own classes to <body> (clickio-cmp-in-scope…) before React hydrates */}
+      <body suppressHydrationWarning>
         <div className="stadium-bg" aria-hidden />
         <I18nProvider lang={lang} dict={dictFor(lang)}><Shell>{children}</Shell></I18nProvider>
         <Ads />
+        {/* Clickio Data Insights tracking (site 251247): Clickio says to put it in <body> on every page. No AMP pages here. */}
+        <script defer src="https://s.clickiocdn.com/t/251247/di.js" />
         {CF_ANALYTICS_TOKEN && (
           // Cloudflare Web Analytics: cookieless visitor counts (pages, countries, referrers).
           <Script defer src="https://static.cloudflareinsights.com/beacon.min.js" strategy="afterInteractive"
