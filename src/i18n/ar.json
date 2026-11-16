@@ -829,5 +829,7 @@
  "Admin preview: DAILY GOLAZO is locked for players until you set GOLAZO_OPEN=on (now) or GOLAZO_OPEN_AT (a date-time) on Render.": "معاينة المشرف: غولازو اليومي مقفل للاعبين حتى تضبط GOLAZO_OPEN=on (الحين) أو GOLAZO_OPEN_AT (تاريخ ووقت) في Render.",
  "Phone keyboard": "لوحة مفاتيح الهاتف",
  "Space": "مسافة",
- "Game keyboard": "لوحة مفاتيح اللعبة"
+ "Game keyboard": "لوحة مفاتيح اللعبة",
+ "Go for goal": "انطلق نحو المرمى",
+ "Keep it up": "لا تسقطها"
 }

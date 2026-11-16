@@ -803,5 +803,7 @@
  "Admin preview: DAILY GOLAZO is locked for players until you set GOLAZO_OPEN=on (now) or GOLAZO_OPEN_AT (a date-time) on Render.": "Aperçu admin : GOLAZO du jour est verrouillé pour les joueurs jusqu'à ce que tu mettes GOLAZO_OPEN=on (maintenant) ou GOLAZO_OPEN_AT (une date et heure) sur Render.",
  "Phone keyboard": "Clavier du téléphone",
  "Space": "Espace",
- "Game keyboard": "Clavier du jeu"
+ "Game keyboard": "Clavier du jeu",
+ "Go for goal": "Va marquer",
+ "Keep it up": "Jongle"
 }

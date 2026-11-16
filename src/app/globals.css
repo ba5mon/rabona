@@ -440,3 +440,64 @@ html { background: #0b0820; }
 .game-key-num { background: #1a1442; color: var(--cyan); }
 .game-key-go { background: var(--pitch); color: var(--edge); }
 .game-key-go:disabled { background: #2a2a4a; color: var(--dim); }
+
+/* ---------- Home page: DAILY GOLAZO and Keepy-Uppy cards (src/components/HomeGames.tsx) ---------- */
+.home-game { transition: transform .15s, box-shadow .15s; }
+.home-game:hover { transform: translate(-2px, -2px) rotate(-.4deg); }
+.home-game.is-soon { filter: saturate(.55) brightness(.75); }
+.home-scene { image-rendering: pixelated; background: #120e2e; overflow: hidden; }
+.home-scene svg * { transform-box: fill-box; }
+
+/* GOLAZO: the ball weaves past five defenders and into the net; each defender is wrong-footed as it goes by */
+.golazo-ball { animation: golazo-ball 4s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes golazo-ball {
+  0% { transform: translate(3px, 18px); opacity: 1; } 10% { transform: translate(13px, 15px); } 20% { transform: translate(21px, 23px); }
+  30% { transform: translate(29px, 15px); } 40% { transform: translate(37px, 23px); } 50% { transform: translate(45px, 15px); }
+  58% { transform: translate(52px, 18px); } 64% { transform: translate(58px, 18px); } 90% { transform: translate(58px, 18px); opacity: 1; }
+  94% { transform: translate(58px, 18px); opacity: 0; } 96% { transform: translate(3px, 18px); opacity: 0; } 100% { transform: translate(3px, 18px); opacity: 1; }
+}
+.golazo-def { transform-origin: 50% 100%; animation: golazo-def 4s infinite; }
+@keyframes golazo-def { 0%, 9% { transform: none; } 3% { transform: rotate(-14deg) translateX(-1px); } 6% { transform: rotate(8deg); } }
+.golazo-net { transform-origin: 0 50%; animation: golazo-net 4s infinite; }
+@keyframes golazo-net { 0%, 63%, 76%, 100% { transform: none; } 66% { transform: scaleX(1.35); } 70% { transform: scaleX(.9); } 73% { transform: scaleX(1.12); } }
+.golazo-flash { opacity: 0; text-shadow: 2px 2px 0 #07051a, 4px 4px 0 #c0392b; animation: golazo-flash 4s infinite; }
+@keyframes golazo-flash { 0%, 64% { opacity: 0; transform: scale(.3) rotate(-8deg); } 69% { opacity: 1; transform: scale(1.2) rotate(-4deg); } 73%, 88% { opacity: 1; transform: scale(1) rotate(-4deg); } 92%, 100% { opacity: 0; } }
+
+/* GOLAZO's button: a goal frame (posts and crossbar) with its net; on hover the ball flies into the net */
+.goal-btn {
+  position: relative; padding: 9px 6px 8px; color: var(--gold);
+  border: 4px solid #fff6e3; border-bottom: 0; box-shadow: inset 0 -4px 0 #2f9e2a, 5px 5px 0 var(--edge);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,246,227,.16) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(0deg, rgba(255,246,227,.16) 0 1px, transparent 1px 6px), #0b0822;
+  transition: transform .12s;
+}
+.goal-btn-ball { transition: transform .35s cubic-bezier(.2, .9, .3, 1.4); }
+.home-golazo:hover .goal-btn-ball { transform: translate(6px, -3px) rotate(200deg) scale(1.2); }
+.home-golazo:hover .goal-btn { animation: net-ripple .4s .15s; }
+@keyframes net-ripple { 40% { background-size: 110% 100%, 100% 110%, auto; } }
+.home-golazo:active .goal-btn { transform: translateY(2px); }
+
+/* Keepy-Uppy: the ball is juggled off the foot, the leg kicks on every touch, the wind blows through */
+.keepy-ball { animation: keepy-ball 1.1s infinite; }
+@keyframes keepy-ball {
+  0% { transform: translate(32px, 27px); animation-timing-function: cubic-bezier(.15, .6, .4, 1); }
+  50% { transform: translate(34px, 4px) rotate(180deg); animation-timing-function: cubic-bezier(.6, 0, .85, .4); }
+  100% { transform: translate(32px, 27px) rotate(360deg); }
+}
+.keepy-leg { transform-origin: 0 0; animation: keepy-leg 1.1s infinite; }
+@keyframes keepy-leg { 0%, 12%, 88%, 100% { transform: rotate(-38deg); } 25%, 75% { transform: none; } }
+.keepy-shadow { transform-origin: 50% 50%; animation: keepy-shadow 1.1s infinite; }
+@keyframes keepy-shadow { 0%, 100% { transform: scale(1); opacity: .5; } 50% { transform: scale(.4); opacity: .2; } }
+.keepy-wind { animation: keepy-wind 2.4s linear infinite; }
+@keyframes keepy-wind { from { transform: translateX(0); } to { transform: translateX(92px); } }
+
+/* Keepy-Uppy's button: a ball juggled on top of it */
+.juggle-btn {
+  padding: 9px 6px 8px; color: var(--edge); background: var(--cyan);
+  border: 4px solid var(--edge); box-shadow: 5px 5px 0 var(--edge); transition: transform .12s, box-shadow .12s;
+}
+.juggle-btn-ball { animation: juggle-btn 1.1s infinite; }
+@keyframes juggle-btn { 0%, 100% { transform: translateY(1px); animation-timing-function: cubic-bezier(.15, .6, .4, 1); } 50% { transform: translateY(-9px) rotate(180deg); animation-timing-function: cubic-bezier(.6, 0, .85, .4); } }
+.home-keepy:hover .juggle-btn { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--edge); }
+.home-keepy:active .juggle-btn { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--edge); }
