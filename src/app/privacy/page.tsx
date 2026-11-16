@@ -1,5 +1,6 @@
 import { LegalPage, Section } from "@/components/LegalPage";
 import { LEGAL, contactLine } from "@/lib/legal";
+import { CookieList } from "@/components/CookieList";
 
 export const metadata = { title: "Privacy Policy · RABONA" };
 
@@ -43,6 +44,8 @@ export default function PrivacyPage() {
           <li>Google AdSense cookies, for players without RABONA Unlimited only: used by Google and its partners to show and measure ads (see &quot;Advertising&quot; below).</li>
         </ul>
         <p>All but the last are needed for the game to work. We don&apos;t use analytics cookies.</p>
+        <p>The full list of cookies used on RABONA, kept up to date by our consent provider, Clickio:</p>
+        <CookieList />
       </Section>
 
       <Section title="Advertising">
@@ -53,8 +56,8 @@ export default function PrivacyPage() {
           Players with Unlimited see no ads, and the ad code isn&apos;t loaded for them.
         </p>
         <p>
-          In the European Economic Area, the UK and Switzerland, Google asks for your consent before using cookies for personalised ads, and you
-          can change your choice at any time with the privacy and cookie settings link Google shows on the page. Anywhere, you can turn off
+          We ask for your consent before ad cookies are used, with a consent banner run by Clickio, and you can change your choice at any time
+          with the privacy settings icon on the page. Anywhere, you can turn off
           personalised ads in <a className="underline" href="https://myadcenter.google.com/" target="_blank" rel="noreferrer">Google&apos;s My Ad Center</a>.
           How Google uses this information is explained at{" "}
           <a className="underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">policies.google.com/technologies/partner-sites</a>.
