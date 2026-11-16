@@ -7,6 +7,8 @@ import { GameError, ensurePlayer } from "./service";
 import { mutate, read, type GolazoRec, type GolazoRunRec } from "./store";
 import { holderBadges } from "./awards";
 import { levenshtein, normalize, soundKey, typoCost } from "./kb/normalize";
+import { GLOBAL_ALIASES } from "./kb/aliases";
+import { arabicKey, arabicKeyBare, otherNames } from "./kb/names-i18n";
 import { lookFrom, type Look } from "@/lib/store-items";
 import type { AwardKind } from "./store";
 import BANK from "./golazo-questions.json";
@@ -100,12 +102,38 @@ function core(k: string): string[] {
   const short = bare.includes(" ") ? bare.replace(/ (free )?kick$/, "") : bare;
   return [...new Set([k, ...[bare, short].filter((x) => x.length >= 2)])];
 }
+/**
+ * Every way of writing a question's answer: its own spellings, plus DAILY RABONA's nicknames (kb/aliases.ts: "Juve",
+ * "Spurs", "Holland") and its names in the players' languages (kb/names-i18n.ts: "Bayern Múnich", "يوفنتوس").
+ */
+const SPELLINGS = new Map<string, { latin: string[]; arabic: Set<string> }>();
+const ALIAS_BY_KEY = new Map(Object.entries(GLOBAL_ALIASES).map(([k, v]) => [normalize(k), v]));
+// Golazo's Germany questions are about unified Germany (2006, 2014, Euro 96), so "West Germany" isn't a name for it here.
+const NOT_HERE = new Set(["west germany", "frg"]);
+function spellings(item: Question) {
+  let hit = SPELLINGS.get(item.id);
+  if (!hit) {
+    const own = [item.a, ...item.alt];
+    const other = own.map((a) => otherNames(a));
+    hit = {
+      // a nickname the question itself gives away ("nicknamed Die Mannschaft") isn't an answer to it
+      latin: [...new Set([...own, ...[...own.flatMap((a) => ALIAS_BY_KEY.get(normalize(a)) ?? []), ...other.flatMap((o) => o.latin)]
+        .filter((x) => !NOT_HERE.has(normalize(x)) && !normalize(item.q).includes(normalize(x)))])],
+      arabic: new Set(other.flatMap((o) => o.arabic).flatMap((a) => [arabicKey(a), arabicKeyBare(a)]).filter(Boolean)),
+    };
+    SPELLINGS.set(item.id, hit);
+  }
+  return hit;
+}
 export function isRight(item: Question, typed: string): boolean {
+  const all = spellings(item);
+  // an answer's Arabic name, typed whole
+  if (/[\u0600-\u06ff]/.test(typed) && (all.arabic.has(arabicKey(typed)) || all.arabic.has(arabicKeyBare(typed)))) return true;
   // the exact answer always counts, even one the cleaner empties ("The AFC": "afc" is dropped as a club suffix)
   const plain = (s: string) => s.toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
-  if (plain(typed) && [item.a, ...item.alt].some((a) => plain(a) === plain(typed))) return true;
+  if (plain(typed) && all.latin.some((a) => plain(a) === plain(typed))) return true;
   const n = normalize(typed); if (!n || n.length > 80) return false;
-  const keys = [...new Set([item.a, ...item.alt].map(normalize).filter(Boolean).flatMap(core))];
+  const keys = [...new Set(all.latin.map(normalize).filter(Boolean).flatMap(core))];
   const full = normalize(item.a), last = full.split(" ").pop() ?? "";
   // a surname alone counts for a person (the last word of their name)
   const names = item.person && full.includes(" ") && last.length >= 4 && !NOT_A_NAME.has(last) ? [...keys, last] : keys;

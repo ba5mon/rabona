@@ -430,3 +430,13 @@ html { background: #0b0820; }
    would vanish on the gold fill. The header icons keep their own colours. */
 /* In @layer base on purpose: an !important rule in an earlier layer beats Tailwind's !text-* utilities. */
 @layer base { .btn-ghost:not(.hdr-btn), .btn-ghost:not(.hdr-btn) :is(span, svg) { color: var(--edge) !important; } }
+
+/* ---------- DAILY GOLAZO's in-game keyboard (src/components/game/GameKeyboard.tsx) ---------- */
+.game-key {
+  background: #241c58; color: var(--chalk); border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .05s, box-shadow .05s;
+}
+.game-key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); background: #3a2f80; }
+.game-key-num { background: #1a1442; color: var(--cyan); }
+.game-key-go { background: var(--pitch); color: var(--edge); }
+.game-key-go:disabled { background: #2a2a4a; color: var(--dim); }

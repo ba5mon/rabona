@@ -14,6 +14,7 @@ import { T } from "@/components/T";
 import { useT } from "@/components/I18n";
 import { api, useApi } from "@/lib/api";
 import { unlockAudio } from "@/lib/sfx";
+import { GameKeyboard } from "@/components/game/GameKeyboard";
 
 type View = "loading" | "intro" | "play" | "runover" | "day" | "error";
 type Started = { run: number; stage: number; hearts: number; res: Result[]; points: number[]; secs: number[]; score: number; question: ShownQuestion };
@@ -47,6 +48,24 @@ export function GolazoGame() {
   const [err, setErr] = useState<string | null>(null);
   const [boardKey, setBoardKey] = useState(0);
   const sending = useRef(false);
+  // Phones get the in-game keyboard, so their own keyboard doesn't cover the pitch and the clock. "Phone keyboard"
+  // switches back (remembered on this device).
+  const [ownKb, setOwnKb] = useState(false);
+  const [touch, setTouch] = useState(false);
+  useEffect(() => {
+    let phoneKb = false;
+    try { phoneKb = localStorage.getItem("golazo-kb") === "phone"; } catch { /* no storage: the default */ }
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    setTouch(coarse); setOwnKb(coarse && !phoneKb);
+  }, []);
+  const switchToPhoneKeyboard = () => {
+    try { localStorage.setItem("golazo-kb", "phone"); } catch { /* just for now, then */ }
+    setOwnKb(false); setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
+  };
+  const switchToGameKeyboard = () => {
+    try { localStorage.removeItem("golazo-kb"); } catch { /* just for now, then */ }
+    input.current?.blur(); setOwnKb(true);
+  };
 
   const loadState = useCallback(async () => {
     const s = await api<DayState>("/api/golazo?state=1");
@@ -70,6 +89,10 @@ export function GolazoGame() {
   }, [question]);
   const sendRef = useRef(send);
   sendRef.current = send;
+  // What's in the box right now: when the clock runs out it's sent as it is (the server still allows a little grace),
+  // so a right answer typed at the buzzer counts instead of being thrown away as "Time's up".
+  const answerRef = useRef("");
+  answerRef.current = answer;
 
   useEffect(() => {
     const e = createGolazo(canvas.current!, {
@@ -82,7 +105,7 @@ export function GolazoGame() {
         setSummary(pendingSummary.current); setView("runover"); setBoardKey((k) => k + 1);
         loadState().catch(() => {});
       },
-      timeout: () => { sendRef.current(""); },
+      timeout: () => { sendRef.current(answerRef.current); },
     });
     engine.current = e;
     // Today: what's been played, and a run to carry on with if the page was reloaded mid-run.
@@ -95,10 +118,18 @@ export function GolazoGame() {
     return () => { e.destroy(); engine.current = null; };
   }, [loadState]);
 
+  // Game keyboard: keep the scoreboard, the pitch, the question and the keys on one screen.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ownKb || view !== "play" || snap?.phase !== "ask" || !top.current) return;
+    const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    window.scrollTo({ top: top.current.getBoundingClientRect().top + window.scrollY - header - 8, behavior: "smooth" });
+  }, [ownKb, view, snap?.phase, snap?.stage]);
+
   // A new question: empty box, focused.
   useEffect(() => {
-    if (snap?.phase === "ask") { setAnswer(""); input.current?.focus({ preventScroll: true }); }
-  }, [snap?.phase, snap?.stage]);
+    if (snap?.phase === "ask") { setAnswer(""); if (!ownKb) input.current?.focus({ preventScroll: true }); }
+  }, [snap?.phase, snap?.stage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const kickOff = async () => {
     unlockAudio(); setBusy(true); setCallout(null);
@@ -122,7 +153,7 @@ export function GolazoGame() {
   const shownRun = view === "play" || view === "runover" ? runNo : nextRun;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div ref={top} className="mx-auto max-w-2xl">
       {/* LED scoreboard */}
       <div className="mb-3 flex items-stretch gap-2">
         <div className="flex flex-1 items-center justify-between gap-3 border-4 border-edge bg-[#0b0822] px-3 py-1.5">
@@ -201,26 +232,39 @@ export function GolazoGame() {
         )}
 
         {view === "play" && s && (s.phase === "ask" || s.phase === "checking") && question && (
-          <form key={question.id} className="card p-4 sm:p-5"
+          <form key={question.id} className={`card sm:p-5 ${ownKb ? "!p-3" : "p-4"}`}
             onSubmit={(e) => { e.preventDefault(); if (answer.trim() && s.phase === "ask") send(answer); }}>
             <ShotClock deadline={s.phase === "ask" ? s.deadline : Date.now() + 1} duration={SECONDS * 1000} />
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            {/* with the game keyboard the scoreboard above already shows the run and the defenders beaten */}
+            <div className={`mt-3 flex-wrap items-center gap-2 ${ownKb ? "hidden" : "flex"}`}>
               <span className="chip !text-pitch"><T>{"Defender"}</T> {question.stage + 1}/{PER_RUN} · <T>{question.topic}</T></span>
               <span className="chip"><T>{"Run"}</T> {runNo + 1}/{RUNS_A_DAY}</span>
             </div>
             {/* dir="auto": the questions are in English for now, so they read left to right inside the Arabic page too. */}
-            <h1 dir="auto" className="display mt-3 text-2xl font-bold leading-snug sm:text-3xl"><Typewriter text={question.q} /></h1>
+            <h1 dir="auto" className={`display font-bold leading-snug sm:text-3xl ${ownKb ? "mt-2 text-xl" : "mt-3 text-2xl"}`}><Typewriter text={question.q} /></h1>
             <label htmlFor="golazo-answer" className="sr-only"><T>{"Your answer"}</T></label>
-            <div className="mt-4 flex gap-2">
+            <div className={`flex gap-2 ${ownKb ? "mt-2" : "mt-4"}`}>
               <div className="relative flex-1">
                 <span className="pixel pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-pitch"><T>{">"}</T></span>
-                <input id="golazo-answer" ref={input} className="input-pitch !pl-8" value={answer} maxLength={80} disabled={s.phase !== "ask"}
+                <input id="golazo-answer" ref={input} className={`input-pitch !pl-8 ${ownKb ? "caret-transparent" : ""}`} value={answer} maxLength={80} disabled={s.phase !== "ask"}
+                  readOnly={ownKb} inputMode={ownKb ? "none" : undefined}
                   onChange={(e) => setAnswer(e.target.value)} placeholder={tr("your answer")} autoComplete="off"
                   autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go" />
               </div>
-              <button type="submit" className="btn-primary shrink-0" disabled={!answer.trim() || s.phase !== "ask" || busy}><T>{"Dribble"}</T></button>
+              {!ownKb && <button type="submit" className="btn-primary shrink-0" disabled={!answer.trim() || s.phase !== "ask" || busy}><T>{"Dribble"}</T></button>}
             </div>
-            <p className="mt-2 text-sm text-dim"><T>{"Accents, nicknames and small typos count. One answer per defender."}</T></p>
+            {ownKb ? (
+              <GameKeyboard disabled={s.phase !== "ask" || busy} canSubmit={!!answer.trim() && s.phase === "ask" && !busy}
+                onKey={(k) => setAnswer((a) => (a.length >= 80 || (k === " " && (!a || a.endsWith(" "))) ? a : a + k))}
+                onBack={() => setAnswer((a) => a.slice(0, -1))}
+                onSubmit={() => { if (answer.trim()) send(answer); }}
+                onPhoneKeyboard={switchToPhoneKeyboard} />
+            ) : (
+              <p className="mt-2 text-sm text-dim">
+                <T>{"Accents, nicknames and small typos count. One answer per defender."}</T>
+                {touch && <> <button type="button" className="underline decoration-dotted underline-offset-4 hover:text-chalk" onPointerDown={(e) => { e.preventDefault(); switchToGameKeyboard(); }}><T>{"Game keyboard"}</T></button></>}
+              </p>
+            )}
           </form>
         )}
 
