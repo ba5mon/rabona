@@ -44,7 +44,8 @@ export default function LeaderboardPage() {
       <div className="text-center">
         <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"High scores"}</T></h1>
         <p className="mt-1 text-sm text-muted"><T>{"Real players only, ranked by rarity points."}</T></p>
-        {data?.range && <p className="scoreboard text-dim">{data.range}</p>}
+        {/* the date line and the "You're …" line keep their space while loading, so nothing below jumps when they fill in */}
+        <p className="scoreboard min-h-[1.5em] text-dim">{data?.range ?? "\u00a0"}</p>
       </div>
 
       <div className="grid gap-2">
@@ -52,6 +53,7 @@ export default function LeaderboardPage() {
         <Segments items={WHO} value={who} onChange={setWho} tone="cyan" />
       </div>
 
+      {!data && <p className="board-you invisible px-4 py-3 text-sm" aria-hidden><span className="scoreboard text-2xl leading-none">0</span></p>}
       {data && (
         <p className="board-you flex items-center justify-between gap-3 px-4 py-3 text-sm text-muted" aria-live="polite">
           {data.you ? (
@@ -75,13 +77,14 @@ export default function LeaderboardPage() {
         </>} />
       )}
 
-      {(arcade?.open || golazo?.open) && (
+      {/* what sits under the table only appears with it: nothing on screen moves when the table fills in */}
+      {data && (arcade?.open || golazo?.open) && (
         <div className="grid grid-cols-2 gap-2">
           {golazo?.open && <Link href="/golazo/play" className="board-link pixel px-3 py-3 text-center text-[8px] uppercase text-gold"><T>{"Daily GOLAZO"}</T> ▶</Link>}
           {arcade?.open && <Link href="/arcade" className="board-link pixel px-3 py-3 text-center text-[8px] uppercase text-cyan"><T>{"Keepy-Uppy"}</T> ▶</Link>}
         </div>
       )}
-      <p className="text-center text-xs text-dim"><T>{"Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's table fills in as players finish."}</T></p>
+      {data && <p className="text-center text-xs text-dim"><T>{"Weekly tables run Monday to Sunday and monthly tables from the 1st to the last day of the month (UTC). Today's table fills in as players finish."}</T></p>}
     </div>
   );
 }

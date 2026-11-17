@@ -243,7 +243,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {inGame && <Link href="/" className="btn-ghost !px-3 !py-2 !text-[10px]"><span aria-hidden className="rtl:-scale-x-100">◄</span><T>{"Exit"}</T></Link>}
         </div>
       </header>
-      <main className={`mx-auto w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}</main>
+      <main className={`mx-auto min-h-dvh w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}</main>
       {!inGame && (
         <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-sm text-dim">
           <T>{"RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·"}</T>{" "}

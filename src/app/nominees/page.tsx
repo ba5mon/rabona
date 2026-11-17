@@ -59,8 +59,10 @@ export default function NomineesPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="text-center">
         <h1 className="pixel text-xl uppercase leading-relaxed text-pitch sm:text-2xl"><T>{"Nominees"}</T></h1>
-        <p className="mt-1 text-sm text-muted">
-          <T>{"The race for the season's awards. Points from your daily answers"}</T>{data?.keepyCounts ? <T>{" plus a Keepy-Uppy bonus for each day's finish"}</T> : ""}<T>{". Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner."}</T>
+        {/* both versions of the sentence share one grid cell, so its height is the longer one's before and after loading */}
+        <p className="mt-1 grid text-sm text-muted">
+          <span className="[grid-area:1/1]"><T>{"The race for the season's awards. Points from your daily answers"}</T>{data?.keepyCounts ? <T>{" plus a Keepy-Uppy bonus for each day's finish"}</T> : ""}<T>{". Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner."}</T></span>
+          <span className="invisible [grid-area:1/1]" aria-hidden><T>{"The race for the season's awards. Points from your daily answers"}</T><T>{" plus a Keepy-Uppy bonus for each day's finish"}</T><T>{". Whoever leads when the clock runs out takes the trophy, and keeps the badge next to their name until the next winner."}</T></span>
         </p>
       </div>
 
@@ -109,10 +111,11 @@ export default function NomineesPage() {
         </>} />
       )}
 
-      <p className="text-center text-xs text-dim">
+      {/* the note under the table only appears with it, so it never jumps down when the table fills in */}
+      {data && <p className="text-center text-xs text-dim">
         <T>{"Weeks run Monday to Sunday, months from the 1st to the last day, and the year to 31 December (UTC). Ties go to the player with fewer games played."}</T>
         {data?.keepyCounts && <T>{" Keepy-Uppy bonus per day: 1st +50, 2nd +40, 3rd +30, 4th–10th +15, any ranked score +5."}</T>}
-      </p>
+      </p>}
     </div>
   );
 }
