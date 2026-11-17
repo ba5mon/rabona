@@ -13,6 +13,7 @@ import { normalize } from "./kb/normalize";
 import { scoreFixed } from "./scoring";
 import { mutate, read, touchPlayDays } from "./store";
 import { removeAnswers } from "./ai-check";
+import { regradeGolazo } from "./golazo";
 
 /**
  * One-time corrections to live data, each run once per database (db.fixes) on the first request after the
@@ -415,6 +416,43 @@ async function creditNewAnswers(id: string, lines: string[]): Promise<number> {
     return n;
   });
 }
+
+// 17 Nov 2026: the day's reports, fact-checked (owner's call on each).
+//  · Crystal Palace (15 Nov, English clubs with a UEFA trophy): the reporter typed it after the timer; the owner gives
+//    them the point anyway.
+//  · "Sheffield Wed" (16 Nov, FA Cup winners) is now a spelling of Sheffield Wednesday: re-mark that question.
+//  · DAILY GOLAZO "Del Bosque" (and any surname with "del", "van", "de"…) now counts: re-score the runs.
+//  Then resolve those three reports.
+FIXES.push({
+  id: "2026-11-17-reports",
+  run: async () => {
+    const PALACE = { day: "2026-11-15", qid: "cl-english-euro", playerId: "12a11e89-9393-4edf-b98b-d38677621a0e" };
+    const q = getQuestion(PALACE.qid);
+    const palace = q?.answers.find((a) => a.display === "Crystal Palace");
+    const given = q && palace ? await mutate((db) => {
+      const index = db.challenges[PALACE.day]?.questionIds.indexOf(PALACE.qid) ?? -1;
+      const a = index >= 0 ? db.plays[PALACE.day]?.[PALACE.playerId]?.answers[index] : null;
+      if (!a || a.key || !/palace/i.test(a.raw)) return 0;
+      a.key = palace.key; a.display = palace.display; a.timedOut = false;
+      a.rarity = scoreFixed(q, palace.key, db.tierOverrides).rarity;
+      touchPlayDays([PALACE.day]);
+      return 1;
+    }) : 0;
+    const { remarked } = await addAnswers("cl-fa-cup-winners", ["Sheffield Wed"]);
+    const golazo = await regradeGolazo("mgr-66");
+    const resolved = await mutate((db) => {
+      let n = 0;
+      for (const r of Object.values(db.reports)) {
+        if (r.status !== "open") continue;
+        const hit = (r.questionId === "cl-english-euro" && /palace/i.test(r.submitted ?? "")) || (r.questionId === "cl-fa-cup-winners" && /sheff/i.test(r.submitted ?? ""))
+          || (!r.questionId && /del bosque/i.test(r.message ?? ""));
+        if (hit) { r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 17 Nov 2026"; n++; }
+      }
+      return n;
+    });
+    console.log(`[rabona] 17 Nov reports: Palace ${given}, Sheffield Wed ${remarked} re-marked, GOLAZO ${golazo} answers re-scored, ${resolved} reports resolved`);
+  },
+});
 
 const RUN = globalThis as { __rabonaFixes?: Promise<void>; __rabonaSlowFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {

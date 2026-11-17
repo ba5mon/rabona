@@ -21,7 +21,7 @@ export const transfers = [
     "Edgar Davids|Davids", "Antonio Cassano|Cassano", "Giampaolo Pazzini|Pazzini", "Sulley Muntari|Muntari",
     "Leonardo Bonucci|Bonucci", "Patrick Vieira|Vieira", "Christian Panucci|Panucci", "Matteo Darmian|Darmian", "Aldo Serena|Serena",
     "Francesco Acerbi|Acerbi", "Francesco Coco|Coco", "Dario Šimić|Simic|Dario Simic", "Cristian Brocchi|Brocchi",
-    "Thomas Helveg|Helveg",
+    "Thomas Helveg|Helveg", "Taribo West|Taribo", // Inter 1997–99, Milan 2000–01
   ]),
   q("tr-barca-real", "transfers", 3, "Name a player who has played for both Barcelona and Real Madrid.", [
     "Luís Figo", "Ronaldo", "Samuel Eto'o", "Michael Laudrup|Laudrup", "Luis Enrique", "Javier Saviola|Saviola",

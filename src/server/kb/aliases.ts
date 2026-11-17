@@ -54,7 +54,7 @@ export const GLOBAL_ALIASES: Record<string, string[]> = {
   "Blackburn Rovers": ["Blackburn"],
   "Nottingham Forest": ["Forest", "Notts Forest", "NFFC"],
   "Wolverhampton Wanderers": ["Wolves", "Wolverhampton"],
-  "Sheffield Wednesday": ["Wednesday", "The Wednesday", "Sheff Wed"],
+  "Sheffield Wednesday": ["Wednesday", "The Wednesday", "Sheff Wed", "Sheffield Wed", "Sheffield Weds", "Sheff Weds", "Sheff Wednesday"],
   "Sheffield United": ["Sheff Utd", "Blades", "Sheffield Utd"],
   "West Bromwich Albion": ["West Brom", "WBA", "Baggies"],
   "Leeds United": ["Leeds"],

@@ -125,6 +125,7 @@ function spellings(item: Question) {
   }
   return hit;
 }
+const PARTICLES = new Set(["de", "del", "della", "der", "di", "da", "dos", "das", "van", "von", "le", "la", "ten", "ter"]);
 export function isRight(item: Question, typed: string): boolean {
   const all = spellings(item);
   // an answer's Arabic name, typed whole
@@ -134,9 +135,12 @@ export function isRight(item: Question, typed: string): boolean {
   if (plain(typed) && all.latin.some((a) => plain(a) === plain(typed))) return true;
   const n = normalize(typed); if (!n || n.length > 80) return false;
   const keys = [...new Set(all.latin.map(normalize).filter(Boolean).flatMap(core))];
-  const full = normalize(item.a), last = full.split(" ").pop() ?? "";
-  // a surname alone counts for a person (the last word of their name)
-  const names = item.person && full.includes(" ") && last.length >= 4 && !NOT_A_NAME.has(last) ? [...keys, last] : keys;
+  const full = normalize(item.a), toks = full.split(" "), last = toks[toks.length - 1] ?? "";
+  // a surname alone counts for a person: the last word of their name, and with its particles ("del Bosque",
+  // "van Marwijk", "de Boer") as people usually say it
+  let s0 = toks.length - 1; while (s0 > 1 && PARTICLES.has(toks[s0 - 1])) s0--;
+  const surname = toks.slice(s0).join(" ");
+  const names = item.person && full.includes(" ") && last.length >= 4 && !NOT_A_NAME.has(last) ? [...keys, last, ...(surname !== last ? [surname] : [])] : keys;
   if (names.includes(n)) return true;
   if (KNOWN.has(n)) return false;                                                  // a real name, just not this one
   if (keys.some((k) => k.split(" ").length > 1 && k.split(" ").every((t) => n.split(" ").includes(t)))) return true; // "Sir Alex Ferguson OBE"
@@ -200,6 +204,32 @@ function settle(r: GolazoRunRec, text: string, now: number) {
   if (r.done) r.askedAt = null;
   r.score = runScore(r);
   return { ok, outcome, answer: q.a, points: r.points[r.points.length - 1], secs: +secs.toFixed(1), timedOut };
+}
+/**
+ * Re-checks every answer already typed to one DAILY GOLAZO question against today's answer check, and turns the
+ * misses that now count into beats: 100 + the speed bonus instead of −50, the spare heart back, and the goal when it
+ * was the fifth question. A run that ended on that answer stays ended (the rest can't be replayed). Nothing is taken
+ * away. Returns how many answers changed.
+ */
+export async function regradeGolazo(qid: string): Promise<number> {
+  const q = BY_ID.get(qid); if (!q) return 0;
+  const n = await mutate((db) => {
+    let changed = 0;
+    for (const day of Object.values(db.golazo ?? {})) for (const rec of Object.values(day)) {
+      let touched = false;
+      for (const r of rec.runs) r.qids.forEach((id, i) => {
+        if (id !== qid || i >= r.res.length || r.res[i] === "beat" || !r.typed[i] || !isRight(q, r.typed[i])) return;
+        if (r.res[i] === "miss") r.hearts++;
+        else if (i === PER_RUN - 1) r.goal = true;                // the "out" was on the shot: now it's a goal
+        r.res[i] = "beat"; r.points[i] = BEAT + speedBonus(r.secs[i] ?? SECONDS);
+        r.score = runScore(r); touched = true; changed++;
+      });
+      if (touched) rec.total = total(rec);
+    }
+    return changed;
+  });
+  if (n) BOARD.clear();
+  return n;
 }
 /** A question left open longer than the clock allows (the page was closed) counts as out of time. */
 function settleStale(r: GolazoRunRec, now: number) {
