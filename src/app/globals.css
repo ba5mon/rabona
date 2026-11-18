@@ -360,7 +360,10 @@ main > div > :nth-child(4) { animation-delay: .24s; } main > div > :nth-child(5)
 .callout { animation-timing-function: cubic-bezier(.2,.9,.25,1); }
 .callout { text-shadow: 5px 5px 0 var(--edge), -2px -2px 0 var(--edge), 2px -2px 0 var(--edge), -2px 2px 0 var(--edge); }
 .menu-sheet { background-color: #0b0820; background-image: none; }
-.menu-sheet.open .menu-in { animation: rise-in .35s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 200ms); }
+/* The menu items start hidden (above), so they need a fade of their own: rise-in no longer touches opacity. The menu is never
+   on screen at load, so this fade can't affect the LCP. */
+@keyframes menu-rise { from { opacity: 0; transform: translateY(40px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+.menu-sheet.open .menu-in { animation: menu-rise .35s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 200ms); }
 
 /* stronger beams */
 .stadium-bg::before, .stadium-bg::after {
