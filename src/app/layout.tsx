@@ -92,6 +92,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#0d0a24", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
+// Google Analytics: the Google tag ("GTM-…", from Analytics → "Install manually") or a GA4 stream ID ("G-…"). Loads after the Consent Mode defaults below, so until a visitor
+// accepts in the Clickio banner Google only gets cookieless pings; full visits once analytics_storage is granted.
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 // Clickio Consent (CMP, site 251247), as given on Clickio's "Install Clickio Consent → On-page code" page: first in
 // <head>, before the ad script (components/Ads.tsx) and any Google tags. Google Consent Mode starts with everything
@@ -133,6 +136,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Ads />
         {/* Clickio Data Insights tracking (site 251247): Clickio says to put it in <body> on every page. No AMP pages here. */}
         <script defer src="https://s.clickiocdn.com/t/251247/di.js" />
+        {GA_ID && /^(G|GTM)-[A-Z0-9]+$/.test(GA_ID) && (<>
+          {/* "GTM-…" is the Google tag container Analytics gives on "Install manually"; "G-…" a plain GA4 stream */}
+          <Script src={GA_ID.startsWith("GTM-") ? `https://www.googletagmanager.com/gtm.js?id=${GA_ID}` : `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+          <Script id="ga4" strategy="afterInteractive">{`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());${GA_ID.startsWith("GTM-") ? "" : `
+gtag('config', '${GA_ID}');`}`}</Script>
+        </>)}
         {CF_ANALYTICS_TOKEN && (
           // Cloudflare Web Analytics: cookieless visitor counts (pages, countries, referrers).
           <Script defer src="https://static.cloudflareinsights.com/beacon.min.js" strategy="afterInteractive"
