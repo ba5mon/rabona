@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { isActive } from "./access";
 import { addDays, dateKey } from "./daily";
 import { isAdmin } from "./http";
-import { GameError, ensurePlayer } from "./service";
+import { CONFIRM_MS, GameError, ensurePlayer } from "./service";
 import { mutate, read, type GolazoRec, type GolazoRunRec } from "./store";
 import { holderBadges } from "./awards";
 import { levenshtein, normalize, soundKey, typoCost } from "./kb/normalize";
@@ -84,7 +84,7 @@ function runQuestions(day: string, run: number): string[] {
 // Accents, case, punctuation and "FC"/"the" don't matter; wrong vowels, neighbouring keys and doubled letters cost
 // half a slip; up to a third of the letters can be off; a name written the way it sounds counts; a surname alone
 // counts for a person. A typed name that is itself another real answer is never read as a typo ("France" isn't
-// Greece). Close spellings simply count here (DAILY RABONA asks "Did you mean…?", but here there's one answer).
+// Greece). A spelling a little further off gets a "Did you mean …?" (nearAnswer below), like DAILY RABONA.
 const NOT_A_NAME = new Set(["city", "united", "town", "real", "athletic", "sporting", "inter", "de", "da", "van", "von", "di", "dos", "sir", "jr"]);
 const KNOWN = new Set([...QUESTIONS.flatMap((q) => [q.a, ...q.alt]), "England", "Germany", "Netherlands", "Holland", "Portugal", "Belgium", "Croatia",
   "Sweden", "Norway", "Poland", "Russia", "Turkey", "Mexico", "Chile", "Colombia", "Peru", "Paraguay", "Ecuador", "Japan", "Korea", "Iran", "Iraq",
@@ -163,7 +163,32 @@ export function isRight(item: Question, typed: string): boolean {
   return names.some((k) => k.length >= 4 && !/\d/.test(k) && within(soundKey(k), sn));
 }
 
+/**
+ * A typed answer that isn't right but is close enough to ask "Did you mean …?" ("Spin" for Spain): the answer it
+ * most likely means, or null. Looser than isRight (a full slip in a short name, up to a third of the letters in a
+ * longer one, a sound off), but never for another real name ("France" isn't Greece), a number or a very short input.
+ */
+export function nearAnswer(item: Question, typed: string): string | null {
+  if (/[\u0600-\u06ff]/.test(typed) || isRight(item, typed)) return null;
+  const n = normalize(typed);
+  if (!n || n.length > 80 || KNOWN.has(n) || n.replace(/ /g, "").length < 3 || /\d/.test(n)) return null;
+  const keys = [...new Set(spellings(item).latin.map(normalize).filter(Boolean).flatMap(core))];
+  const toks = normalize(item.a).split(" "), last = toks[toks.length - 1] ?? "";
+  const names = item.person && toks.length > 1 && last.length >= 4 && !NOT_A_NAME.has(last) ? [...keys, last] : keys;
+  const limitOf = (a: string, k: string) => Math.max(1, Math.floor(Math.max(k.length, a.length) / 3));
+  const near = (a: string, k: string) => k.length >= 4 && !/\d/.test(k) && typoCost(a, k, limitOf(a, k)) <= limitOf(a, k);
+  if (names.some((k) => near(n, k))) return item.a;
+  // a close surname inside a longer input ("alex fergusin")
+  if (n.includes(" ") && names.some((k) => !k.includes(" ") && k.length >= 5 && n.split(" ").some((w) => w.length >= 4 && near(w, k)))) return item.a;
+  // the way it sounds, one sound off
+  const sn = soundKey(n);
+  if (sn.replace(/ /g, "").length < 3) return null;
+  return names.some((k) => k.length >= 4 && !/\d/.test(k) && levenshtein(soundKey(k), sn, 1) <= 1) ? item.a : null;
+}
+
 // ---------- a player's day ----------
+/** A "Did you mean …?": what was typed and the answer it looks like. */
+export interface Suggestion { submitted: string; suggestion: string }
 export interface ShownQuestion { id: string; topic: string; q: string; stage: number; msLeft: number }
 export interface RunSummary {
   score: number; goal: boolean; time: number; res: GolazoRunRec["res"];
@@ -173,7 +198,7 @@ export interface DayState {
   day: string; dayNo: number; open: boolean; admin: boolean; opensAt: string | null; opensIn: number | null; total: number; nextDayIn: number;
   runs: { score: number; goal: boolean; time: number; res: GolazoRunRec["res"] }[];
   /** The run being played (unfinished), if any. */
-  current: { run: number; stage: number; hearts: number; res: GolazoRunRec["res"]; points: number[]; secs: number[]; score: number; question: ShownQuestion } | null;
+  current: { run: number; stage: number; hearts: number; res: GolazoRunRec["res"]; points: number[]; secs: number[]; score: number; question: ShownQuestion; pending: Suggestion | null } | null;
 }
 
 const runScore = (r: GolazoRunRec) => Math.max(0, r.points.reduce((s, p) => s + p, 0) + (r.goal ? GOAL : 0));
@@ -189,15 +214,17 @@ const summary = (r: GolazoRunRec): RunSummary => ({
   }),
 });
 /** Settle an answer (or a timeout) on the current question. Returns what happened. */
-function settle(r: GolazoRunRec, text: string, now: number) {
+function settle(r: GolazoRunRec, text: string, now: number, how: { at?: number; ok?: boolean } = {}) {
   const q = BY_ID.get(r.qids[r.stage])!;
-  const ms = now - (r.askedAt ?? now);
+  const at = how.at ?? now; // when it was typed: a "Did you mean …?" stops the clock
+  const ms = at - (r.askedAt ?? at);
   const timedOut = ms > SECONDS * 1000 + GRACE_MS || !text.trim();
   const secs = Math.min(SECONDS, Math.max(0, ms / 1000)); // (the clock starts after the dribble, so it can't be negative)
-  const ok = !timedOut && isRight(q, text);
+  const ok = !timedOut && (how.ok ?? isRight(q, text));
   const outcome: "beat" | "miss" | "out" = ok ? "beat" : r.hearts > 0 ? "miss" : "out";
   if (outcome === "miss") r.hearts--;
   r.res.push(outcome); r.points.push(ok ? BEAT + speedBonus(secs) : -MISS); r.secs.push(+secs.toFixed(1)); r.typed.push(timedOut ? "" : text.trim().slice(0, 80));
+  r.pending = null;
   if (outcome === "out") r.done = true;
   else if (r.stage === PER_RUN - 1) { r.goal = true; r.done = true; }
   else { r.stage++; r.askedAt = now + ANIM_MS; }
@@ -233,6 +260,9 @@ export async function regradeGolazo(qid: string): Promise<number> {
 }
 /** A question left open longer than the clock allows (the page was closed) counts as out of time. */
 function settleStale(r: GolazoRunRec, now: number) {
+  // a "Did you mean …?" left unanswered counts as a no: what was typed stands
+  if (!r.done && r.pending && now - r.pending.at > CONFIRM_MS) settle(r, r.pending.raw, now, { at: r.pending.at, ok: false });
+  if (r.pending) return; // the clock is stopped while the player decides
   while (!r.done && r.askedAt && now - r.askedAt > SECONDS * 1000 + GRACE_MS) settle(r, "", r.askedAt + SECONDS * 1000 + GRACE_MS + 1);
 }
 const total = (rec: GolazoRec) => rec.runs.reduce((s, r) => s + r.score, 0);
@@ -250,7 +280,8 @@ export async function golazoState(playerId: string): Promise<DayState> {
     day, dayNo: dayNumber(day), ...access, total: rec ? total(rec) : 0,
     nextDayIn: Date.parse(`${addDays(day, 1)}T00:00:00Z`) - now,
     runs: (rec?.runs ?? []).filter((r) => r.done).map((r) => ({ score: r.score, goal: r.goal, time: +r.secs.reduce((s, t) => s + t, 0).toFixed(1), res: r.res })),
-    current: cur ? { run: rec!.runs.indexOf(cur), stage: cur.stage, hearts: cur.hearts, res: cur.res, points: cur.points, secs: cur.secs, score: cur.score, question: shown(cur, now) } : null,
+    current: cur ? { run: rec!.runs.indexOf(cur), stage: cur.stage, hearts: cur.hearts, res: cur.res, points: cur.points, secs: cur.secs, score: cur.score, question: shown(cur, now),
+      pending: cur.pending ? { submitted: cur.pending.raw, suggestion: cur.pending.suggestion } : null } : null,
   };
 }
 
@@ -276,8 +307,13 @@ export async function startRun(playerId: string) {
   return out;
 }
 
-/** An answer to the current question (empty text = out of time). Returns what happened, and the next question or the run's card. */
-export async function answerQuestion(playerId: string, body: { text?: unknown; qid?: unknown }) {
+/**
+ * An answer to the current question (empty text = out of time). Returns what happened, and the next question or the
+ * run's card; or, for a close spelling, { suggest } ("Did you mean …?"). `confirm` answers that: true takes the
+ * suggested answer, false keeps what was typed (and it's wrong). Once asked, the answer is locked in: sending
+ * something else only brings the same question back, so suggestions can't be used to fish for the answer.
+ */
+export async function answerQuestion(playerId: string, body: { text?: unknown; qid?: unknown; confirm?: unknown }) {
   await requireGolazo();
   const text = typeof body.text === "string" ? body.text.slice(0, 120) : "";
   const now = Date.now(), day = dateKey(now);
@@ -286,7 +322,22 @@ export async function answerQuestion(playerId: string, body: { text?: unknown; q
     const run = rec?.runs.find((r) => !r.done);
     if (!rec || !run) throw new GameError(400, "There's no run going. Kick off a new one!");
     if (body.qid && body.qid !== run.qids[run.stage]) throw new GameError(409, "That question has already been answered.");
-    const result = settle(run, text, now);
+    let result: ReturnType<typeof settle>;
+    const p = run.pending;
+    if (p) {
+      const live = now - p.at <= CONFIRM_MS;
+      if (typeof body.confirm !== "boolean" && live) return { suggest: { submitted: p.raw, suggestion: p.suggestion } as Suggestion };
+      result = settle(run, p.raw, now, { at: p.at, ok: live && body.confirm === true });
+    } else {
+      const q = BY_ID.get(run.qids[run.stage])!;
+      const inTime = now - (run.askedAt ?? now) <= SECONDS * 1000 + GRACE_MS;
+      const suggestion = inTime && text.trim() ? nearAnswer(q, text) : null;
+      if (suggestion) {
+        run.pending = { raw: text.trim().slice(0, 80), at: now, suggestion };
+        return { suggest: { submitted: run.pending.raw, suggestion } as Suggestion };
+      }
+      result = settle(run, text, now);
+    }
     rec.total = total(rec); rec.at = now;
     return {
       ...result, stage: run.stage, hearts: run.hearts, score: run.score, done: run.done, goal: run.goal,
@@ -294,7 +345,7 @@ export async function answerQuestion(playerId: string, body: { text?: unknown; q
       runsLeft: RUNS_A_DAY - rec.runs.filter((r) => r.done).length,
     };
   });
-  if (out.done) BOARD.clear();
+  if ("done" in out && out.done) BOARD.clear();
   return out;
 }
 

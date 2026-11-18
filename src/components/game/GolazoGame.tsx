@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createGolazo, type Callout, type Snapshot, type Verdict } from "@/lib/golazo/engine";
 import { drawIcon, drawStrip, type Outcome } from "@/lib/golazo/scene";
 import { GOAL, PER_RUN, RUNS_A_DAY, SECONDS, SPARE, type Result } from "@/lib/golazo/rules";
-import type { DayState, GolazoRow, RunSummary, ShownQuestion } from "@/server/golazo";
+import type { DayState, GolazoRow, RunSummary, ShownQuestion, Suggestion } from "@/server/golazo";
 import { MuteButton, ShotClock, Typewriter, CountUp } from "@/components/game/GameRunner";
 import { LiveCountdown } from "@/components/Countdown";
 import { PixelIcon } from "@/components/PixelIcon";
@@ -42,6 +42,7 @@ export function GolazoGame() {
   const [callout, setCallout] = useState<(Callout & { id: number }) | null>(null);
   const [shake, setShake] = useState(false);
   const [answer, setAnswer] = useState("");
+  const [suggest, setSuggest] = useState<Suggestion | null>(null); // a "Did you mean …?" waiting for yes or no
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [boardKey, setBoardKey] = useState(0);
@@ -71,13 +72,16 @@ export function GolazoGame() {
     return s;
   }, []);
 
-  // Send an answer (empty = out of time) and play out the verdict.
-  const send = useCallback(async (text: string) => {
+  // Send an answer (empty = out of time) and play out the verdict. A close spelling comes back as "Did you mean …?"
+  // (the clock stays stopped); `confirm` answers it: true takes the suggestion, false keeps what was typed.
+  const send = useCallback(async (text: string, confirm?: boolean) => {
     if (sending.current || !question) return;
     sending.current = true; setBusy(true);
     engine.current?.checking();
     try {
-      const r = await api<Answered>("/api/golazo", { method: "POST", json: { action: "answer", text, qid: question.id } });
+      const r = await api<Answered | { suggest: Suggestion }>("/api/golazo", { method: "POST", json: { action: "answer", text, qid: question.id, confirm } });
+      if ("suggest" in r) { setSuggest(r.suggest); return; }
+      setSuggest(null);
       if (r.next) setQuestion(r.next);
       pendingSummary.current = r.run;
       engine.current?.resolve(r);
@@ -111,6 +115,7 @@ export function GolazoGame() {
       if (s.current) {
         setRunNo(s.current.run); setQuestion(s.current.question); setView("play");
         e.start({ ...s.current, msLeft: s.current.question.msLeft });
+        if (s.current.pending) { e.checking(); setSuggest(s.current.pending); } // back with a "Did you mean …?" still open
       } else setView(s.runs.length >= RUNS_A_DAY ? "day" : "intro");
     }).catch((x) => { setErr((x as Error).message); setView("error"); });
     return () => { e.destroy(); engine.current = null; };
@@ -229,7 +234,20 @@ export function GolazoGame() {
           </div>
         )}
 
-        {view === "play" && s && (s.phase === "ask" || s.phase === "checking") && question && (
+        {view === "play" && s && s.phase === "checking" && question && suggest && (
+          <div className="card p-5 text-center anim-rise" role="alertdialog" aria-labelledby="dym">
+            <p className="text-muted"><T>{"You said"}</T> <span className="text-chalk"><T>{"\""}</T>{suggest.submitted}<T>{"\""}</T></span></p>
+            <p id="dym" className="pixel mt-4 text-[10px] uppercase text-cyan"><T>{"Did you mean"}</T></p>
+            <p className="display mt-2 text-2xl font-bold leading-snug sm:text-3xl">{suggest.suggestion}?</p>
+            <p className="mt-2 text-sm text-dim"><T>{"The clock is stopped. Yes takes this answer; no keeps what you typed."}</T></p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button className="btn-primary" autoFocus disabled={busy} onClick={() => send(suggest.submitted, true)}><T>{"Yes, that's it"}</T></button>
+              <button className="btn-ghost" disabled={busy} onClick={() => send(suggest.submitted, false)}><T>{"No"}</T></button>
+            </div>
+          </div>
+        )}
+
+        {view === "play" && s && (s.phase === "ask" || s.phase === "checking") && question && !suggest && (
           <form key={question.id} className={`card sm:p-5 ${ownKb ? "!p-3" : "p-4"}`}
             onSubmit={(e) => { e.preventDefault(); if (answer.trim() && s.phase === "ask") send(answer); }}>
             <ShotClock deadline={s.phase === "ask" ? s.deadline : Date.now() + 1} duration={SECONDS * 1000} />

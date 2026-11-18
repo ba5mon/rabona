@@ -216,6 +216,8 @@ export interface GolazoRunRec {
   qids: string[]; stage: number; hearts: number; askedAt: number | null;
   res: ("beat" | "miss" | "out")[]; points: number[]; secs: number[]; typed: string[];
   goal: boolean; score: number; done: boolean; startedAt: number;
+  /** A "Did you mean …?" waiting for the player's yes or no: the answer is locked in and the clock is stopped. */
+  pending?: { raw: string; at: number; suggestion: string } | null;
 }
 /** A player's DAILY GOLAZO day: up to three runs. `test`: played while the game was locked (admins testing). */
 export interface GolazoRec { runs: GolazoRunRec[]; total: number; at: number; test?: boolean }
