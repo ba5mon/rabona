@@ -124,6 +124,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={`${pixelify.variable} ${pressStart.variable} ${vt323.variable} ${digits.variable} ${pixelAe.variable} ${accents.variable}`}>
       <head>
         {/* Default Consent Mode config, then the Clickio Consent main tag (see CONSENT_DEFAULTS above) */}
+        {/* open the connections to Clickio early: its consent banner is the first thing new visitors see */}
+        <link rel="preconnect" href="https://clickiocmp.com" />
+        <link rel="dns-prefetch" href="https://s.clickiocdn.com" />
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS }} />
         <script async type="text/javascript" src="//clickiocmp.com/t/consent_251247.js" />
         {/* Clickio real-time Core Web Vitals (page speed measurements for site 251247) */}

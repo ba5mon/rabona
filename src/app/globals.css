@@ -165,7 +165,9 @@ body::after, .crt-lines {
 .legal { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; }
 
 /* ---------- Motion (stepped, like sprites) ---------- */
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Entry animations move content in but never start it invisible: Chrome skips elements at opacity 0 when it picks the
+   Largest Contentful Paint, so a fade-in made the cookie banner (late, third-party) the LCP for new visitors. */
+@keyframes rise { from { transform: translateY(12px); } to { transform: none; } }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes shake { 0%,100% { transform: none; } 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -2px); } 60% { transform: translate(-4px, 0); } 80% { transform: translate(4px, 2px); } }
 @keyframes blink { 50% { opacity: 0; } }
@@ -347,7 +349,7 @@ a.game-card:active { transform: translate(8px, 8px); box-shadow: 2px 2px 0 var(-
 
 /* motion: smooth slams and rises (the reels move smoothly, they don't step) */
 @keyframes slam { 0% { opacity: 0; transform: scale(2.4) rotate(-5deg); } 55% { opacity: 1; transform: scale(.94) rotate(1deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(40px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { transform: translateY(40px) rotate(-1.5deg); } to { transform: none; } }
 @keyframes pop-in { 0% { opacity: 0; transform: scale(.3); } 65% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
 .anim-rise { animation: rise-in .5s cubic-bezier(.2,.9,.3,1.2) both; }
 .anim-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.3) both; }
