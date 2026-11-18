@@ -48,6 +48,7 @@ export function latinSkeletons(key: string): string[] {
   fork(/ch/g, "X", "k");                                     // Chiellini (ك), Chicharito (تش)
   fork(/(^| )x|(?<=[^aeiouy ])x/g, "$1X", "$1ks");           // Xavi: تشافي (X = the sh sound); Alex: أليكس
   fork(/w/g, "", "f");                                       // Rooney's w (و) / Lewandowski's w (ف)
+  fork(/cc(?=[ei])/g, "X", "cc");                            // Italian cc said ch: Bonucci بونوتشي, Pucci
   fork(/c(?=[ei])/g, "s", "X");                              // Barcelona (س or ش)
   fork(/j/g, "g", "", "kh");                                 // Jordi (ج) / Juventus, Van Dijk (ي) / Jesús (خ)
   fork(/(?<=[aeiou])ll(?=[aeiou])/g, "l", "");               // Casillas, Villarreal: كاسياس, فياريال (ll said y)

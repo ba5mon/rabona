@@ -454,6 +454,70 @@ FIXES.push({
   },
 });
 
+// 18 Nov 2026: the 10 reports open on 18 Nov, fact-checked:
+//  · Right, now added (and every daily answer that typed them gets its point):
+//    Nehuén Pérez (Argentina, 3 caps from 2022; Udinese 2021–25), Facundo Medina (Argentina; Marseille since 2025),
+//    Darío Benedetto (Argentina; Marseille 2019–22), Jorthy Mokio (Belgium cap v Ukraine, Mar 2025; Ajax since 2024).
+//  · "بونوتشي" (Bonucci, AC Milan & Inter): Italian "cc" is said "ch" and wasn't read so in Arabic (kb/arabic.ts);
+//    the reporter gets the point for Bonucci.
+//  · Stay wrong: Sven Botman (no first-team game for Ajax, only Jong Ajax), Donny van de Beek (never at Newcastle),
+//    Maxi López and Ignacio Pussetto (never capped by Argentina), "Havertz" (right name, typed after the clock ran
+//    out: 28 s on a 20 s question).
+FIXES.push({
+  id: "2026-11-18-reports",
+  background: true, // the new answers are measured on Wikipedia
+  run: async () => {
+    await syncGenerated();
+    const ADD: Record<string, string[]> = {
+      "ul-intl-Q79800-Q2798": ["Nehuén Pérez|Nehuen Perez|Pérez|Perez"],                                  // Argentina & Udinese
+      "ul-intl-Q79800-Q132885": ["Facundo Medina|Medina", "Darío Benedetto|Dario Benedetto|Benedetto|Pipa Benedetto"], // Argentina & Marseille
+      "ul-intl-Q166776-Q81888": ["Jorthy Mokio|Mokio"],                                                    // Belgium & Ajax
+    };
+    let remarked = 0;
+    for (const [id, lines] of Object.entries(ADD)) {
+      if (!getQuestion(id)) { console.warn(`[rabona] 18 Nov reports: question ${id} not found, skipped`); continue; }
+      remarked += (await addAnswers(id, lines)).remarked;
+    }
+    // the Arabic Bonucci: the reporter's own answer (the name also fits Panucci in Arabic, so it asks which one now)
+    const BONUCCI = "82bdd62b-96c2-45a5-b5ef-a3d3f3107b52";
+    const q = getQuestion("tr-milan-inter");
+    const bonucci = q?.answers.find((a) => a.display === "Leonardo Bonucci");
+    const given = q && bonucci ? await mutate((db) => {
+      const r = db.reports[BONUCCI];
+      const index = r ? db.challenges[r.date]?.questionIds.indexOf("tr-milan-inter") ?? -1 : -1;
+      const a = r && index >= 0 ? db.plays[r.date]?.[r.playerId]?.answers[index] : null;
+      if (!r || !a || a.key || a.timedOut || a.raw !== "بونوتشي") return 0;
+      a.key = bonucci.key; a.display = bonucci.display; a.rarity = scoreFixed(q, bonucci.key, db.tierOverrides).rarity;
+      touchPlayDays([r.date]);
+      return 1;
+    }) : 0;
+    const R: Record<string, boolean> = {
+      "82bdd62b-96c2-45a5-b5ef-a3d3f3107b52": true,  // Bonucci (Arabic)
+      "000bb932-88e1-489c-abe1-313e9c90130c": false, // Botman, Ajax & Newcastle
+      "19c28bf2-d159-4016-a943-54c95ebfa6d1": false, // Maxi López, Argentina & Udinese
+      "27e5f2cc-db12-4fc2-8e3b-448e2aaf8973": true,  // Nehuén Pérez, Argentina & Udinese
+      "2e8346ef-4aff-48bf-9d9e-92174b858ed6": false, // Van de Beek, Ajax & Newcastle
+      "726ce157-96c9-40b1-b8c8-8143ea8e7d60": false, // Pussetto, Argentina & Udinese
+      "ccd99bf6-e93e-4313-9c6a-95887fcc8aa3": true,  // Medina, Argentina & Marseille
+      "46b77795-a450-4ccf-95e7-bfb56fc96280": true,  // Mokio, Belgium & Ajax
+      "3458a2de-a5d6-44db-9620-cfaa18d20365": false, // Havertz, typed after the clock
+      "7fe37521-605f-4676-bb5a-5df6a53344ce": true,  // Benedetto, Argentina & Marseille
+    };
+    const resolved = await mutate((db) => {
+      let n = 0;
+      for (const [rid, correct] of Object.entries(R)) {
+        const r = db.reports[rid];
+        if (!r || r.status !== "open") continue;
+        r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 18 Nov 2026"; r.markedCorrect = correct;
+        n++;
+      }
+      return n;
+    });
+    if (remarked || given) (globalThis as { __rabonaBoards?: Map<string, unknown> }).__rabonaBoards?.clear();
+    console.log(`[rabona] 18 Nov reports: ${remarked} answers re-marked, Bonucci ${given}, ${resolved} reports resolved`);
+  },
+});
+
 const RUN = globalThis as { __rabonaFixes?: Promise<void>; __rabonaSlowFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {
   RUN.__rabonaFixes ??= (async () => {
