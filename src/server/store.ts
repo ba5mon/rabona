@@ -317,6 +317,8 @@ async function ensureTable() {
     await sql()`create table if not exists rabona_parts (key text primary key, data jsonb not null, updated_at timestamptz not null default now())`;
     await sql()`create table if not exists rabona_rows (key text primary key, data jsonb not null, updated_at timestamptz not null default now())`;
   })();
+  // A failure (database down or over quota) must not stick: forget it so the next request tries again.
+  g.__rabonaTable.catch(() => { g.__rabonaTable = undefined; });
   await g.__rabonaTable;
 }
 
@@ -552,7 +554,12 @@ async function convert(db: DB, from: LoadedFrom, replace: boolean): Promise<DB> 
 
 async function load(): Promise<DB> {
   if (!g.__rabonaDb) {
-    g.__rabonaLoading ??= loadFromStorage();
+    if (!g.__rabonaLoading) {
+      const loading = loadFromStorage();
+      g.__rabonaLoading = loading;
+      // If loading fails, the next request tries again instead of getting the same error until a restart.
+      loading.catch(() => { if (g.__rabonaLoading === loading) g.__rabonaLoading = undefined; });
+    }
     g.__rabonaDb = await g.__rabonaLoading;
   }
   // Fill collections added in later versions (also for a server whose data was loaded before an upgrade).
