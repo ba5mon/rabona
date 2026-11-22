@@ -20,6 +20,9 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   table `rabona_rows`: `p:<playerId>`, `play:<date>:<playerId>`, `arc:<date>:<playerId>`, `k:<section>` for the
   small sections; only rows whose sha1 changed are sent, and rows that disappeared are deleted. Past play days must
   be marked with `touchPlayDays()` to be checked. Every 10 minutes the log reports saves, rows and MB sent.
+  With the `R2_*` variables set, the same rows go to a Cloudflare R2 bucket instead (`src/server/r2.ts`: one gzipped
+  log object per save, saves at most every 10 s, a full snapshot every 6 h; an empty bucket is filled once from
+  `rabona_rows`). Check: `npm run check:r2`. See "R2 storage" in `DEPLOY.md`.
   Older layouts are read once for migration and must stay untouched: `rabona_parts` (one row per section and day,
   until Nov 2026; `scripts/rows-to-parts.ts` rebuilds it for a rollback) and the original `rabona_state` row.
 - Shared state lives on `globalThis` (`__rabonaDb`, `__rabonaFlush`, `__rabonaRows`, `__rabonaBoards`,

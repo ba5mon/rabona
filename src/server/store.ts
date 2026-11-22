@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import postgres from "postgres";
+import { R2_CONFIGURED, r2LoadRows, r2Reachable, r2SnapshotDue, r2WriteLog, r2WriteSnapshot } from "./r2";
 import type { RarityId } from "@/lib/shared";
 
 /**
@@ -290,10 +291,15 @@ const FILE = DATA_FILE;
  * original single row rabona_state.
  */
 const DATABASE_URL = process.env.DATABASE_URL || "";
-export const STORAGE: "postgres" | "file" = DATABASE_URL ? "postgres" : "file";
+/**
+ * With the R2_* variables set, the data lives in a Cloudflare R2 bucket instead (src/server/r2.ts): one small object
+ * per save plus a full snapshot every few hours. On the first start with an empty bucket it is copied from Postgres
+ * (DATABASE_URL, if still set), which is only read; after that Postgres is no longer used.
+ */
+export const STORAGE: "r2" | "postgres" | "file" = R2_CONFIGURED ? "r2" : DATABASE_URL ? "postgres" : "file";
 
-/** True when data survives a redeploy: a database, or a file on an explicitly configured volume path. */
-export const PERSISTENT_STORAGE = STORAGE === "postgres" || !!process.env.RABONA_DATA_FILE;
+/** True when data survives a redeploy: a bucket, a database, or a file on an explicitly configured volume path. */
+export const PERSISTENT_STORAGE = STORAGE !== "file" || !!process.env.RABONA_DATA_FILE;
 if (process.env.NODE_ENV === "production" && !PERSISTENT_STORAGE) {
   console.warn(
     "[rabona] Neither DATABASE_URL nor RABONA_DATA_FILE is set. Data is being written inside the app folder and will be LOST " +
@@ -330,7 +336,7 @@ async function ensureTable() {
  * dbMs = time the database write took. In the 10-minute totals, prepareMs and dbMs are the longest single save.
  */
 type SaveStats = { saves: number; rows: number; deleted: number; bytes: number; since: number; checked: number; prepareMs: number; dbMs: number };
-type LoadedFrom = "file" | "empty" | "rabona_rows" | "rabona_parts" | "rabona_state" | "rabona_parts (again)";
+type LoadedFrom = "file" | "empty" | "r2" | "rabona_rows → r2" | "rabona_rows" | "rabona_parts" | "rabona_state" | "rabona_parts (again)";
 type SaveState = {
   rows: Map<string, string>; touchedDays: Set<string>; writeAllDays: boolean; replaceAll: boolean;
   stats: SaveStats; lastSave: SaveStats; loadedFrom: LoadedFrom | null;
@@ -361,6 +367,11 @@ const dayKey = (prefix: string, key: string) => {
 async function loadRows(): Promise<DB | null> {
   const rows = await sql()<{ key: string; data: unknown }[]>`select key, data from rabona_rows`;
   if (!rows.length) return null;
+  return rowsToDb(rows);
+}
+
+/** Build the document from stored rows (key → data), remembering what each row looked like. */
+function rowsToDb(rows: Iterable<{ key: string; data: unknown }>): DB {
   const db = { ...emptyDb(), players: {}, plays: {}, arcade: {}, golazo: {} } as unknown as Record<string, unknown> & DB;
   for (const r of rows) {
     const data = asObj<unknown>(r.data);
@@ -443,7 +454,12 @@ async function saveRowsNow(db: DB) {
   prepareMs += performance.now() - sliceStart;
 
   const dbStart = performance.now();
-  if (changed.length || gone.length || replace) {
+  if (STORAGE === "r2") {
+    // One object per save: it lands whole or not at all.
+    await r2WriteLog(changed, gone);
+    for (const c of changed) savedRows.set(c.key, c.hash);
+    for (const key of gone) savedRows.delete(key);
+  } else if (changed.length || gone.length || replace) {
     await sql().begin(async (tx) => {
       if (replace) await tx`delete from rabona_rows`; // same transaction: a failure leaves the old rows in place
       for (let i = 0; i < changed.length; i += CHUNK) {
@@ -481,6 +497,39 @@ async function saveRowsNow(db: DB) {
   }
 }
 
+/**
+ * Write a full snapshot to R2 (every row, all days), compared and serialised in slices so requests get through.
+ * Runs inside the save pipeline, so no other save is written at the same time. Afterwards what was saved is exactly
+ * the snapshot; anything changed during it differs from that and goes into the next save.
+ */
+async function r2SnapshotNow(db: DB) {
+  const t0 = Date.now();
+  const hashes = new Map<string, string>();
+  async function* rows(): AsyncGenerator<[string, string]> {
+    let sliceStart = performance.now(), n = 0;
+    const one = (key: string, value: unknown): [string, string] => {
+      const json = JSON.stringify(value ?? null);
+      hashes.set(key, sha(json));
+      return [key, json];
+    };
+    const pause = async () => {
+      if (++n % 64 === 0 && performance.now() - sliceStart >= SLICE_MS) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        sliceStart = performance.now();
+      }
+    };
+    for (const [k, v] of Object.entries(db)) if (!SPLIT.has(k)) { yield one(SECTION + k, v); await pause(); }
+    for (const [id, p] of Object.entries(db.players ?? {})) { yield one(PLAYER + id, p); await pause(); }
+    for (const [d, day] of Object.entries(db.plays ?? {})) for (const [id, p] of Object.entries(day ?? {})) { yield one(`${PLAY}${d}:${id}`, p); await pause(); }
+    for (const [d, day] of Object.entries(db.arcade ?? {})) for (const [id, a] of Object.entries(day ?? {})) { yield one(`${ARC}${d}:${id}`, a); await pause(); }
+    for (const [d, day] of Object.entries(db.golazo ?? {})) for (const [id, z] of Object.entries(day ?? {})) { yield one(`${GLZ}${d}:${id}`, z); await pause(); }
+  }
+  const out = await r2WriteSnapshot(rows());
+  savedRows.clear();
+  for (const [k, h] of hashes) savedRows.set(k, h);
+  console.log(`[rabona] R2 snapshot: ${out.rows} rows in ${out.parts} parts, ${Date.now() - t0} ms`);
+}
+
 /** What the last database save wrote (rows, deleted rows, bytes of JSON sent). For checks and scripts. */
 export function lastSaveStats(): SaveStats { return { ...SV.lastSave }; }
 /** Where the data in memory was loaded from at start-up (null until it is loaded). For checks and scripts. */
@@ -508,6 +557,22 @@ async function readFileDb(): Promise<DB | null> {
 }
 
 async function loadFromStorage(): Promise<DB> {
+  if (STORAGE === "r2") {
+    const rows = await r2LoadRows();
+    if (rows) {
+      SV.loadedFrom = "r2";
+      return rowsToDb((function* () { for (const [key, data] of rows) yield { key, data }; })());
+    }
+    // Empty bucket: copy everything from Postgres once (only read there), then keep it in R2 from now on.
+    if (!DATABASE_URL) { SV.loadedFrom = "empty"; return emptyDb(); }
+    await ensureTable();
+    const db = await loadRows();
+    if (!db) throw new Error("R2 is empty and rabona_rows has no data to copy: refusing to start with no data.");
+    await r2SnapshotNow(db);
+    console.log(`[rabona] copied rabona_rows to R2 (${Object.keys(db.players ?? {}).length} players)`);
+    SV.loadedFrom = "rabona_rows → r2";
+    return db;
+  }
   if (STORAGE !== "postgres") { SV.loadedFrom = "file"; return (await readFileDb()) ?? emptyDb(); }
   await ensureTable();
   const fromRows = await loadRows();
@@ -591,6 +656,11 @@ async function load(): Promise<DB> {
 }
 
 async function persist(db: DB) {
+  if (STORAGE === "r2") {
+    await saveRowsNow(db);
+    if (r2SnapshotDue()) await r2SnapshotNow(db);
+    return;
+  }
   if (STORAGE === "postgres") {
     await saveRowsNow(db);
     return;
@@ -610,7 +680,8 @@ async function persist(db: DB) {
  * rows) to find what changed, so folding changes into fewer saves keeps that CPU cost and the round trips to Neon
  * down. A crash can lose up to 2 s of changes.
  */
-const FLUSH_DELAY_MS = 2000;
+// R2: 10 s, so saves (one write each) stay well inside R2's free million writes a month.
+const FLUSH_DELAY_MS = STORAGE === "r2" ? 10_000 : 2000;
 const RETRY_MS = 3000;
 type Flush = { dirty: boolean; timer: ReturnType<typeof setTimeout> | null; running: Promise<void> | null; hooked: boolean };
 const F = ((globalThis as { __rabonaFlush?: Flush }).__rabonaFlush ??= { dirty: false, timer: null, running: null, hooked: false });
@@ -687,7 +758,9 @@ export async function storageWritable(): Promise<boolean> {
 
 async function checkStorage(): Promise<boolean> {
   try {
-    if (STORAGE === "postgres") {
+    if (STORAGE === "r2") {
+      if (!(await r2Reachable())) throw new Error("R2 bucket not reachable");
+    } else if (STORAGE === "postgres") {
       await ensureTable();
       await sql()`select 1`;
     } else {
