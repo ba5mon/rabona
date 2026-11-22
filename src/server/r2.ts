@@ -45,7 +45,12 @@ async function call(method: string, key: string, body?: Uint8Array, query = ""):
   const { aws, base } = r2();
   const url = `${base}/${enc(key)}${query}`;
   for (let attempt = 0; ; attempt++) {
-    const res = await aws.fetch(url, { method, body: body as BodyInit | undefined, headers: body ? { "content-type": "application/octet-stream" } : undefined });
+    // Content-Length is set explicitly: inside Next.js, fetch is wrapped and would otherwise send the body chunked,
+    // which R2 refuses (411 MissingContentLength). no-store keeps Next's fetch cache out of it.
+    const res = await aws.fetch(url, {
+      method, body: body as BodyInit | undefined, cache: "no-store",
+      headers: body ? { "content-type": "application/octet-stream", "content-length": String(body.byteLength) } : undefined,
+    });
     if (res.status < 500 || attempt >= 2) return res;
     await res.arrayBuffer().catch(() => {});
     await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
