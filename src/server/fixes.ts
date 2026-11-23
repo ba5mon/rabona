@@ -518,6 +518,62 @@ FIXES.push({
   },
 });
 
+// 23 Nov 2026: the 10 reports open on 23 Nov, fact-checked:
+//  · Right, now added (and every daily answer that typed them gets its point):
+//    Pablo Marí (Arsenal 2020–23; Fiorentina from Jan 2025), Ridle Baku (Wolfsburg 2020–25; RB Leipzig from Jan 2025),
+//    Daniel Batz (goalkeeper, Gladbach from summer 2026), Tommaso Martinelli (goalkeeper, Sampdoria on loan from
+//    Jan 2026), Nicolas Anelka (Real Madrid 1999–2000; Juventus on loan in 2013), Dro Fernández (Barcelona first team
+//    2025–26; PSG from Jan 2026, three reports).
+//  · DAILY GOLAZO "How many feet must remain on the ground when a player takes a throw-in?": "two" means the same as
+//    "Both" (golazo-questions.json law-13 alt); every run that typed it is re-scored.
+//  · Stays wrong: Andrés Solano (Atlético Madrid, but only Colombia U-23 caps, never a senior international).
+FIXES.push({
+  id: "2026-11-23-reports",
+  background: true, // the new answers are measured on Wikipedia
+  run: async () => {
+    await syncGenerated();
+    const ADD: Record<string, string[]> = {
+      "ul-both-Q9617-Q2052": ["Pablo Marí|Pablo Mari|Marí|Mari"],                                  // Arsenal & Fiorentina
+      "ul-both-Q101859-Q702455": ["Ridle Baku|Bote Baku|Baku"],                                    // Wolfsburg & Leipzig
+      "ul-gk-Q101959": ["Daniel Batz|Batz"],                                                       // Gladbach goalkeeper
+      "ul-gk-Q1457": ["Tommaso Martinelli|Martinelli"],                                            // Sampdoria goalkeeper
+      "tr-juve-real": ["Nicolas Anelka|Anelka"],                                                   // Juventus & Real Madrid
+      "wd-both-Q7156-Q483020": ["Dro Fernández|Dro Fernandez|Dro|Pedro Fernández|Pedro Fernandez"], // Barcelona & PSG
+    };
+    let remarked = 0;
+    for (const [id, lines] of Object.entries(ADD)) {
+      if (!getQuestion(id)) { console.warn(`[rabona] 23 Nov reports: question ${id} not found, skipped`); continue; }
+      remarked += (await addAnswers(id, lines)).remarked;
+    }
+    const golazo = await regradeGolazo("law-13");
+    const R: Record<string, boolean> = {
+      "163afa72-cf5c-4c70-b188-d8904077d9cd": true,  // Pablo Marí, Arsenal & Fiorentina
+      "8b53749b-f021-4d2e-a4ec-2a649ce57c33": true,  // GOLAZO throw-in "two"
+      "86dcec00-00ea-49f9-b5f1-0eee0634d975": true,  // Baku, Wolfsburg & Leipzig
+      "05b168ef-a832-4497-ab7b-70863ca8ffb1": false, // Andrés Solano, Colombia U-23 only
+      "e6d1ff05-4073-4ef2-8fa9-ae777ec12261": true,  // Batz, Gladbach goalkeeper
+      "3eefe1f1-06a3-408a-b7b0-39556de8c5d4": true,  // Martinelli, Sampdoria goalkeeper
+      "b2696e50-e541-4022-8351-f6ca6b08303b": true,  // Anelka, Juventus & Real Madrid
+      "392daefd-21d2-4e99-b20f-aa8c36457172": true,  // Dro, Barcelona & PSG
+      "66ebc121-47f9-45c3-880b-6a55cc8c18fe": true,  // Dro Fernández, Barcelona & PSG
+      "c4a741f2-169c-4c4b-a8a0-f01219a2ac3c": true,  // Dro, Barcelona & PSG
+    };
+    const resolved = await mutate((db) => {
+      let n = 0;
+      for (const [rid, correct] of Object.entries(R)) {
+        const r = db.reports[rid];
+        if (!r || r.status !== "open") continue;
+        r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 23 Nov 2026";
+        if (r.index !== null) r.markedCorrect = correct;
+        n++;
+      }
+      return n;
+    });
+    if (remarked) (globalThis as { __rabonaBoards?: Map<string, unknown> }).__rabonaBoards?.clear();
+    console.log(`[rabona] 23 Nov reports: ${remarked} answers re-marked, GOLAZO ${golazo} answers re-scored, ${resolved} reports resolved`);
+  },
+});
+
 const RUN = globalThis as { __rabonaFixes?: Promise<void>; __rabonaSlowFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {
   RUN.__rabonaFixes ??= (async () => {

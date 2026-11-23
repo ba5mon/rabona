@@ -113,8 +113,11 @@ const NOT_HERE = new Set(["west germany", "frg"]);
 function spellings(item: Question) {
   let hit = SPELLINGS.get(item.id);
   if (!hit) {
-    const own = [item.a, ...item.alt];
+    // Arabic words in `alt` ("اثنين" for "Both") are kept apart: they're matched letter for letter below
+    const isAr = (a: string) => /[\u0600-\u06ff]/.test(a);
+    const own = [item.a, ...item.alt].filter((a) => !isAr(a));
     const other = own.map((a) => otherNames(a));
+    other.push({ latin: [], arabic: item.alt.filter(isAr) });
     hit = {
       // a nickname the question itself gives away ("nicknamed Die Mannschaft") isn't an answer to it
       latin: [...new Set([...own, ...[...own.flatMap((a) => ALIAS_BY_KEY.get(normalize(a)) ?? []), ...other.flatMap((o) => o.latin)]
@@ -131,7 +134,8 @@ export function isRight(item: Question, typed: string): boolean {
   // an answer's Arabic name, typed whole
   if (/[\u0600-\u06ff]/.test(typed) && (all.arabic.has(arabicKey(typed)) || all.arabic.has(arabicKeyBare(typed)))) return true;
   // the exact answer always counts, even one the cleaner empties ("The AFC": "afc" is dropped as a club suffix)
-  const plain = (s: string) => s.toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
+  const plain = (s: string) => s.toLowerCase().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)) // Arabic digits: ٢ = 2
+    .replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9]/g, "");
   if (plain(typed) && all.latin.some((a) => plain(a) === plain(typed))) return true;
   const n = normalize(typed); if (!n || n.length > 80) return false;
   const keys = [...new Set(all.latin.map(normalize).filter(Boolean).flatMap(core))];

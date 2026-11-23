@@ -181,6 +181,7 @@ const EXONYMS: Record<string, string[]> = {
   "Raúl": ["راؤول", "راوول", "رائول"],
   "Pelé": ["بيليه", "بيلي"],
   "Diego Maradona": ["مارادونا", "دييغو مارادونا"],
+  "Dro Fernández": ["درو", "درو فرنانديز", "درو فيرنانديز"], // "درو" alone is too short for the sound match
 };
 
 export interface OtherNames { latin: string[]; arabic: string[] }
