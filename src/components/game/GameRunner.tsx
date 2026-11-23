@@ -37,24 +37,25 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Shot clock: 25 pixel blocks that drain, with a ticking sound in the last five seconds. */
 export function ShotClock({ deadline, duration }: { deadline: number; duration: number }) {
-  const [left, setLeft] = useState(duration);
+  // Only the whole seconds are shown, so only they are kept in state: setting the exact time every frame re-rendered
+  // the page 60 times a second, and slow phones hit React's "Maximum update depth exceeded" (Sentry RABONA-T).
+  const [secs, setSecs] = useState(Math.ceil(duration / 1000));
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
     let raf = 0;
     const tick = () => {
       const l = Math.max(0, deadline - Date.now());
-      setLeft(l);
       const s = Math.ceil(l / 1000);
+      setSecs(s); // the same number again doesn't re-render
       if (s <= 5 && s > 0 && lastTick.current !== s) {
         lastTick.current = s;
         sfx.tick(s === 1 ? 1300 : 950, 0.04);
       }
-      raf = requestAnimationFrame(tick);
+      if (l > 0) raf = requestAnimationFrame(tick);
     };
     tick();
     return () => cancelAnimationFrame(raf);
   }, [deadline]);
-  const secs = Math.ceil(left / 1000);
   const blocks = Math.round(duration / 1000);
   const color = secs <= 5 ? "var(--danger)" : secs <= 10 ? "var(--gold)" : "var(--pitch)";
   return (
@@ -64,7 +65,7 @@ export function ShotClock({ deadline, duration }: { deadline: number; duration: 
           <span key={i} className="h-3 flex-1 border-2 border-edge" style={{ background: i < secs ? color : "#0b0822" }} />
         ))}
       </div>
-      <span className={`scoreboard w-10 text-right text-4xl leading-none ${secs <= 5 && left > 0 ? "timer-danger" : ""}`} style={{ color }}>{secs}</span>
+      <span className={`scoreboard w-10 text-right text-4xl leading-none ${secs <= 5 && secs > 0 ? "timer-danger" : ""}`} style={{ color }}>{secs}</span>
     </div>
   );
 }
@@ -545,15 +546,17 @@ function Reveal({ phase, advanceAt, onNext, onNewSet, busy, total, goals, mode, 
 }
 
 function AdvanceBar({ until }: { until: number }) {
-  const [w, setW] = useState(100);
+  // drawn straight on the element: a state update every frame re-rendered the whole game 60 times a second
+  const bar = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let raf = 0;
     const tick = () => {
-      setW(Math.max(0, ((until - Date.now()) / AUTO_ADVANCE_MS) * 100));
-      raf = requestAnimationFrame(tick);
+      const w = Math.max(0, ((until - Date.now()) / AUTO_ADVANCE_MS) * 100);
+      if (bar.current) bar.current.style.width = `${w}%`;
+      if (w > 0) raf = requestAnimationFrame(tick);
     };
     tick();
     return () => cancelAnimationFrame(raf);
   }, [until]);
-  return <span className="absolute bottom-0 left-0 h-1.5 bg-black/40" style={{ width: `${w}%` }} />;
+  return <span ref={bar} className="absolute bottom-0 left-0 h-1.5 bg-black/40" style={{ width: "100%" }} />;
 }

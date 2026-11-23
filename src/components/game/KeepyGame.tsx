@@ -56,12 +56,13 @@ export function KeepyGame({ day, onOver, runId, overlay }: {
     // screen the height is read once and again only when the width changes (rotating the phone, resizing a window).
     let baseW = window.innerWidth, baseH = window.innerHeight;
     const resize = () => {
+      if (!fullRef.current && !wrap.current) return; // the game's box is gone (leaving the page): nothing to size (RABONA-N)
       if (window.innerWidth !== baseW) { baseW = window.innerWidth; baseH = window.innerHeight; }
       // As wide as the column, but never taller than the screen minus the header, title and bottom menu. In full
       // screen: as big as the screen allows at the game's 1:1.6 shape (minus the 4 px border on each side).
       const w = fullRef.current
         ? Math.max(240, Math.min(window.innerWidth - 8, (window.innerHeight - 8) / 1.6))
-        : Math.min(wrap.current!.clientWidth, 440, Math.max(240, (baseH - 330) / 1.6));
+        : Math.min(wrap.current?.clientWidth ?? 440, 440, Math.max(240, (baseH - 330) / 1.6));
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       if (c.style.width === `${w}px` && c.width === Math.round(w * dpr)) return; // unchanged: leave the canvas alone
       c.style.width = `${w}px`; c.style.height = `${w * 1.6}px`;
