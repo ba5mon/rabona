@@ -11,7 +11,8 @@ import { T } from "@/components/T";
 import { useLang } from "@/components/I18n";
 
 function yesterday(date: string) {
-  return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const t = Date.parse(`${date}T00:00:00Z`);
+  return Number.isNaN(t) ? "" : new Date(t - 86_400_000).toISOString().slice(0, 10);
 }
 
 /** What each rarity does on the pitch. */
@@ -165,7 +166,7 @@ export default function Home() {
           {!!board.data?.rows.length && <div className="mt-4"><ScoreBoard flat rows={board.data.rows.slice(0, 5)} /></div>}
           {board.loading && <p className="mt-4 text-muted"><T>{"Loading…"}</T></p>}
           <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
-            {d && <Link href={`/results?date=${yesterday(d.date)}`} className="btn-ghost !text-[9px]"><T>{"◄ Yesterday's answers"}</T></Link>}
+            {d && yesterday(d.date) && <Link href={`/results?date=${yesterday(d.date)}`} className="btn-ghost !text-[9px]"><T>{"◄ Yesterday's answers"}</T></Link>}
             <Link href="/unlimited" className="btn-ghost !text-[9px] !text-gold"><T>{"∞ Unlimited from"}</T> {PLANS.yearly.perMonth}<T>{"/mo"}</T></Link>
           </div>
         </div>

@@ -12,7 +12,13 @@ if (dsn) Sentry.init({
     /^Connection closed\.?$/,
     /signal is aborted without reason/,
     /Non-Error promise rejection captured with value: undefined/,
+    /Failed to connect to MetaMask/,          // crypto-wallet extensions
+    /runtime\.sendMessage/,                   // other browser extensions
+    /zaloJSV2/,                               // Zalo's in-app browser
+    /^Load failed$/,                          // Safari's name for a dropped connection
   ],
+  // errors thrown inside browser extensions' own scripts
+  denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari-(web-)?extension:\/\//],
 });
 
 // Chrome's and Edge's "Translate this page" swap the page's text for <font> tags React doesn't know about; React then
