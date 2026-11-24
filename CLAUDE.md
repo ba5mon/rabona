@@ -23,6 +23,9 @@ Setup, hosting and every environment variable are documented in `DEPLOY.md`; rea
   With the `R2_*` variables set, the same rows go to a Cloudflare R2 bucket instead (`src/server/r2.ts`: one gzipped
   log object per save, saves at most every 10 s, a full snapshot every 6 h; an empty bucket is filled once from
   `rabona_rows`). Check: `npm run check:r2`. See "R2 storage" in `DEPLOY.md`.
+  Memory is tight (512 MB instance; Node heap raised to 384 MB with `NODE_OPTIONS` on Render, after an out-of-memory
+  crash loop during a snapshot on 24 Nov 2026). Loading shares repeated strings (`src/server/intern.ts`) and reads
+  snapshot parts one at a time; don't hold the whole data set twice (e.g. all parts at once, or a full copy).
   Older layouts are read once for migration and must stay untouched: `rabona_parts` (one row per section and day,
   until Nov 2026; `scripts/rows-to-parts.ts` rebuilds it for a rollback) and the original `rabona_state` row.
 - Shared state lives on `globalThis` (`__rabonaDb`, `__rabonaFlush`, `__rabonaRows`, `__rabonaBoards`,

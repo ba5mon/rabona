@@ -3,6 +3,7 @@ import { AwsClient } from "aws4fetch";
 import { gzip, gunzip } from "node:zlib";
 import { promisify } from "node:util";
 import { randomBytes } from "node:crypto";
+import { makeInterner } from "./intern";
 
 /**
  * Rabona's data in a Cloudflare R2 bucket (through R2's S3 API), laid out so it stays inside R2's free monthly
@@ -68,13 +69,15 @@ async function putJson(key: string, value: unknown) {
   await ok(await call("PUT", key, body), `write ${key}`);
 }
 
-async function getJson<T>(key: string): Promise<T | null> {
+/** `intern`: from makeInterner(), to share repeated strings across everything one load reads. */
+async function getJson<T>(key: string, intern?: <V>(v: V) => V): Promise<T | null> {
   const res = await call("GET", key);
   if (res.status === 404) { await res.arrayBuffer().catch(() => {}); return null; }
   await ok(res, `read ${key}`);
   let buf = Buffer.from(await res.arrayBuffer());
   if (key.endsWith(".gz")) buf = await gunz(buf);
-  return JSON.parse(buf.toString("utf8")) as T;
+  const value = JSON.parse(buf.toString("utf8")) as T;
+  return intern ? intern(value) : value;
 }
 
 async function list(prefix: string): Promise<string[]> {
@@ -115,18 +118,23 @@ export async function r2LoadRows(): Promise<Map<string, unknown> | null> {
   const man = await getJson<Manifest>("manifest.json");
   if (!man) return null;
   const rows = new Map<string, unknown>();
-  const parts = await Promise.all(Array.from({ length: man.parts }, (_, n) => getJson<Record<string, unknown>>(`snap/${man.snapshot}/${n}.json.gz`)));
-  parts.forEach((p, n) => {
+  // One part at a time, with repeated strings shared: memory is tight (512 MB), and holding every part's text and
+  // parsed copy at once on top of the rows made start-up the most memory-hungry moment.
+  const intern = makeInterner();
+  for (let n = 0; n < man.parts; n++) {
+    const p = await getJson<Record<string, unknown>>(`snap/${man.snapshot}/${n}.json.gz`, intern);
     if (!p) throw new Error(`R2 snapshot ${man.snapshot} is missing part ${n}`);
     for (const [k, v] of Object.entries(p)) rows.set(k, v);
-  });
+  }
+  // Log objects are small: fetched 32 at a time, applied in order (later saves win).
   const logs = (await list("log/")).filter((k) => k.slice(4) > man.after);
-  const entries: (LogEntry | null)[] = [];
-  for (let i = 0; i < logs.length; i += 32) entries.push(...(await Promise.all(logs.slice(i, i + 32).map((k) => getJson<LogEntry>(k)))));
-  for (const e of entries) {
-    if (!e) continue;
-    for (const [k, v] of Object.entries(e.set)) rows.set(k, v);
-    for (const k of e.del) rows.delete(k);
+  for (let i = 0; i < logs.length; i += 32) {
+    const entries = await Promise.all(logs.slice(i, i + 32).map((k) => getJson<LogEntry>(k, intern)));
+    for (const e of entries) {
+      if (!e) continue;
+      for (const [k, v] of Object.entries(e.set)) rows.set(k, v);
+      for (const k of e.del) rows.delete(k);
+    }
   }
   R2S.logsSinceSnapshot = logs.length;
   R2S.logBytes = 0;
@@ -151,7 +159,7 @@ export function r2SnapshotDue(): boolean {
   return R2S.logsSinceSnapshot >= 1500 || R2S.logBytes >= 60e6 || (R2S.logsSinceSnapshot > 0 && Date.now() - R2S.lastSnapshotAt >= 6 * 3600_000);
 }
 
-const PART_BYTES = 6e6; // JSON per snapshot part before gzip
+const PART_BYTES = 2e6; // JSON per snapshot part before gzip (small parts keep the snapshot's memory peak low)
 
 /**
  * Write a full snapshot of `rows` (key → JSON text, produced by the caller in slices so requests aren't held up),

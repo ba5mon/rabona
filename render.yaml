@@ -16,6 +16,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Node's heap limit. The default (~256 MB on a 512 MB instance) was too small for the in-memory game state
+      # plus the 6-hourly R2 snapshot: the server crash-looped out of memory on 24 Nov 2026.
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=384"
       # Postgres connection string (Neon → Connect → connection string, includes sslmode=require)
       - key: DATABASE_URL
         sync: false

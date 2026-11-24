@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import postgres from "postgres";
+import { makeInterner } from "./intern";
 import { R2_CONFIGURED, r2LoadRows, r2Reachable, r2SnapshotDue, r2WriteLog, r2WriteSnapshot } from "./r2";
 import type { RarityId } from "@/lib/shared";
 
@@ -550,7 +551,7 @@ const emptyDb = (): DB => ({
 
 async function readFileDb(): Promise<DB | null> {
   try {
-    return JSON.parse(await fs.readFile(FILE, "utf8")) as DB;
+    return makeInterner()(JSON.parse(await fs.readFile(FILE, "utf8")) as DB);
   } catch {
     return null;
   }
