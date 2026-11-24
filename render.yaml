@@ -18,6 +18,7 @@ services:
         value: "22"
       # Node's heap limit. The default (~256 MB on a 512 MB instance) was too small for the in-memory game state
       # plus the 6-hourly R2 snapshot: the server crash-looped out of memory on 24 Nov 2026.
+      # For the running server only: `npm run build` clears it, since `next build` needs more than 384 MB.
       - key: NODE_OPTIONS
         value: "--max-old-space-size=384"
       # Postgres connection string (Neon → Connect → connection string, includes sslmode=require)
