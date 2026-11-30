@@ -7,6 +7,8 @@ import { randomName } from "@/lib/names";
 import { T } from "@/components/T";
 import { PixelIcon } from "@/components/PixelIcon";
 import { useT } from "@/components/I18n";
+import { GoogleIcon } from "@/components/GoogleIcon";
+import { signIn } from "next-auth/react";
 
 /** Pages that should never be covered (legal pages are read by reviewers; login has its own flow). */
 const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"];
@@ -14,6 +16,8 @@ const QUIET = ["/privacy", "/terms", "/refunds", "/giveaway", "/login", "/admin"
 /**
  * First visit: ask once for a player name (or roll a random one). Shown while the player is still on the
  * automatic "Fan 9AA8" name and has never picked one; saving marks the name as chosen for good.
+ * Players who have played before (new phone, cleared cookies) can sign in with Google here instead: that brings back
+ * their account, or for a new account takes the Google name, so the prompt closes either way.
  */
 export function NamePrompt() {
   const tr = useT();
@@ -23,6 +27,7 @@ export function NamePrompt() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [google, setGoogle] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const open = !done && !!data?.player?.needsName && !QUIET.some((q) => path.startsWith(q));
 
@@ -84,6 +89,19 @@ export function NamePrompt() {
         {err && <p className="mt-3 text-sm text-danger"><T>{err}</T></p>}
         <button type="submit" className="btn-primary mt-4 w-full" disabled={busy}>{busy ? <T>{"Saving…"}</T> : <T>{"Let's play ▶"}</T>}</button>
         <p className="mt-3 text-xs text-dim"><T>{"2–20 letters, numbers, spaces, dots, dashes or underscores."}</T></p>
+        {data?.providers?.google && (
+          <>
+            <div className="mt-5 flex items-center gap-3 text-xs uppercase text-dim">
+              <span className="h-px flex-1 bg-white/10" /><T>{"or"}</T><span className="h-px flex-1 bg-white/10" />
+            </div>
+            <button type="button" disabled={google || busy}
+              onClick={() => { setGoogle(true); signIn("google", { redirectTo: window.location.pathname + window.location.search }); }}
+              className="mt-4 flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3 font-semibold text-[#1f1f1f] transition hover:bg-white/90 disabled:opacity-60">
+              <GoogleIcon /> {google ? <T>{"Opening Google…"}</T> : <T>{"Continue with Google"}</T>}
+            </button>
+            <p className="mt-2 text-xs text-dim"><T>{"Played before? Sign in to get your streak and points back."}</T></p>
+          </>
+        )}
       </form>
     </div>
   );

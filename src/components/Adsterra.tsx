@@ -50,7 +50,7 @@ export function NativeAd({ className = "" }: { className?: string }) {
   }, [show]);
   if (!show) return null;
   return (
-    <aside aria-label="Advertisement" className={className}>
+    <aside aria-label="Advertisement" className={`mx-auto w-full max-w-2xl ${className}`}>
       <Label />
       <div ref={ref} />
     </aside>
