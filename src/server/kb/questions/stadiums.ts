@@ -24,12 +24,12 @@ export const stadiums = [
     "Metropolitano|Wanda Metropolitano|Civitas Metropolitano|Riyadh Air Metropolitano", "Estádio do Dragão|Estadio do Dragao|Dragao",
     "Olympic Stadium Athens|OAKA|Spyros Louis|Athens Olympic Stadium", "Johan Cruyff Arena|Amsterdam Arena|Amsterdam ArenA",
     "Hampden Park|Hampden", "Arena AufSchalke|Veltins-Arena|Veltins Arena|AufSchalke", "Ernst Happel Stadium|Ernst-Happel-Stadion|Praterstadion|Prater",
-    "NSC Olimpiyskiy|Olimpiyskiy|Olympic Stadium Kyiv|Olimpiyskiy Stadium",
+    "NSC Olimpiyskiy|Olimpiyskiy|Olympic Stadium Kyiv|Olimpiyskiy Stadium|Olimpiyskyi|Olimpiysky|Olimpyk|Kyiv Olympic Stadium",
   ]),
   q("st-euro-final-venues", "stadiums", 3, "Name a stadium that hosted a men's European Championship final (1960–2024).", [
     "Wembley|Wembley Stadium", "Stade de France", "Olympiastadion Berlin|Berlin Olympic Stadium", "Estádio da Luz|Estadio da Luz|Da Luz",
     "Santiago Bernabéu|Bernabeu|Santiago Bernabeu", "Parc des Princes", "Stadio Olimpico|Olimpico", "Ernst Happel Stadium|Ernst-Happel-Stadion|Praterstadion|Prater",
-    "NSC Olimpiyskiy|Olimpiyskiy|Olympic Stadium Kyiv", "De Kuip|Feijenoord Stadion|Stadion Feijenoord", "Olympiastadion Munich|Munich Olympic Stadium",
+    "NSC Olimpiyskiy|Olimpiyskiy|Olympic Stadium Kyiv|Olimpiyskyi|Olimpiysky|Olimpyk|Kyiv Olympic Stadium", "De Kuip|Feijenoord Stadion|Stadion Feijenoord", "Olympiastadion Munich|Munich Olympic Stadium",
     "Ullevi|Nya Ullevi", "Heysel Stadium|Heysel|King Baudouin Stadium", "Red Star Stadium|Rajko Mitić Stadium|Marakana|Stadion Crvena Zvezda",
   ]),
   q("st-qatar-2022", "stadiums", 2, "Name a stadium that hosted matches at the 2022 World Cup.", [

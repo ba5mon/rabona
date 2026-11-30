@@ -574,6 +574,65 @@ FIXES.push({
   },
 });
 
+// 30 Nov 2026: the 43 reports open on 30 Nov (23–30 Nov), fact-checked:
+//  · Right, now added (and every daily answer that typed them gets its point): Omar Alderete (Paraguay, Valencia
+//    2021–22), Rúben Vinagre (Wolves 2017–22, Sporting from 2022), Jesper Karlsson (Sweden, Bologna from 2023),
+//    Jovane Cabral (Sporting; Lazio on loan in 2022), Jesper Karlström (Sweden, Udinese from 2024), Rafael Camacho
+//    (Liverpool 2018–19, Sporting from 2019), Alejandro "Papu" Gómez (Argentina, Atalanta 2014–21; 12 reports),
+//    Francesco Bardi (Bologna keeper 2021–23), Yann Bisseck (Inter; Germany debut March 2025; 7 reports), Alex
+//    Manninger (Arsenal; Fiorentina on loan 2001–02), the "Sneidjer" spelling of Sneijder.
+//  · Already right by now, answers re-marked: Nico González (Atlético & Fiorentina), "امرابط" (Amrabat, Al Nassr),
+//    "الديرفايلرد" (Alderweireld, Arabic name added), "olimpyk" (Kyiv's Olimpiyskiy hosted the Euro 2012 final).
+//  · DAILY GOLAZO: "Nottingham" counts for Nottingham Forest (ucl-45, club-50); runs that typed it are re-scored.
+//  · Stay wrong: Ferran Torres (never PSG or Villarreal), Omari Hutchinson (Milan on loan, but England U21 only, no
+//    senior cap), José Luis Palomino (called up by Argentina in 2021, never played), Sebastián Saja (never at
+//    Bologna), Daniele Padelli and Giovanni Leoni (called up, no senior Italy cap), Carlos Vinícius (never capped by
+//    Brazil), Claudio Caniggia (never Real Madrid or Napoli).
+FIXES.push({
+  id: "2026-11-30-reports",
+  background: true, // the new answers are measured on Wikipedia
+  run: async () => {
+    await syncGenerated();
+    const ADD: Record<string, string[]> = {
+      "ul-intl-Q172020-Q10333": ["Omar Alderete|Alderete"],                                                      // Paraguay, Valencia
+      "ul-both-Q19500-Q75729": ["Rúben Vinagre|Ruben Vinagre|Vinagre"],                                          // Wolves & Sporting
+      "ul-intl-Q160826-Q1893": ["Jesper Karlsson|Karlsson|Karlson"],                                             // Sweden, Bologna
+      "ul-both-Q2609-Q75729": ["Jovane Cabral|Jovane|Cabral"],                                                   // Lazio & Sporting
+      "ul-intl-Q160826-Q2798": ["Jesper Karlström|Jesper Karlstrom|Karlström|Karlstrom"],                        // Sweden, Udinese
+      "ul-both-Q1130849-Q75729": ["Rafael Camacho|Camacho"],                                                     // Liverpool & Sporting
+      "ul-intl-Q79800-Q1886": ["Alejandro Gómez|Alejandro Gomez|Papu Gómez|Papu Gomez|Papu|El Papu|Gómez|Gomez|Gomes|Papu Gomes"], // Argentina, Atalanta
+      "ul-gk-Q1893": ["Francesco Bardi|Bardi"],                                                                  // Bologna goalkeeper
+      "wd-both-Q8682-Q631": ["Wesley Sneijder|Sneidjer|Sneider|Snijder"],                                        // Real Madrid & Inter
+      "ul-intl-Q43310-Q631": ["Yann Aurel Bisseck|Yann Bisseck|Bisseck"],                                        // Germany, Inter
+      "ul-both-Q9617-Q2052": ["Alex Manninger|Alexander Manninger|Manninger"],                                   // Arsenal & Fiorentina
+    };
+    let remarked = 0;
+    for (const [id, lines] of Object.entries(ADD)) {
+      if (!getQuestion(id)) { console.warn(`[rabona] 30 Nov reports: question ${id} not found, skipped`); continue; }
+      remarked += (await addAnswers(id, lines)).remarked;
+    }
+    for (const id of ["ul-both-Q8701-Q2052", "ul-intl-Q207337-Q482764", "ul-both-Q8701-Q81888", "st-euro-final-venues"]) remarked += await remarkAnswers(id);
+    const golazo = (await regradeGolazo("ucl-45")) + (await regradeGolazo("club-50"));
+    // the reviewed reports; the ones that stay wrong (Ferran Torres, Hutchinson ×3, Palomino, Saja, Padelli, Leoni,
+    // Carlos Vinícius, Caniggia) keep their answer marked wrong
+    const REVIEWED = "99c0b6f3-1445-4f3b-8bc2-80034e326710 c303e18e-f785-4ba2-8a3e-4b8caa74af60 cb8752b7-17a3-4d56-b812-8fcb867d07f5 d101e74f-3017-4d3c-8f9d-c3a5086cb6a5 582d7800-a1da-4a20-9e8d-d3f7328ccb5a 7199c112-c44f-4bf1-a443-740be5ad97a0 603d757c-3d7f-4bdc-bd85-e329caad6f87 11f1b9b1-b0a1-4de3-b98a-4f04b77ecca1 67776f42-f6eb-4999-b0d9-6842d534e126 aa1759ff-281a-4c10-8c9b-5a4a14519385 cfa4ef03-fb4d-49bf-a607-c387d3bb2588 2be641c4-c784-4730-a8b4-f922efaedf5c f133aa0c-3b5a-40e0-908a-cbb754b2bf24 09c8f4a0-dd72-41dc-8efc-e197906216af 285b480f-4ded-4771-925d-b0bd2f096317 a961017b-7c4e-43d9-a831-12e6a52ec837 08ca750b-4ae9-457c-9928-5a0250893dd3 d3ba178e-04ac-47f2-aa47-ceef7b3f4a11 4c4ca502-f0aa-423e-885f-1c97448266c4 75013fb3-5211-43d3-9d00-87810b9773c2 da2c3300-a6d4-4d3b-a3be-22ae065177d1 e234644b-6680-47d2-b82c-a52c5da14a39 4120b8ae-5345-4134-93ac-af9f520ee965 84997606-41a7-4fe6-bd20-76f317234bf2 a58dbb97-6c25-48b0-97e3-c871de5d787d 72fe760a-5992-4f24-822e-4ba6bb0c2f27 a977e3b5-4b2b-43a2-9e54-e916745ea026 3789332a-c887-4a2d-b498-13c98f064957 cc7cbabe-afac-40e4-b749-bb818847e8d4 ef38b7d0-df4b-4592-b8db-0c9db74b0cd7 8014fc45-d3fc-4d2b-8830-b049eb1fa65e ed6341ca-c412-432c-9610-ba945a80366a bebd7e38-d037-4147-b2f9-c4c25cc90ab0 4ad28443-d09d-4d80-bdc0-89dbc4ff5d12 63c2e7ba-cb78-4fec-a030-75375e9059fe a4cb51d0-deb7-496a-9bb0-806eed421030 681712bb-b5ca-43f0-ab8e-291399ef15bd bd52dee8-1cec-4a9b-9709-a59bcecefc1d 38fad9a3-ab7a-4c9e-b1da-d9af916de762 64c446ac-1807-4375-a686-00fa20154867 17ea75f9-6db8-4bc7-89bf-beb241d7390b 22c32810-a7b8-4ec9-81e8-79846728a3a6 5230c2e5-3e63-4b11-8095-b13ff270cf28 d8a70016-0b44-4d9e-858b-726a44bbaa9c 0016c95f-b7b7-49e8-ae73-7557b55a1df9".split(" ");
+    const WRONG = new Set("cb8752b7-17a3-4d56-b812-8fcb867d07f5 cfa4ef03-fb4d-49bf-a607-c387d3bb2588 09c8f4a0-dd72-41dc-8efc-e197906216af a961017b-7c4e-43d9-a831-12e6a52ec837 4c4ca502-f0aa-423e-885f-1c97448266c4 285b480f-4ded-4771-925d-b0bd2f096317 84997606-41a7-4fe6-bd20-76f317234bf2 8014fc45-d3fc-4d2b-8830-b049eb1fa65e a4cb51d0-deb7-496a-9bb0-806eed421030 a977e3b5-4b2b-43a2-9e54-e916745ea026".split(" "));
+    const resolved = await mutate((db) => {
+      let n = 0;
+      for (const rid of REVIEWED) {
+        const r = db.reports[rid];
+        if (!r || r.status !== "open") continue;
+        r.status = "resolved"; r.resolvedAt = Date.now(); r.resolvedBy = "auto: report review 30 Nov 2026";
+        if (r.index !== null) r.markedCorrect = !WRONG.has(rid);
+        n++;
+      }
+      return n;
+    });
+    if (remarked) (globalThis as { __rabonaBoards?: Map<string, unknown> }).__rabonaBoards?.clear();
+    console.log(`[rabona] 30 Nov reports: ${remarked} answers re-marked, GOLAZO ${golazo} answers re-scored, ${resolved} reports resolved`);
+  },
+});
+
 const RUN = globalThis as { __rabonaFixes?: Promise<void>; __rabonaSlowFixes?: Promise<void> };
 export function applyDataFixes(): Promise<void> {
   RUN.__rabonaFixes ??= (async () => {
