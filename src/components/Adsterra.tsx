@@ -1,0 +1,82 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useAccount } from "@/lib/account";
+import { hasUnlimited } from "@/lib/support";
+
+/**
+ * Adsterra ad units, placed only around the game, never over it:
+ * - <Banner320 />: a 320×50 banner under the daily game and on the results page.
+ * - <NativeAd />: the Native Banner on the results page.
+ * Popunder, Social Bar and Smartlink are deliberately not used (they open tabs or cover the screen mid-game).
+ * Like AdSense (components/Ads.tsx): shown only to players without Unlimited, once their account has loaded, never on
+ * admin pages. NEXT_PUBLIC_ADSTERRA=off turns both off (read at build time).
+ * The keys are public ad-unit IDs from the Adsterra dashboard, not secrets.
+ */
+const HOST = "https://bauval.org";
+const NATIVE_KEY = "08f3e2c9194a9c99263c112037f5301f";
+const BANNER_KEY = "038cad31b4f527b7bd98ccebe6845d55";
+const OFF = process.env.NEXT_PUBLIC_ADSTERRA === "off";
+
+function useShowAds() {
+  const { data } = useAccount();
+  const path = usePathname();
+  return !OFF && !!data && !path.startsWith("/admin") && !hasUnlimited(data);
+}
+
+const Label = () => <p className="mb-1 text-center text-[10px] uppercase tracking-[.2em] text-dim">Ad</p>;
+
+/** Native Banner: Adsterra's script fills the container div with matching ad cards. */
+export function NativeAd({ className = "" }: { className?: string }) {
+  const show = useShowAds();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = ref.current;
+    if (!show || !box) return;
+    box.innerHTML = "";
+    const c = document.createElement("div");
+    c.id = `container-${NATIVE_KEY}`;
+    box.appendChild(c);
+    const s = document.createElement("script");
+    s.async = true;
+    s.setAttribute("data-cfasync", "false");
+    s.src = `${HOST}/21/${NATIVE_KEY}`;
+    box.appendChild(s);
+    return () => { box.innerHTML = ""; };
+  }, [show]);
+  if (!show) return null;
+  return (
+    <aside aria-label="Advertisement" className={className}>
+      <Label />
+      <div ref={ref} />
+    </aside>
+  );
+}
+
+/**
+ * 320×50 banner. Adsterra's script reads the global atOptions and puts its ad frame next to its own <script> tag,
+ * so both are added inside a fixed 320×50 box (nothing on the page moves when the ad arrives). One per page, since
+ * atOptions is global.
+ */
+export function Banner320({ className = "" }: { className?: string }) {
+  const show = useShowAds();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = ref.current;
+    if (!show || !box) return;
+    box.innerHTML = "";
+    (window as unknown as { atOptions: object }).atOptions = { key: BANNER_KEY, format: "iframe", height: 50, width: 320, params: {} };
+    const s = document.createElement("script");
+    s.setAttribute("data-cfasync", "false");
+    s.src = `${HOST}/22/${BANNER_KEY}`;
+    box.appendChild(s);
+    return () => { box.innerHTML = ""; };
+  }, [show]);
+  if (!show) return null;
+  return (
+    <aside aria-label="Advertisement" className={`mx-auto w-[320px] max-w-full ${className}`}>
+      <Label />
+      <div ref={ref} className="h-[50px] w-[320px] max-w-full overflow-hidden" />
+    </aside>
+  );
+}

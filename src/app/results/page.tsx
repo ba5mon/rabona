@@ -10,6 +10,7 @@ import { Reminders } from "@/components/Reminders";
 import { CATEGORY_LABELS, MAX_SCORE, RARITY_TIERS, TIER_BY_ID, type ResultsPayload } from "@/lib/shared";
 import { T } from "@/components/T";
 import { PixelIcon } from "@/components/PixelIcon";
+import { Banner320, NativeAd } from "@/components/Adsterra";
 
 const shift = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -150,6 +151,8 @@ function Results() {
         <Stat label="Personal best" value={r.personalBest ?? "—"} />
       </section>
 
+      <Banner320 />
+
       {r.played && (
         <section className="card p-5">
           <p className="text-xs font-bold uppercase tracking-[.2em] text-muted"><T>{"Rarity breakdown"}</T></p>
@@ -244,6 +247,8 @@ function Results() {
           );
         })}
       </section>
+
+      <NativeAd />
 
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Link href="/leaderboard" className="btn-ghost"><T>{"Leaderboards"}</T></Link>
