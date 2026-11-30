@@ -246,7 +246,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <main className={`mx-auto min-h-dvh w-full max-w-5xl flex-1 px-4 pt-6 ${inGame ? "pb-10" : "pb-16"}`}>{children}<SiteAds inGame={inGame} /></main>
       {!inGame && (
-        <footer className="mx-auto w-full max-w-5xl px-4 pb-8 text-sm text-dim">
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-24 text-sm text-dim lg:pb-8">
           <T>{"RABONA is an independent fan game about association football. Daily reset 00:00 UTC. ·"}</T>{" "}
           <Link href="/privacy" className="underline hover:text-muted"><T>{"Privacy"}</T></Link> ·{" "}
           <Link href="/terms" className="underline hover:text-muted"><T>{"Terms"}</T></Link> ·{" "}

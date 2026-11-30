@@ -57,8 +57,10 @@ export function NativeAd({ className = "" }: { className?: string }) {
  * 320×50 banner. Adsterra's script reads the global atOptions and puts its ad frame next to its own <script> tag,
  * so both are added inside a fixed 320×50 box (nothing on the page moves when the ad arrives). One per page, since
  * atOptions is global.
+ * sticky: on phones (below lg) it is pinned to the bottom of the screen; from lg up it sits at the end of the page.
+ * Used only outside the game screens, so it never covers a game or its keyboard (Shell.tsx pads the page for it).
  */
-export function Banner320({ className = "" }: { className?: string }) {
+export function Banner320({ className = "", sticky = false }: { className?: string; sticky?: boolean }) {
   const show = useShowAds();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -74,9 +76,13 @@ export function Banner320({ className = "" }: { className?: string }) {
   }, [show]);
   if (!show) return null;
   return (
-    <aside aria-label="Advertisement" className={`mx-auto w-[320px] max-w-full ${className}`}>
-      <Label />
-      <div ref={ref} className="h-[50px] w-[320px] max-w-full overflow-hidden" />
+    <aside aria-label="Advertisement"
+      className={sticky
+        ? `fixed inset-x-0 bottom-0 z-40 border-t-4 border-edge bg-[#0d0a24] pt-1 lg:static lg:border-0 lg:bg-transparent lg:pt-0 ${className}`
+        : `mx-auto w-[320px] max-w-full ${className}`}
+      style={sticky ? { paddingBottom: "max(4px, env(safe-area-inset-bottom))" } : undefined}>
+      <div className={sticky ? "hidden lg:block" : ""}><Label /></div>
+      <div ref={ref} className="mx-auto h-[50px] w-[320px] max-w-full overflow-hidden" />
     </aside>
   );
 }
@@ -87,7 +93,7 @@ export function SiteAds({ inGame }: { inGame: boolean }) {
   return (
     <div key={path} className="mt-10 space-y-6">
       {!inGame && <NativeAd />}
-      <Banner320 />
+      <Banner320 sticky={!inGame} />
     </div>
   );
 }
