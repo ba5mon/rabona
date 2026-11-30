@@ -7,7 +7,7 @@ import { hasUnlimited } from "@/lib/support";
 /**
  * Adsterra ad units, on every page (from <SiteAds /> in Shell.tsx, at the end of the page content), never over a game:
  * - <Banner320 />: a 320×50 banner on every page, under the game on the game screens.
- * - <NativeAd />: the Native Banner on every page except the game screens.
+ * - <NativeAd />: the Native Banner (a row of 4 small cards, see globals.css) on every page, below the game on the game screens.
  * Popunder (removed 30 Nov 2026 at the owner's request), Social Bar and Smartlink are not used.
  * Like AdSense (components/Ads.tsx): shown only to players without Unlimited, once their account has loaded, never on
  * admin pages. NEXT_PUBLIC_ADSTERRA=off turns both off (read at build time).
@@ -92,7 +92,7 @@ export function SiteAds({ inGame }: { inGame: boolean }) {
   const path = usePathname();
   return (
     <div key={path} className="mt-10 space-y-6">
-      {!inGame && <NativeAd />}
+      <NativeAd />
       <Banner320 sticky={!inGame} />
     </div>
   );
