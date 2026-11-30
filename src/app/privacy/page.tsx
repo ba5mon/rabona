@@ -52,7 +52,7 @@ export default function PrivacyPage() {
 
       <Section title="Advertising">
         <p>
-          If you don&apos;t have RABONA Unlimited (a subscription, the Founder&apos;s Pass or a voucher), we show ads from Google AdSense and Adsterra (a small banner under the daily game, and ads on the results page; never on top of the game).
+          If you don&apos;t have RABONA Unlimited (a subscription, the Founder&apos;s Pass or a voucher), we show ads from Google AdSense and Adsterra (banners and ad cards at the bottom of our pages and, on pages outside the games, an ad that may open in a new tab when you click; never during or on top of a game).
           Google and its partners use cookies and similar technologies to show ads, limit how often you see the same one and measure them.
           Where you allow it, these ads can be personalised based on your visits to RABONA and other websites.
           Players with Unlimited see no ads, and the ad code isn&apos;t loaded for them.
