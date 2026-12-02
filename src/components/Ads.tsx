@@ -16,7 +16,7 @@ import { hasUnlimited } from "@/lib/support";
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 const SCRIPT_ID = "adsense";
 
-/** Slot ID of the in-page 300×250 unit (AdSense → Ads → By ad unit → Display ads). Unset: MyBid keeps the slot. */
+/** Slot ID of the in-page 300×250 unit (AdSense → Ads → By ad unit → Display ads). Unset: no in-page unit, Auto ads only. */
 export const ADSENSE_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT;
 
 function useShowAdSense() {
@@ -30,7 +30,7 @@ declare global {
 }
 
 /**
- * An in-page AdSense 300×250 unit. It sits directly in the page, not in a sandboxed frame like MyBid's: AdSense forbids
+ * An in-page AdSense 300×250 unit. It sits directly in the page, not in a frame: AdSense forbids
  * its ads inside a frame, and Google already puts each ad in its own cross-origin frame. Fixed size, so nothing on the
  * page moves when the ad arrives. Render it with a key per page so every page asks for a fresh ad.
  */
@@ -68,4 +68,15 @@ export function Ads() {
   }, [show]);
 
   return null;
+}
+
+/**
+ * The ad block at the end of every page (from Shell.tsx), never over a game. Google AdSense only: MyBid was removed on
+ * 2 Dec 2026 (and Adsterra before it, after one of its ads redirected a player to an SMS scam). Keyed by path, so each
+ * page asks for a fresh ad. The bottom anchor comes from AdSense Auto ads (dashboard setting), not from here.
+ */
+export function SiteAds() {
+  const path = usePathname();
+  if (!ADSENSE_SLOT) return null;
+  return <div key={path} className="mt-10"><AdSenseUnit /></div>;
 }
