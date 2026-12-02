@@ -529,13 +529,3 @@ html[lang="ar"] .lt-head { font-family: var(--font-arabic), var(--font-press-sta
   .lt-g1 { grid-template-columns: 1.6rem minmax(0,1fr) 2.6rem var(--pts, 3.4rem); }
   .lt-g2 { grid-template-columns: 1.6rem minmax(0,1fr) 2.6rem 2.6rem var(--pts, 3.4rem); }
 }
-
-/* Adsterra Native Banner (components/Adsterra.tsx): one row of 4 small cards instead of Adsterra's own layout,
-   which stacks the 4 ads as full-width photos on phones. Every ad stays visible; only sizes change. */
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__stand { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important; height: auto !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__bn-container { width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; padding: 0 !important; margin: 0 !important; flex: none !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__bn { width: 100% !important; height: auto !important; margin: 0 !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__link { width: 100% !important; height: 100% !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__img-container { width: 100% !important; height: auto !important; aspect-ratio: 1 / 1; overflow: hidden !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__img { width: 100% !important; height: 100% !important; background-size: cover !important; background-position: center !important; }
-#container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__title { font-size: 10px !important; line-height: 1.3 !important; height: auto !important; max-height: 2.6em !important; min-height: 0 !important; padding: 0 2px !important; margin: 4px 0 0 !important; box-sizing: content-box !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; white-space: normal !important; text-align: center !important; }
