@@ -10,14 +10,15 @@ import { hasUnlimited } from "@/lib/support";
  *   at the end of the page from lg up and on the game screens.
  * Shown only to players without Unlimited, once their account has loaded, never on admin pages.
  * NEXT_PUBLIC_MYBID=off turns them off (read at build time).
- * Site ID and banner IDs are public ad IDs from the MyBid dashboard, not secrets.
+ * Banner IDs (and the site ID in public/ad-frame.html) are public ad IDs from the MyBid dashboard, not secrets.
  *
  * Every banner runs in its own sandboxed frame: on 2 Dec 2026 an Adsterra ad running in our page redirected a player's
  * whole tab to an SMS scam (brainpulse.site). The sandbox allows scripts and new tabs (tapping an ad still opens the
  * advertiser) but not top navigation, so no ad can send the RABONA tab anywhere. No allow-same-origin: with srcdoc that
- * would give the frame our origin, and it could lift its own sandbox. Any MyBid "In-page" format stays inside its frame.
+ * would let it lift its own sandbox. Any MyBid "In-page" format stays inside its frame.
+ * The frame is public/ad-frame.html (a real URL, so MyBid sees the page and domain: from srcdoc it saw neither and served
+ * nothing). That file holds the site ID (474746), the dark color scheme and the storage shim.
  */
-const SITE_ID = "474746";
 const BANNER_300x250 = "2032864";
 const BANNER_300x100 = "2032863";
 const OFF = process.env.NEXT_PUBLIC_MYBID === "off";
@@ -29,26 +30,12 @@ function useShowAds() {
 }
 
 const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
-// color-scheme matches the site's (dark): when a frame's scheme differs from the page's, the browser paints it white.
-const BASE_CSS = "html,body{margin:0;padding:0;background:transparent;color-scheme:dark;overflow:hidden;display:flex;justify-content:center}";
-
-/**
- * Runs first in every ad frame. Without allow-same-origin the frame has no storage, so localStorage, sessionStorage and
- * document.cookie throw a SecurityError and ad scripts give up. This puts in-memory versions in their place, kept only
- * while the frame is open.
- */
-const STORAGE_SHIM = `<script>(function(){function mem(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,"cookie",{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+"="+jar[k]}).join("; ")},set:function(v){var p=String(v).split(";")[0],i=p.indexOf("=");if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}}})()<\/script>`;
-
-/** The frame's page: dark scheme, the storage shim, MyBid's site script, and the banner's slot. */
-function adDoc(bannerId: string) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><base target="_blank"><style>${BASE_CSS}</style>${STORAGE_SHIM}<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="${SITE_ID}"><\/script></head><body><div data-banner-id="${bannerId}"></div></body></html>`;
-}
 
 const Label = () => <p className="mb-1 text-center text-[10px] uppercase tracking-[.2em] text-dim">Ad</p>;
 
 function Frame({ bannerId, w, h }: { bannerId: string; w: number; h: number }) {
   return (
-    <iframe title="Advertisement" sandbox={SANDBOX} srcDoc={adDoc(bannerId)} scrolling="no" width={w} height={h}
+    <iframe title="Advertisement" sandbox={SANDBOX} src={`/ad-frame.html?b=${bannerId}`} scrolling="no" width={w} height={h}
       className="mx-auto block max-w-full overflow-hidden border-0" style={{ width: w, height: h }} />
   );
 }
