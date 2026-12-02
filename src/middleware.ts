@@ -27,6 +27,19 @@ async function toCanonical(req: NextRequest): Promise<NextResponse | null> {
   return res;
 }
 
+/**
+ * The ads subdomain (ads.playrabona.app, a second custom domain on the same service) serves only the pinned banner's
+ * page (components/Adsterra.tsx, BANNER). Anything else asked there goes to the same path on the site's own domain,
+ * and no player cookie is ever set on it.
+ */
+function adsHost(req: NextRequest): NextResponse | null {
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0];
+  if (!host.startsWith("ads.")) return null;
+  if (req.nextUrl.pathname === "/ad-banner.html") return NextResponse.next();
+  const origin = canonicalOrigin() ?? `https://${host.slice(4)}`;
+  return NextResponse.redirect(`${origin}${req.nextUrl.pathname}${req.nextUrl.search}`, 308);
+}
+
 /** The request's cookie header with these values set (replacing any already there). */
 function withCookies(header: string | null, set: Record<string, string>) {
   const kept = (header ?? "").split(";").map((c) => c.trim()).filter((c) => c && !(c.split("=")[0] in set));
@@ -35,6 +48,8 @@ function withCookies(header: string | null, set: Record<string, string>) {
 
 /** Anonymous identity: every visitor gets a random, httpOnly player id. No account required. */
 export async function middleware(req: NextRequest) {
+  const ads = adsHost(req);
+  if (ads) return ads;
   const moved = await toCanonical(req);
   if (moved) return moved;
   const closed = gate(req);

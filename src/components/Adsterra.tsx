@@ -122,10 +122,30 @@ const BAR_H = "calc(58px + env(safe-area-inset-bottom))";
  * (owner's request, 2 Dec 2026). It never covers anything:
  * - A spacer of the same height ends the page, so the last thing on any page can always be scrolled above the bar.
  * - The bar is a fixed 320×50 sandboxed frame inside a thin strip: an ad can't grow, cover the screen or move the tab.
- *   The frame loads public/ad-banner.html (a real address on our domain): in a srcdoc frame the banner stayed empty.
+ *   The frame loads public/ad-banner.html; see BANNER for where from.
  * - It hides while the player types (the phone keyboard would push it over the answer box).
  * - The menu (z-50), the name prompt (z-60) and Keepy-Uppy in full screen (z-100) all sit above it (z-40).
  */
+/**
+ * Where the pinned banner's frame comes from. Adsterra's banner only fills when it runs with a real origin of its own
+ * (owner's test, 2 Dec 2026: empty in our locked frame, an ad when public/ad-banner.html was opened on its own), and
+ * the locked frame gives it none. So, once NEXT_PUBLIC_AD_BANNER_URL is set (read at build time; e.g.
+ * https://ads.playrabona.app/ad-banner.html, a second custom domain on the same Render service, see middleware.ts),
+ * the frame loads from that separate address and also gets allow-same-origin. That's safe only because the origin
+ * differs from ours: the ad gets that subdomain's origin, can't read or script the RABONA page, and still can't
+ * navigate the tab (no allow-top-navigation). Never give allow-same-origin to a frame on our own origin.
+ * Unset (or not an https ads.* address): /ad-banner.html in the fully locked frame, as before.
+ */
+const BANNER = (() => {
+  const raw = process.env.NEXT_PUBLIC_AD_BANNER_URL || "";
+  try {
+    const u = new URL(raw);
+    // only an ads.* host (middleware.ts serves just this page there), never the site's own origin
+    if (u.protocol === "https:" && u.hostname.startsWith("ads.")) return { src: u.href, sandbox: `${SANDBOX} allow-same-origin` };
+  } catch {}
+  return { src: "/ad-banner.html", sandbox: SANDBOX };
+})();
+
 export function StickyBanner() {
   const show = useShowAds();
   const typing = useTyping();
@@ -138,7 +158,7 @@ export function StickyBanner() {
         className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-edge bg-[#0d0a24] pt-1"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {/* keyed by path: each page asks for a fresh banner */}
-        <iframe key={path} title="Advertisement" sandbox={SANDBOX} src="/ad-banner.html" scrolling="no" width={320} height={50}
+        <iframe key={path} title="Advertisement" sandbox={BANNER.sandbox} src={BANNER.src} scrolling="no" width={320} height={50}
           className="mx-auto block h-[50px] w-[320px] max-w-full overflow-hidden border-0" />
       </aside>
     </>

@@ -1,9 +1,9 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <!-- The Adsterra 320x50 banner pinned to the bottom of every page (components/Adsterra.tsx, StickyBanner).
-     Loaded in a sandboxed iframe (scripts and new tabs only: no same-origin, no top navigation), so an ad can't reach
-     the RABONA page or redirect the tab. A real URL on our domain instead of srcdoc: Adsterra's banner needs to see
-     playrabona.app as the page's address and referrer, and stays empty in an address-less srcdoc frame (2 Dec 2026).
+     Loaded in a sandboxed iframe with no top navigation, so an ad can't redirect the RABONA tab. Served from
+     ads.playrabona.app once NEXT_PUBLIC_AD_BANNER_URL is set (see BANNER in Adsterra.tsx): the banner only fills with a
+     real origin of its own, and only a separate origin can safely get one.
      The key is a public ad-unit ID from the Adsterra dashboard, not a secret. -->
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
