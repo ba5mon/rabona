@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { hasUnlimited } from "@/lib/support";
+import { ADSENSE_SLOT, AdSenseUnit } from "@/components/Ads";
 
 /**
  * MyBid ads (replaced Adsterra on 2 Dec 2026), at the end of every page from <SiteAds /> in Shell.tsx, never over a game:
@@ -71,9 +72,14 @@ export function Banner300x100({ className = "", sticky = false }: { className?: 
   );
 }
 
-/** The ad block at the end of every page. Keyed by path, so each page gets fresh ads. */
+/**
+ * The ad block at the end of every page. Keyed by path, so each page gets fresh ads.
+ * Once NEXT_PUBLIC_ADSENSE_SLOT is set (after AdSense approves the site), Google's in-page unit replaces both MyBid
+ * banners; the bottom anchor then comes from AdSense Auto ads (turn on "Anchor ads" in the AdSense dashboard).
+ */
 export function SiteAds({ inGame }: { inGame: boolean }) {
   const path = usePathname();
+  if (ADSENSE_SLOT) return <div key={path} className="mt-10"><AdSenseUnit /></div>;
   return (
     <div key={path} className="mt-10 space-y-6">
       <Banner300x250 />

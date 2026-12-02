@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { hasUnlimited } from "@/lib/support";
@@ -16,10 +16,46 @@ import { hasUnlimited } from "@/lib/support";
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 const SCRIPT_ID = "adsense";
 
-export function Ads() {
+/** Slot ID of the in-page 300×250 unit (AdSense → Ads → By ad unit → Display ads). Unset: MyBid keeps the slot. */
+export const ADSENSE_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT;
+
+function useShowAdSense() {
   const { data } = useAccount();
   const path = usePathname();
-  const show = !!ADSENSE_CLIENT && !!data && !path.startsWith("/admin") && !hasUnlimited(data);
+  return !!ADSENSE_CLIENT && !!data && !path.startsWith("/admin") && !hasUnlimited(data);
+}
+
+declare global {
+  interface Window { adsbygoogle?: unknown[] }
+}
+
+/**
+ * An in-page AdSense 300×250 unit. It sits directly in the page, not in a sandboxed frame like MyBid's: AdSense forbids
+ * its ads inside a frame, and Google already puts each ad in its own cross-origin frame. Fixed size, so nothing on the
+ * page moves when the ad arrives. Render it with a key per page so every page asks for a fresh ad.
+ */
+export function AdSenseUnit({ className = "" }: { className?: string }) {
+  const show = useShowAdSense() && !!ADSENSE_SLOT;
+  const pushed = useRef(false);
+
+  useEffect(() => {
+    if (!show || pushed.current) return;
+    pushed.current = true;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* ad blocker or no fill: leave it empty */ }
+  }, [show]);
+
+  if (!show) return null;
+  return (
+    <aside aria-label="Advertisement" className={`mx-auto w-[300px] max-w-full ${className}`}>
+      <p className="mb-1 text-center text-[10px] uppercase tracking-[.2em] text-dim">Ad</p>
+      <ins className="adsbygoogle" style={{ display: "inline-block", width: 300, height: 250 }}
+        data-ad-client={ADSENSE_CLIENT} data-ad-slot={ADSENSE_SLOT} />
+    </aside>
+  );
+}
+
+export function Ads() {
+  const show = useShowAdSense();
 
   useEffect(() => {
     if (!show || document.getElementById(SCRIPT_ID)) return;
