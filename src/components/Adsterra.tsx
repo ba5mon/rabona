@@ -17,7 +17,7 @@ import { hasUnlimited } from "@/lib/support";
  */
 const HOST = "https://bauval.org";
 const NATIVE_KEY = "08f3e2c9194a9c99263c112037f5301f";
-const BANNER_KEY = "038cad31b4f527b7bd98ccebe6845d55";
+// The 320×50 banner key (038cad31…) lives in public/ad-banner.html.
 const OFF = process.env.NEXT_PUBLIC_ADSTERRA === "off";
 
 function useShowAds() {
@@ -122,6 +122,7 @@ const BAR_H = "calc(58px + env(safe-area-inset-bottom))";
  * (owner's request, 2 Dec 2026). It never covers anything:
  * - A spacer of the same height ends the page, so the last thing on any page can always be scrolled above the bar.
  * - The bar is a fixed 320×50 sandboxed frame inside a thin strip: an ad can't grow, cover the screen or move the tab.
+ *   The frame loads public/ad-banner.html (a real address on our domain): in a srcdoc frame the banner stayed empty.
  * - It hides while the player types (the phone keyboard would push it over the answer box).
  * - The menu (z-50), the name prompt (z-60) and Keepy-Uppy in full screen (z-100) all sit above it (z-40).
  */
@@ -130,8 +131,6 @@ export function StickyBanner() {
   const typing = useTyping();
   const path = usePathname();
   if (!show) return null;
-  const opts = JSON.stringify({ key: BANNER_KEY, format: "iframe", height: 50, width: 320, params: {} });
-  const doc = adDoc(`<script>atOptions=${opts}<\/script><script data-cfasync="false" src="${HOST}/22/${BANNER_KEY}"><\/script>`);
   return (
     <>
       <div aria-hidden style={{ height: BAR_H }} />
@@ -139,7 +138,7 @@ export function StickyBanner() {
         className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-edge bg-[#0d0a24] pt-1"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {/* keyed by path: each page asks for a fresh banner */}
-        <iframe key={path} title="Advertisement" sandbox={SANDBOX} srcDoc={doc} scrolling="no" width={320} height={50}
+        <iframe key={path} title="Advertisement" sandbox={SANDBOX} src="/ad-banner.html" scrolling="no" width={320} height={50}
           className="mx-auto block h-[50px] w-[320px] max-w-full overflow-hidden border-0" />
       </aside>
     </>
