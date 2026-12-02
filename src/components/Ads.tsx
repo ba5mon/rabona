@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useAccount } from "@/lib/account";
 import { hasUnlimited } from "@/lib/support";
+import { NativeAd } from "@/components/Adsterra";
 
 /**
  * Google AdSense (Auto ads: where ads appear is set in the AdSense dashboard, not here).
@@ -71,12 +72,16 @@ export function Ads() {
 }
 
 /**
- * The ad block at the end of every page (from Shell.tsx), never over a game. Google AdSense only: MyBid was removed on
- * 2 Dec 2026 (and Adsterra before it, after one of its ads redirected a player to an SMS scam). Keyed by path, so each
- * page asks for a fresh ad. The bottom anchor comes from AdSense Auto ads (dashboard setting), not from here.
+ * The ad block at the end of every page (from Shell.tsx), never over a game: Adsterra's row of native ad cards, then the
+ * AdSense 300×250 once its slot is set. Keyed by path, so each page asks for fresh ads. The banner pinned to the bottom
+ * of the screen is <StickyBanner /> (components/Adsterra.tsx), also from Shell.tsx. MyBid was removed on 2 Dec 2026.
  */
 export function SiteAds() {
   const path = usePathname();
-  if (!ADSENSE_SLOT) return null;
-  return <div key={path} className="mt-10"><AdSenseUnit /></div>;
+  return (
+    <div key={path} className="mt-10 space-y-6">
+      <NativeAd />
+      {ADSENSE_SLOT && <AdSenseUnit />}
+    </div>
+  );
 }
