@@ -33,7 +33,7 @@ const Label = () => <p className="mb-1 text-center text-[10px] uppercase trackin
  * No allow-same-origin: with srcdoc that would give the frame our origin, and it could lift its own sandbox.
  */
 const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
-const BASE_CSS = "html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif;color:#fff6e3}";
+const BASE_CSS = "html,body{margin:0;padding:0;background:transparent;color-scheme:dark;overflow:hidden;font-family:system-ui,sans-serif;color:#fff6e3}";
 
 /** The Native Banner's own layout, replaced by one row of 4 small cards (every ad stays visible; only sizes change). */
 const NATIVE_CSS = `
@@ -45,12 +45,22 @@ const NATIVE_CSS = `
 #container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__img { width: 100% !important; height: 100% !important; background-size: cover !important; background-position: center !important; }
 #container-08f3e2c9194a9c99263c112037f5301f .container-08f3e2c9194a9c99263c112037f5301f__title { font-size: 10px !important; line-height: 1.3 !important; height: auto !important; max-height: 2.6em !important; min-height: 0 !important; padding: 0 2px !important; margin: 4px 0 0 !important; box-sizing: content-box !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; white-space: normal !important; text-align: center !important; }`;
 
-/** The frame's page: our CSS, the ad, and (native only) a small script that reports the content height to the parent. */
+/**
+ * Runs first in every ad frame. Without allow-same-origin the frame has no storage, so localStorage, sessionStorage and
+ * document.cookie throw a SecurityError and Adsterra's banner script gives up (the empty 320×50, 2 Dec 2026). This puts
+ * in-memory versions in their place, kept only while the frame is open.
+ */
+const STORAGE_SHIM = `<script>(function(){function mem(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,"cookie",{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+"="+jar[k]}).join("; ")},set:function(v){var p=String(v).split(";")[0],i=p.indexOf("=");if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}}})()<\/script>`;
+
+/**
+ * The frame's page: our CSS, the storage shim, the ad, and (native only) a script that reports the content height.
+ * color-scheme matches the site's (dark): when a frame's scheme differs from the page's, the browser paints it white.
+ */
 function adDoc(body: string, css = "", reportHeight = false) {
   const report = reportHeight
     ? `<script>(function(){var last=-1;function s(){var h=document.body.scrollHeight;if(h!==last){last=h;parent.postMessage({rabonaAd:1,h:h},"*")}}new ResizeObserver(s).observe(document.body);setInterval(s,1000);s()})()<\/script>`
     : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>${BASE_CSS}${css}</style></head><body>${body}${report}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><base target="_blank"><style>${BASE_CSS}${css}</style>${STORAGE_SHIM}</head><body>${body}${report}</body></html>`;
 }
 
 /** Native Banner: Adsterra's script fills the container div with matching ad cards; the frame grows to fit them. */
