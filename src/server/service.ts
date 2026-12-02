@@ -129,6 +129,13 @@ export function completedDates(db: { plays: Record<string, Record<string, PlayRe
   return Object.keys(db.plays).filter((d) => db.plays[d][playerId]?.finishedAt).sort();
 }
 
+/** The days that count toward a player's streak: finished daily games plus days an admin credited (PlayerRec.streakCredits). */
+export function streakDates(db: { plays: Record<string, Record<string, PlayRec>>; players: Record<string, PlayerRec> }, playerId: string): string[] {
+  const done = completedDates(db, playerId);
+  const credits = db.players[playerId]?.streakCredits;
+  return credits?.length ? [...new Set([...done, ...credits])].sort() : done;
+}
+
 export function streaks(dates: string[], today = dateKey()) {
   const set = new Set(dates);
   let current = 0;
@@ -204,7 +211,7 @@ export async function dailyInfo(playerId: string): Promise<DailyInfo> {
       categories: questionsFor(date).map((q) => q.category),
       realPlayersToday: poolPlays(db.plays[date]).length,
       player: pub(player),
-      streak: streaks(completedDates(db, playerId)).current,
+      streak: streaks(streakDates(db, playerId)).current,
       scoreSoFar: play ? totalFor(play) : 0,
       goalsSoFar: play ? play.answers.filter((a) => a?.key).length : 0,
       friendRequests: Object.keys(db.players[playerId]?.friendRequestsIn ?? {}).length,
@@ -483,7 +490,7 @@ export async function leaderboard(
       const p = db.players[id];
       return {
         rank: ranks[i], playerId: id, name: p.name, avatar: p.avatar, score: v.score, games: v.games,
-        streak: streaks(completedDates(db, id), today).current, isYou: id === playerId, vip: hasUnlimited(p),
+        streak: streaks(streakDates(db, id), today).current, isYou: id === playerId, vip: hasUnlimited(p),
         holds: badges.get(id) ?? [], look: lookFrom(p.equipped),
       };
     };
@@ -525,7 +532,7 @@ export async function profile(playerId: string): Promise<ProfilePayload> {
     });
     const best = history.reduce<{ score: number; date: string } | null>((m, h) => (!m || h.score > m.score ? h : m), null);
     const total = history.reduce((t, h) => t + h.score, 0);
-    const st = streaks(dates, today);
+    const st = streaks(streakDates(db, playerId), today);
     return {
       player: pub(me),
       stats: {

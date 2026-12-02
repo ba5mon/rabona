@@ -3,7 +3,7 @@ import { ACHIEVEMENTS, AWARD_COINS, DAILY_RANK_COINS, DAILY_TASKS, KEEPY_RANK_CO
 import { arcadeOpen, SCORES_FROM } from "./arcade";
 import { settleAwards } from "./awards";
 import { addDays, dateKey } from "./daily";
-import { completedDates, completedPlays, ensurePlayer, streaks, totalFor } from "./service";
+import { completedDates, completedPlays, ensurePlayer, streakDates, streaks, totalFor } from "./service";
 import { mutate, read, type PlayerRec } from "./store";
 
 /**
@@ -55,7 +55,7 @@ function metrics(db: Db, p: PlayerRec): Record<Metric, number> {
   for (const day of Object.values(db.arcade)) { const r = day[p.id]; if (r && r.at >= SCORES_FROM) keepyBest = Math.max(keepyBest, r.best); }
   const won = (k: "week" | "month" | "year") => Object.values(db.awards[k]).filter((a) => a.playerId === p.id).length;
   return {
-    games: dates.length, longestStreak: streaks(dates).longest, bestScore, perfectGames: perfect,
+    games: dates.length, longestStreak: streaks(streakDates(db, p.id)).longest, bestScore, perfectGames: perfect,
     rareAnswers: rare, legendaryAnswers: legendary, millionAnswers: million,
     unlimitedCorrect: p.unlimited?.correct ?? 0, keepyBest, friends: p.friends.length,
     bestDailyRank: p.bestDailyRank ?? 0, weekTrophies: won("week"), monthTrophies: won("month"), yearTrophies: won("year"),

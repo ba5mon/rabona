@@ -41,6 +41,11 @@ export interface PlayerRec {
   /** Best finishes on the daily table and the Keepy-Uppy table (1 = first), set when days are settled. */
   bestDailyRank?: number;
   bestKeepyRank?: number;
+  /**
+   * Days an admin credited to this player's streak (a day lost to a site problem, e.g. an ad redirect), UTC dates.
+   * They count for the streak only (src/server/service.ts streakDates), not as games, scores or coin payouts.
+   */
+  streakCredits?: string[];
   /** Set once the player changes their kit (the "Kit man" achievement). */
   kitChanged?: boolean;
   /** Store: items owned and what's worn in each slot (src/lib/store-items.ts). */

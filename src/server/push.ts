@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "crypto";
 import webpush from "web-push";
 import { dateKey } from "./daily";
-import { completedDates, GameError, streaks } from "./service";
+import { GameError, streakDates, streaks } from "./service";
 import { mutate, read, type PushSubRec } from "./store";
 
 /**
@@ -135,7 +135,7 @@ export async function sendDueReminders(now = Date.now()): Promise<number> {
         sub.lastSentDate = local.date;
         if (!db.players[sub.playerId]) { delete db.pushSubs[k]; continue; }
         if (db.plays[today]?.[sub.playerId]?.finishedAt) continue; // already played today's seven
-        const streak = streaks(completedDates(db, sub.playerId), today).current;
+        const streak = streaks(streakDates(db, sub.playerId), today).current;
         out.push({ k, sub: { ...sub }, streak });
       }
       return out;
