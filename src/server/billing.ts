@@ -28,7 +28,7 @@ export { isActive };
 const API_KEY = process.env.PADDLE_API_KEY ?? "";
 const PRICE_ID = process.env.PADDLE_PRICE_ID ?? ""; // $5 / month
 const PRICE_ID_YEARLY = process.env.PADDLE_PRICE_ID_YEARLY ?? ""; // $45 / year
-const PRICE_ID_LIFETIME = process.env.PADDLE_PRICE_ID_LIFETIME ?? ""; // $30 once: Founder's Pass (a one-time price)
+const PRICE_ID_LIFETIME = process.env.PADDLE_PRICE_ID_LIFETIME ?? ""; // $10 once: Founder's Pass (a one-time price; $30 until 2 Dec 2026)
 /** Yearly is offered only once its price is configured. */
 export const YEARLY_ENABLED = !!PRICE_ID_YEARLY;
 export const PADDLE_ENABLED = !!(API_KEY && PRICE_ID);

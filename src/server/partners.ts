@@ -1,7 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { PARTNERS, PAYOUT_BASE, REF_COOKIE, partnerId, partnerKeyEnv, type PayoutPlan } from "@/lib/partners";
+import { FOUNDER_PRICE_CUT_AT, PARTNERS, PAYOUT_BASE, PAYOUT_BASE_LIFETIME_BEFORE_CUT, REF_COOKIE, partnerId, partnerKeyEnv, type PayoutPlan } from "@/lib/partners";
 import { mutate, read, type PartnerSaleRec } from "./store";
 import { isActive } from "./access";
 import { GameError } from "./service";
@@ -77,8 +77,11 @@ export async function refundPartnerSale(transactionId: string) {
   await mutate((db) => { const s = db.partnerSales[transactionId]; if (s) s.refunded = true; });
 }
 
+/** What a payment's share is worked out on: its plan's PAYOUT_BASE, or the old $30 base for Founder's Passes sold before the price cut. */
+const baseOf = (s: PartnerSaleRec & { plan: PayoutPlan }) =>
+  s.plan === "lifetime" && s.at < FOUNDER_PRICE_CUT_AT ? PAYOUT_BASE_LIFETIME_BEFORE_CUT : PAYOUT_BASE[s.plan];
 /** The partner's cut of one payment, in US cents (rounded to the cent). */
-const shareOf = (s: PartnerSaleRec, share: number | null) => (share && s.plan ? Math.round(PAYOUT_BASE[s.plan] * share) : 0);
+const shareOf = (s: PartnerSaleRec, share: number | null) => (share && s.plan ? Math.round(baseOf({ ...s, plan: s.plan }) * share) : 0);
 
 export interface PartnerSale { at: number; player?: string; plan: PayoutPlan | null; renewal: boolean; refunded: boolean; currency: string; total: number; earnings: number | null; share: number }
 export interface PartnerStats {

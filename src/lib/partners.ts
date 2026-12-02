@@ -17,9 +17,12 @@ export const PARTNERS: Record<string, Partner> = {
 /**
  * What a partner's share is worked out on, per payment, in US cents: the full price minus the 10% partner discount
  * and Paddle's 5% (both of the full price), so 85% of it. Monthly $5 → $4.25, yearly $45 → $38.25, Founder's Pass
- * $30 → $25.50. The same for renewals.
+ * $10 → $8.50. The same for renewals.
  */
-export const PAYOUT_BASE = { monthly: 425, yearly: 3825, lifetime: 2550 } as const;
+export const PAYOUT_BASE = { monthly: 425, yearly: 3825, lifetime: 850 } as const;
+/** The Founder's Pass cost $30 until FOUNDER_PRICE_CUT_AT: passes sold before it keep the old base ($25.50). */
+export const FOUNDER_PRICE_CUT_AT = Date.parse("2026-12-02T14:06:00Z");
+export const PAYOUT_BASE_LIFETIME_BEFORE_CUT = 2550;
 export type PayoutPlan = keyof typeof PAYOUT_BASE;
 export const REF_COOKIE = "rb_ref";
 /**

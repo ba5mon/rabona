@@ -299,7 +299,7 @@ export const PLANS: Record<Plan, { price: string; per: string; short: string; pe
 };
 
 /** Founder's Pass: one payment for lifetime Unlimited, only for the first FOUNDER_LIMIT buyers. */
-export const FOUNDER = { price: "$30", limit: 50 } as const;
+export const FOUNDER = { price: "$10", limit: 50 } as const; // $30 until 2 Dec 2026 (the price itself is set in Paddle)
 /** What a checkout sells: a subscription plan, or the one-time Founder's Pass. */
 export type CheckoutPlan = Plan | "lifetime";
 
