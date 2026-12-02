@@ -1,15 +1,13 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- One MyBid banner, loaded by components/MyBid.tsx in a sandboxed iframe (scripts + new tabs only: no top navigation,
-     no same-origin), so no ad can redirect the RABONA tab. A real URL (not srcdoc) so MyBid sees the page and domain.
-     ?b=<banner id> picks the banner. color-scheme dark matches the site (else the browser paints the frame white); empty
-     inner ad frames get color-scheme normal for the same reason. The shim gives the frame in-memory storage and cookies,
-     which a sandboxed frame doesn't have (ad scripts give up without them). -->
+<!-- One MyBid banner, loaded by components/MyBid.tsx in a sandboxed iframe (scripts, same-origin and new tabs; no top
+     navigation), so no ad can redirect the RABONA tab (see the note in MyBid.tsx). A real URL (not srcdoc) so MyBid sees
+     the page and domain. ?b=<banner id> picks the banner. color-scheme dark matches the site (else the browser paints the
+     frame white); empty inner ad frames get color-scheme normal for the same reason. -->
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
 <base target="_blank">
 <style>html,body{margin:0;padding:0;background:transparent;color-scheme:dark;overflow:hidden;display:flex;justify-content:center}iframe{color-scheme:normal}</style>
-<script>(function(){function mem(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});try{document.cookie}catch(e){var jar={};try{Object.defineProperty(document,"cookie",{configurable:true,get:function(){return Object.keys(jar).map(function(k){return k+"="+jar[k]}).join("; ")},set:function(v){var p=String(v).split(";")[0],i=p.indexOf("=");if(i>0)jar[p.slice(0,i).trim()]=p.slice(i+1).trim()}})}catch(e2){}}})()</script>
 <script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474746"></script>
 </head><body>
 <script>(function(){var b=(new URLSearchParams(location.search).get("b")||"").replace(/[^0-9]/g,"");if(!b)return;var d=document.createElement("div");d.setAttribute("data-banner-id",b);document.body.appendChild(d)})()</script>

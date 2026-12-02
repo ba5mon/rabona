@@ -12,12 +12,14 @@ import { hasUnlimited } from "@/lib/support";
  * NEXT_PUBLIC_MYBID=off turns them off (read at build time).
  * Banner IDs (and the site ID in public/ad-frame.html) are public ad IDs from the MyBid dashboard, not secrets.
  *
- * Every banner runs in its own sandboxed frame: on 2 Dec 2026 an Adsterra ad running in our page redirected a player's
- * whole tab to an SMS scam (brainpulse.site). The sandbox allows scripts and new tabs (tapping an ad still opens the
- * advertiser) but not top navigation, so no ad can send the RABONA tab anywhere. No allow-same-origin: with srcdoc that
- * would let it lift its own sandbox. Any MyBid "In-page" format stays inside its frame.
- * The frame is public/ad-frame.html (a real URL, so MyBid sees the page and domain: from srcdoc it saw neither and served
- * nothing). That file holds the site ID (474746), the dark color scheme and the storage shim.
+ * Every banner runs in its own sandboxed frame (public/ad-frame.html?b=<id>, a real URL so MyBid sees the page and
+ * domain). On 2 Dec 2026 an Adsterra ad running in our page redirected a player's whole tab to an SMS scam
+ * (brainpulse.site). The sandbox allows scripts and new tabs (tapping an ad still opens the advertiser) but not top
+ * navigation. MyBid draws each ad in its own nested frame from its ad server (cross-origin); nested frames inherit the
+ * sandbox, so an advertiser's ad can't redirect the RABONA tab or touch the page.
+ * allow-same-origin is needed: without it the nested ad frame has no storage and stays empty (tested 2 Dec 2026). The
+ * trade-off: MyBid's own loader script, which runs in ad-frame.html on our origin, could reach the parent page; that is
+ * the same trust as installing MyBid normally. A separate origin (e.g. ads.playrabona.app) would remove it.
  */
 const BANNER_300x250 = "2032864";
 const BANNER_300x100 = "2032863";
@@ -29,7 +31,7 @@ function useShowAds() {
   return !OFF && !!data && !path.startsWith("/admin") && !hasUnlimited(data);
 }
 
-const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+const SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
 const Label = () => <p className="mb-1 text-center text-[10px] uppercase tracking-[.2em] text-dim">Ad</p>;
 
