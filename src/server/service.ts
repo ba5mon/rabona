@@ -419,7 +419,8 @@ export async function results(playerId: string, date: string): Promise<ResultsPa
         highestScore: totals.length ? totals[0].total : null,
         rank: rankIdx >= 0 ? rankIdx + 1 : null,
       },
-      streak: streaks(myDates, today).current,
+      // streakDates, not myDates: days credited at /admin/streaks count here too, as on the profile and leaderboard
+      streak: streaks(streakDates(db, playerId), today).current,
       personalBest: best,
       player: pub(player),
     };
