@@ -46,12 +46,17 @@ export interface PlayerRec {
    * They count for the streak only (src/server/service.ts streakDates), not as games, scores or coin payouts.
    */
   streakCredits?: string[];
+  /** Packs opened (pack id → the cards), one per account per pack (src/server/pack.ts). */
+  packs?: Record<string, PackRec>;
   /** Set once the player changes their kit (the "Kit man" achievement). */
   kitChanged?: boolean;
   /** Store: items owned and what's worn in each slot (src/lib/store-items.ts). */
   inventory?: string[];
   equipped?: Record<string, string>;
 }
+
+/** A pack of three player cards (src/server/pack.ts): drawn once on the server, kept for checking the winner. */
+export interface PackRec { cards: { n: string; r: number }[]; total: number; code: string; at: number; ig?: string }
 
 export interface Subscription {
   status: string; // Paddle status: active, trialing, past_due, paused, canceled
